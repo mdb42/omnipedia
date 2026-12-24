@@ -425,6 +425,18 @@
     "horn-2013-matrix-analysis": {
       "reason": "Cited only by the Latent Semantic Indexing page until its revision of December 2026, which dropped it: the page's matrix results are now derived on the page or cited from the works its writer consulted, and this book was not consulted.",
       "date": "2026-12-21"
+    },
+    "heath-1971-unacceptable-file-operations-relational-data-base": {
+      "reason": "Cited only by Relational Databases for the name \"Heath's theorem\" until its revision of December 2026: no copy of Heath's paper could be consulted and no consulted source names the theorem after him, so the name and the citation were dropped; the theorem stays, cited to Abiteboul, Hull and Vianu (1995).",
+      "date": "2026-12-24"
+    },
+    "mysql-nd-bit-functions-operators": {
+      "reason": "Cited only by Simple Queries until its revision of December 2026. dev.mysql.com refused automated access, so the bit functions page could not be reread, and the claims it supported were dropped; they may return once the page is read in a browser.",
+      "date": "2026-12-24"
+    },
+    "mysql-nd-logical-operators": {
+      "reason": "Cited only by Simple Queries until its revision of December 2026. dev.mysql.com refused automated access, so the logical operators page could not be reread, and the claims it supported were dropped; they may return once the page is read in a browser.",
+      "date": "2026-12-24"
     }
   }
 }

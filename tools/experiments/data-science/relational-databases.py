@@ -244,4 +244,43 @@ print(f'    values: normalized {vals}; with RXQSEEN in prescription and a table 
 assert vals == 106245 and vals + 14434 + 268 == 120947 and 19643 * 13 == 255359
 assert 120947 + 9254 == 130201 and rq_pct(130201, 255359) == '51'
 
+print('\n== Worked problems (page asserts, Dec 2026)')
+# Numbers on the page printed above but not asserted until now (append-only block)
+assert (int(second), int(third), int(combo), int(hyp)) == (1070, 187, 1073, 2483)
+assert (r1, r2, r3) == (9254, 2, 4697)
+assert ids.RXDDRGID.nunique() == 666 and codes.c.nunique() == 241
+no_desc = [c for (c,) in con.execute('SELECT icd10 FROM condition WHERE description IS NULL ORDER BY icd10')]
+assert no_desc == ['55555', '77777', '99999']
+assert int(used.RXQSEEN.eq(1).sum()) == 12543
+pairs = con.execute("""SELECT COUNT(*) FROM (SELECT seqn, drug_id FROM prescription WHERE drug_id IS NOT NULL
+    GROUP BY seqn, drug_id HAVING COUNT(*) > 1)""").fetchone()[0]
+albuterol = con.execute("""SELECT COUNT(*) FROM (SELECT seqn, drug_id FROM prescription WHERE drug_id IS NOT NULL
+    GROUP BY seqn, drug_id HAVING COUNT(*) > 1) JOIN drug USING (drug_id) WHERE name = 'ALBUTEROL'""").fetchone()[0]
+assert (pairs, albuterol) == (60, 34)
+not_examined = con.execute('SELECT COUNT(*) FROM person WHERE seqn NOT IN (SELECT seqn FROM exam)').fetchone()[0]
+assert not_examined == 550 == schema['person']['rows'] - schema['exam']['rows']
+rd = con.execute('SELECT MIN(reading), MAX(reading) FROM bp_reading').fetchone()
+most = con.execute('SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM bp_reading GROUP BY seqn)').fetchone()[0]
+print(f'  not examined {not_examined}; readings numbered {rd[0]} to {rd[1]}, at most {most} rows per person')
+assert tuple(rd) == (1, 4) and most == 3
+miss = con.execute("""SELECT SUM(age >= 20 AND education IN (7, 9)), SUM(age < 20 AND education IS NULL),
+    SUM(income_ratio IS NULL), SUM(income_ratio = 5), SUM(age = 80) FROM person""").fetchone()
+assert tuple(miss) == (13, 3685, 1231, 1208, 427)
+assert out['integrity']['dup_pk'] == 'IntegrityError: UNIQUE constraint failed: drug.drug_id'
+assert out['integrity']['null_name'] == 'IntegrityError: NOT NULL constraint failed: drug.name'
+assert out['integrity']['orphan_on'] == 'IntegrityError: FOREIGN KEY constraint failed'
+assert out['integrity']['orphan_off'] == 'OK' and out['integrity']['null_pk_rows'] == 2
+assert before == [(94117, 74.8), (97938, 86.2), (100082, 72.6), (102778, 84.4)]
+assert after == [(100082, 72.6), (94117, 74.8), (102778, 84.4), (97938, 86.2)]
+# the query plans before and after the index, on a fresh copy (plan text is version-specific)
+fresh = sqlite3.connect(':memory:')
+con.backup(fresh)
+plan0 = [r[3] for r in fresh.execute('EXPLAIN QUERY PLAN ' + q)]
+fresh.execute('CREATE INDEX exam_bmi ON exam (bmi)')
+plan1 = [r[3] for r in fresh.execute('EXPLAIN QUERY PLAN ' + q)]
+print('  plans for', q, ':', plan0, '->', plan1)
+if sqlite3.sqlite_version == '3.49.1':
+    assert plan0 == ['SCAN exam'] and plan1 == ['SEARCH exam USING COVERING INDEX exam_bmi (bmi>?)']
+
+assert norm_cells == 106245 == vals   # the normalized cell count from the schema, not only the typed-in product
 ds.save(SLUG, ds.jsonable(out))

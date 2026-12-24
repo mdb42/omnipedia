@@ -1,17 +1,17 @@
-"""The SQLite database used by the SQL for Data Science articles (Library, Data Science collection).
+"""The SQLite database used by the articles of the Databases collection (Library).
 
 build(path=None) loads eleven tables from the public files of the National Health and Nutrition
 Examination Survey (NHANES) 2017-2018, every one downloaded once into the system temporary
 directory, checked by SHA-256 (dsdata, exploredata and the Applied Statistics helpers pin them)
 and read by statdata.read_xpt(), which restores the exact zeros that pandas.read_sas returns as
 numbers near 5e-79. Values are stored as published, codes included (7, 9, 77777, 99999 for refused
-or don't know), so that the articles can show how SQL handles them. Nothing is imputed.
+or don't know), except drug names given as the codes 55555, 77777 or 99999, stored as NULL, so that the articles can show how SQL handles them. Nothing is imputed.
 
 Tables (SCHEMA below is the exact DDL):
 - race        6 rows       RIDRETH3 codes and labels (DEMO_J documentation)
 - person      9,254 rows   DEMO_J: seqn, sex, age (top-coded at 80), race, status (RIDSTATR:
                            1 interviewed only, 2 interviewed and examined), education (DMDEDUC2,
-                           adults 20 and over), income_ratio (INDFMPIR, top-coded at 5)
+                           adults 20 and over; DMDEDUC3, ages 6-19, is not loaded), income_ratio (INDFMPIR, top-coded at 5)
 - exam        8,704 rows   BMX_J: weight (kg), height (cm), bmi, waist (cm)
 - bp_reading  one row per reading k = 1..4 of BPX_J that has a systolic or diastolic value:
                            sbp (BPXSYk), dbp (BPXDIk; a published 0 is kept as 0)

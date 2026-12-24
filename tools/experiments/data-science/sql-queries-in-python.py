@@ -152,6 +152,7 @@ try:
         r = c.execute(sa.text('SELECT COUNT(*) FROM person WHERE age >= :lo'), {'lo': 18}).scalar_one()
         frame = pd.read_sql(sa.text('SELECT sex, COUNT(*) AS n FROM person GROUP BY sex'), c)
     print('SQLAlchemy', sa.__version__, ':', r, frame.to_dict('records'))
+    assert r == 5856 and engine.dialect.paramstyle == 'qmark'
 except ImportError:
     print('SQLAlchemy not installed; skipped')
 print('\n== Review pass (Nov 2026)')
@@ -211,3 +212,79 @@ assert [len(ch) for ch in chunks] == [5000, 5000, 4434] and sum(sizes) == 14434 
 assert rq(pooled) == rq(Fraction(sql_mean)) and rq(pooled) != rq(unweighted)
 
 con.close()
+
+# Fix round (Dec 2026): asserts for the page's numbers not asserted above, and the explicit BEGIN case
+print('\n== Fix round (Dec 2026)')
+fx = sqlite3.connect(':memory:')
+sqlite3.connect(DB).backup(fx)
+inj_unsafe = [len(find_drug_unsafe(fx, t_)) for t_ in inputs]
+inj_safe = [len(find_drug_safe(fx, t_)) for t_ in inputs]
+print('  injection table: formatted', inj_unsafe, ' placeholder', inj_safe)
+assert inj_unsafe == [1, 666, 9254] and inj_safe == [1, 0, 0]
+q2 = [fx.execute('SELECT COUNT(*) FROM person WHERE age >= ? AND sex = ?', (18, 'female')).fetchone()[0],
+      fx.execute('SELECT COUNT(*) FROM person WHERE age >= :lo AND sex = :sex', {'lo': 18, 'sex': 'female'}).fetchone()[0]]
+adults = fx.execute('SELECT COUNT(*) FROM person WHERE age >= ?', (18,)).fetchone()[0]
+c2 = fx.execute('SELECT seqn, sex, age FROM person WHERE age >= 18 ORDER BY seqn')
+first3 = [c2.fetchone()] + c2.fetchmany(2)
+rest2 = c2.fetchall()
+rc = c2.rowcount
+lab = fx.execute('SELECT COUNT(*) FROM "lab"').fetchone()[0]
+print('  placeholders', q2, ' adults', adults, ' first rows', first3, ' remaining', len(rest2), ' rowcount', rc, ' lab', lab)
+assert q2 == [3016, 3016] and adults == 5856 and len(rest2) == 5853 and rc == -1 and lab == 7435
+assert first3 == [(93705, 'female', 66), (93706, 'male', 18), (93708, 'female', 66)]
+assert df.shape == (5856, 4) and str(df.education.dtype) == 'float64' and str(df2.education.dtype) == 'object'
+assert len(df2) == 3398 and int(df2.education.isna().sum()) == 3398
+coded = 'SELECT COUNT(*) FROM prescription WHERE days IN (77777, 99999)'
+assert before == 282 and after == 282
+done = sqlite3.connect(':memory:')
+sqlite3.connect(DB).backup(done)
+missing_before = done.execute('SELECT COUNT(*) FROM prescription WHERE days IS NULL').fetchone()[0]
+with done:
+    done.execute('UPDATE prescription SET days = NULL WHERE days IN (77777, 99999)')
+left_ok = done.execute(coded).fetchone()[0]
+null_ok = done.execute('SELECT COUNT(*) FROM prescription WHERE days IS NULL').fetchone()[0]
+print('  successful block: coded left', left_ok, ' NULL days', null_ok, ' missing before', missing_before)
+assert (left_ok, null_ok, missing_before) == (0, 407, 125)
+
+# An explicit BEGIN inside the context manager: rolled back under isolation_level=None, not under autocommit=True
+def begin_block(**kw):
+    c = sqlite3.connect(':memory:', **kw)
+    sqlite3.connect(DB).backup(c)
+    try:
+        with c:
+            c.execute('BEGIN')
+            c.execute('UPDATE prescription SET days = NULL WHERE days = 77777')
+            raise RuntimeError('something failed between the two updates')
+    except RuntimeError:
+        pass
+    return c.execute(coded).fetchone()[0], c.in_transaction
+begun = {'isolation_level=None': begin_block(isolation_level=None)}
+if sys.version_info >= (3, 12):
+    begun['autocommit=True'] = begin_block(autocommit=True)
+print('  WP2, explicit BEGIN inside the with block (coded left, transaction still open):', begun)
+assert begun['isolation_level=None'] == (282, False)
+if sys.version_info >= (3, 12):
+    assert begun['autocommit=True'] == (278, True)
+
+st = sqlite3.connect(':memory:')
+sqlite3.connect(DB).backup(st)
+try:
+    find_drug_unsafe(st, stacked)
+    refused = False
+except sqlite3.ProgrammingError:
+    refused = True
+kept = st.execute('SELECT COUNT(*) FROM drug').fetchone()[0]
+st.executescript(f"SELECT drug_id, name FROM drug WHERE name = '{stacked}'")
+gone = st.execute("SELECT COUNT(*) FROM sqlite_master WHERE name = 'drug'").fetchone()[0]
+print('  stacked text: execute() refused', refused, ' drug rows kept', kept, ' tables named drug after executescript()', gone)
+assert refused and kept == 666 and gone == 0
+
+# Worked problem 3: weighted minus plain mean of chunk means is the size-mean covariance over the total size
+nbar = Fraction(sum(sizes), len(sizes))
+cov_form = sum(((n - nbar) * (m - unweighted) for n, m in zip(sizes, means)), Fraction(0)) / sum(sizes)
+toy_n, toy_m = [1, 2, 1], [Fraction(0), Fraction(1), Fraction(2)]
+toy_w = sum((n * m for n, m in zip(toy_n, toy_m)), Fraction(0)) / sum(toy_n)
+toy_p = sum(toy_m, Fraction(0)) / len(toy_m)
+print('  WP3 identity: weighted - plain', rq(pooled - unweighted), '= covariance form', rq(cov_form),
+      '; sizes 1, 2, 1 with means 0, 1, 2: weighted', toy_w, 'plain', toy_p)
+assert pooled - unweighted == cov_form and toy_w == toy_p == 1

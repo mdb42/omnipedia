@@ -170,3 +170,118 @@ print(f'  WP3: MAX(age) as text {mx!r}; age > 18: numbers {gt_num}, text column 
       f'sorted text {first_sorted}')
 assert mx == '9' and gt_num == gt_cast and eq80 == 427 and gt_txt == gt_txt_q
 assert gt_txt - gt_num == single_gt - one("SELECT COUNT(*) FROM person_text WHERE length(age) > 1 AND CAST(age AS INTEGER) > 18 AND age <= '18'")
+
+# Fix round (Dec 2026): values the page states that the blocks above print without asserting, or do not print.
+# Appended only; every earlier output line is unchanged.
+print('\n== Fix round (Dec 2026)')
+V = sqlite3.sqlite_version_info
+print('  SQLite', sqlite3.sqlite_version, 'Python', sys.version.split()[0])
+all_rows = lambda sql: con.execute(sql).fetchall()
+# Counts printed above, now asserted (unrounded integers)
+counts = {
+    'exam rows': one('SELECT COUNT(*) FROM exam'),
+    'adults': one('SELECT COUNT(*) FROM person WHERE age >= 18'),
+    'measured': one('SELECT COUNT(*) FROM exam WHERE weight IS NOT NULL AND height IS NOT NULL AND bmi IS NOT NULL'),
+    'agree': one('SELECT SUM(ROUND(weight / ((height / 100) * (height / 100)), 1) = bmi) FROM exam '
+                 'WHERE weight IS NOT NULL AND height IS NOT NULL AND bmi IS NOT NULL'),
+    'age 60+': one('SELECT COUNT(*) FROM person WHERE age >= 60'),
+    'males': one("SELECT COUNT(*) FROM person WHERE sex = 'male'"),
+    '= NULL': one('SELECT COUNT(*) FROM person WHERE income_ratio = NULL'),
+    'IS NULL': one('SELECT COUNT(*) FROM person WHERE income_ratio IS NULL'),
+    '< 1': one('SELECT COUNT(*) FROM person WHERE income_ratio < 1'),
+    'NOT < 1': one('SELECT COUNT(*) FROM person WHERE NOT (income_ratio < 1)'),
+    '< 1 OR NOT': one('SELECT COUNT(*) FROM person WHERE income_ratio < 1 OR NOT (income_ratio < 1)'),
+    '<> 5 OR IS NULL': one('SELECT COUNT(*) FROM person WHERE income_ratio <> 5 OR income_ratio IS NULL'),
+    'IS NOT 5': one('SELECT COUNT(*) FROM person WHERE income_ratio IS NOT 5'),
+    '"sexx"': one("""SELECT COUNT(*) FROM person WHERE "sexx" = 'male'"""),
+    "age = '80'": one("SELECT COUNT(*) FROM person WHERE age = '80'"),
+}
+print('  counts:', counts)
+assert counts == {'exam rows': 8704, 'adults': 5856, 'measured': 8005, 'agree': 8005, 'age 60+': 2150, 'males': 4557,
+                  '= NULL': 0, 'IS NULL': 1231, '< 1': 1837, 'NOT < 1': 6186, '< 1 OR NOT': 8023,
+                  '<> 5 OR IS NULL': 8046, 'IS NOT 5': 8046, '"sexx"': 0, "age = '80'": 427}
+# The three BMI rows, rounded to three decimals as the page prints them
+bmi3 = [(s, round(c, 3)) for s, c in all_rows('SELECT seqn, weight / ((height / 100) * (height / 100)) FROM exam ORDER BY seqn LIMIT 3')]
+print('  BMI rows (3 dp):', bmi3)
+assert bmi3 == [(93703, 17.452), (93704, 15.664), (93705, 31.725)]
+assert all_rows('SELECT 7 / 2, 7 / 2.0, CAST(7 AS REAL) / 2, 7 % 2, -7 / 2') == [(3, 3.5, 3.5, 1, -3)]
+assert all_rows('SELECT NULL = NULL, NULL <> NULL, NULL IS NULL, 1 + NULL, NULL * 0') == [(None, None, 1, None, None)]
+assert all_rows("SELECT 1 = '1', '10' < '9', 10 < 9") == [(0, 1, 0)]
+# Result column named after the expression text when there is no AS (unspecified by SQLite's documentation)
+cur = con.execute('SELECT 7 / 2'); colname = cur.description[0][0]; cur.fetchall()
+print('  column name without AS:', repr(colname))
+assert colname == '7 / 2'
+# Alias in WHERE (accepted) and in ORDER BY (accepted)
+over70 = all_rows('SELECT seqn, weight / ((height / 100) * (height / 100)) AS bmi_computed FROM exam WHERE bmi_computed > 70')
+order_alias = [r[0] for r in all_rows('SELECT seqn, bmi * 2 AS b2 FROM exam WHERE bmi > 70 ORDER BY b2')]
+print('  alias in WHERE:', sorted(r[0] for r in over70), '; alias in ORDER BY:', order_alias)
+assert sorted(r[0] for r in over70) == [94117, 97938, 100082, 102778] and order_alias == [100082, 94117, 102778, 97938]
+# Plans before and after the index
+q = 'SELECT seqn, bmi FROM exam WHERE bmi > 70'
+p1 = con.execute('EXPLAIN QUERY PLAN ' + q).fetchall()[0][3]
+con.execute('CREATE INDEX exam_bmi ON exam (bmi)')
+p2 = con.execute('EXPLAIN QUERY PLAN ' + q).fetchall()[0][3]
+con.execute('DROP INDEX exam_bmi')
+print('  plans:', p1, '|', p2)
+if sqlite3.sqlite_version == '3.49.1':
+    assert (p1, p2) == ('SCAN exam', 'SEARCH exam USING COVERING INDEX exam_bmi (bmi>?)')
+# Precedence trace: person 93713
+trace = all_rows("SELECT seqn, sex, age, age >= 60, age < 18, sex = 'female' FROM person "
+                 "WHERE age >= 60 AND sex = 'male' ORDER BY seqn LIMIT 1")
+print('  trace row:', trace)
+assert trace == [(93713, 'male', 67, 1, 0, 0)]
+# || against + : SQLite binds || first; text that does not look numeric counts as 0 in arithmetic
+conc = all_rows("SELECT 'age ' || 40 + 2, 'age ' || (40 + 2), '40 age' + 2")
+print("  'age ' || 40 + 2, 'age ' || (40 + 2), '40 age' + 2:", conc)
+assert conc == [(2, 'age 42', 42)]
+# ^ is not an operator in SQLite; POWER is, when math functions are compiled in
+try:
+    con.execute('SELECT 2 ^ 3'); caret = 'accepted'
+except sqlite3.Error as e:
+    caret = str(e)
+pw = one('SELECT POWER(2, 3)')
+print('  2 ^ 3:', caret, '; POWER(2, 3):', pw)
+assert caret == 'unrecognized token: "^"' and pw == 8.0
+# IS DISTINCT FROM: from SQLite 3.39.0
+try:
+    dist = one('SELECT COUNT(*) FROM person WHERE income_ratio IS DISTINCT FROM 5')
+except sqlite3.Error as e:
+    dist = str(e)
+print('  IS DISTINCT FROM 5:', dist)
+assert dist == (8046 if V >= (3, 39, 0) else 'near "DISTINCT": syntax error')
+# The comment-layout query, without LIMIT
+lay = all_rows('''SELECT seqn, age      -- the person and age
+FROM person
+-- WHERE age >= 18
+ORDER BY age DESC, seqn;''')
+print('  layout query:', len(lay), 'rows, first', lay[0], 'last', lay[-1])
+assert len(lay) == 9254 and lay[0] == (93768, 80)
+# A trailing semicolon is optional; two statements raise ProgrammingError
+semi = all_rows('SELECT COUNT(*) FROM person;') == all_rows('SELECT COUNT(*) FROM person')
+try:
+    con.execute('SELECT 1; SELECT 2'); two = 'accepted'
+except sqlite3.ProgrammingError as e:
+    two = type(e).__name__
+print('  trailing semicolon same rows:', semi, '; two statements:', two)
+assert semi and two == 'ProgrammingError'
+# Worked problem 3, values as printed on the page
+wp3 = (gt_txt, gt_num, single_gt, first_sorted)
+print('  WP3 page values:', wp3)
+assert wp3 == (7224, 5712, 1512, ['0', '1', '10', '11'])
+con.execute('CREATE TEMP TABLE person_int (seqn INTEGER, age INTEGER)')
+con.execute('INSERT INTO person_int SELECT seqn, age FROM person_text')
+int_types = [r[0] for r in all_rows('SELECT DISTINCT typeof(age) FROM person_int')]
+int_gt = one('SELECT COUNT(*) FROM person_int WHERE age > 18')
+print('  WP3 INTEGER copy: types', int_types, 'age > 18:', int_gt)
+assert int_types == ['integer'] and int_gt == 5712
+if V >= (3, 37, 0):
+    con.execute('CREATE TEMP TABLE person_strict (seqn INTEGER, age INTEGER) STRICT')
+    con.execute('INSERT INTO person_strict SELECT seqn, age FROM person_text')
+    strict_types = [r[0] for r in all_rows('SELECT DISTINCT typeof(age) FROM person_strict')]
+    try:
+        con.execute("INSERT INTO person_strict VALUES (1, 'x')"); strict_err = 'accepted'
+    except sqlite3.Error as e:
+        strict_err = str(e)
+    print('  WP3 STRICT: types', strict_types, '; error:', strict_err)
+    assert strict_types == ['integer'] and strict_err.startswith('cannot store TEXT value in INTEGER column')
+print('  fix round: all asserts passed')

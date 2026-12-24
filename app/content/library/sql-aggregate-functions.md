@@ -1,13 +1,13 @@
 ---
 title: Aggregate Functions
-summary: Summarizing rows in SQL. Scalar functions and where dialects disagree on them; COUNT, SUM, AVG, MIN and MAX and what each does with NULL, with a mean cholesterol that falls from 179.9 to 163.0 when missing values are counted as zeros; a proportion of smokers that integer division turns into 0; GROUP BY and HAVING, reproducing to the hundredth the grouped blood pressure means computed in pandas for 5,247 adults; the logical order of a query's clauses; SQLite's bare columns; a standard deviation and a median where no built-in function exists; and window functions for ranks with ties, running totals and differences from a group mean. On the NHANES 2017-2018 database in SQLite.
+summary: Summarizing rows in SQL, on the NHANES 2017-2018 database in SQLite 3.49.1. Scalar functions and where dialects disagree on rounding, logarithms and dates; COUNT, SUM and AVG with NULL, where mean cholesterol falls from 179.89 to 163.03 mg/dL when missing values count as zeros; a smoking share that integer division turns into 0; GROUP BY reproducing the pandas blood pressure means of 5,247 adults, and a mean over readings (126.01) against one over people (126.36) derived as a covariance; HAVING, the logical order of clauses and SQLite's bare columns; a standard deviation and a median without built-ins, the median query proved correct and the one-pass variance failing; window functions.
 tags: data science, SQL, aggregate functions, GROUP BY, HAVING, COUNT, AVG, NULL, window functions, ranking, running total, SQLite, NHANES
 parent: databases
 ---
 
-SQL's aggregates skip NULLs, except `COUNT(*)`: in NHANES 2017-2018, mean cholesterol is 179.89 mg/dL over 6,738 results but 163.03 if the 697 missing values count as zeros; over no rows, `SUM` and `AVG` return NULL. Integer division in SQLite, PostgreSQL and SQL Server turns a 0.1744 share of current smokers into 0. `GROUP BY` forms groups (NULL keys form one), `HAVING` filters them, and grouped means reproduce the pandas blood pressure means of 5,247 adults to the hundredth. Averaging readings, not people, gives 126.01 mm Hg instead of 126.36. The SQLite used here lacks a standard deviation and a median; both come from basic aggregates, though the one-pass variance fails when the mean is large relative to the spread. Window functions rank rows without collapsing them.
+SQL's aggregates skip NULLs, except `COUNT(*)`, so the denominator decides the answer: in NHANES 2017-2018, mean cholesterol is 179.89 mg/dL over 6,738 results and 163.03 if the 697 missing values count as zeros. Over no rows, `SUM` and `AVG` return NULL. Integer division turns a 0.1744 share of current smokers into 0 in SQLite (and, by their documentation, PostgreSQL and SQL Server). `GROUP BY` forms groups, NULL keys included, and `HAVING` filters them; grouped means reproduce the pandas blood pressure means of 5,247 adults to the hundredth. Averaging readings, not people, gives 126.01 mm Hg instead of 126.36, a gap derived exactly as a covariance. SQLite 3.49.1 lacks a standard deviation and a median; both come from basic aggregates, the median query proved correct. Window functions rank rows without collapsing them. Limits: dialect notes come from documentation, not runs; the one-pass variance fails when the mean is large relative to the spread; means are unweighted.
 
-Among the 5,247 adults in NHANES 2017 to 2018 who had their blood pressure measured, the mean systolic pressure is 126.36 mm Hg: 127.41 for men and 125.37 for women. [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] computes these numbers in pandas from a table built in memory. The same numbers come out of the database with one query:
+Among the 5,247 adults in NHANES 2017 to 2018 who had their blood pressure measured, the mean systolic pressure is 126.36 mm Hg: 127.41 for men and 125.37 for women. [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] computes these numbers in pandas from a table built in memory. The same numbers come out of the database with one query, which joins each person's averaged blood pressure (`person_bp`, a view defined below) to their sex and age:
 
 ```sql
 SELECT p.sex, COUNT(*) AS adults, ROUND(AVG(b.sbp), 2) AS mean_sbp
@@ -21,11 +21,13 @@ GROUP BY p.sex;
 | female | 2,700 | 125.37 |
 | male | 2,547 | 127.41 |
 
-The query computes in the database, where the data live, and sends back two rows instead of thousands. That is the reason to learn SQL's aggregates even when pandas is at hand: summaries are often the only thing an analysis needs from a large table, and computing them where the table is stored avoids moving the table. This article covers the functions that compute such summaries, the `GROUP BY` and `HAVING` clauses that apply them group by group, and the window functions that compute group-wise values without collapsing the rows. The join in the query above, which attaches each person's blood pressure to their sex and age, is explained in [[sql-joins|Join Queries]]; here it is simply the way the two tables are combined.
+`COUNT` and `AVG` in this query are **aggregate functions**: each takes a set of rows and returns one value for the set, so the 5,247 rows that pass the `WHERE` clause leave the database as two. The query computes where the data are stored and sends back only the summary. Every aggregate also makes a choice about what it counts as one: a row or a value, a reading or a person, a NULL or a zero. Most of the wrong numbers on this page come from a summary that counted something other than what the question meant, and each one is computed beside the right number.
 
-## Scalar functions
+This page assumes `SELECT`, `WHERE`, NULL and integer division from [[simple-sql-queries|Simple SQL Queries]], `CASE`, `COALESCE`, `NULLIF`, `ORDER BY` and `LIMIT` from [[sql-operators-and-clauses|Special Operators and Clauses]], and the tables of [[relational-databases|Relational Databases]]. The joins in its queries are explained in [[sql-joins|Join Queries]]. It is the home of scalar against aggregate functions, of how aggregates treat NULL, of `GROUP BY` and `HAVING`, of the logical order of a grouped query, of SQLite's bare columns and of window functions. It follows the SQLite documentation (aggregate functions; the SELECT statement, §§1, 2.4–2.5 and 4; window functions) for the behavior of SQLite 3.49.1, the version built into the Python 3.13.5 that ran every query, and, for the other dialects, the PostgreSQL and SQL Server documentation (read on 24 December 2026) and the MySQL 8.4 manual, none of them run.
 
-A **scalar** function takes values from one row and returns one value for that row; an **aggregate** function takes a set of rows and returns one value for the set. The scalar functions are mostly familiar from other languages, and they are where SQL dialects differ most, in names and in behavior.
+## Scalar functions work row by row, and dialects disagree on them
+
+A **scalar** function takes values from one row and returns one value for that row, so a query that applies one to 7,435 rows returns 7,435 values; an aggregate function returns one value for a whole set of rows. The scalar functions are mostly familiar from other languages, and they are where SQL dialects differ most, in names and in behavior. The results below are SQLite 3.49.1's.
 
 | Expression | SQLite result | Note |
 |---|---|---|
@@ -39,23 +41,25 @@ A **scalar** function takes values from one row and returns one value for that r
 | `ln(100)` | 4.605 | natural logarithm |
 | `sqrt(-1)` | NULL | a domain error gives NULL |
 
-Rounding is the first trap. SQLite rounds a value that lies exactly halfway away from zero, as these results and `ROUND(2.5)` = 3 show (its documentation does not state the rule); a decimal such as 2.675, stored as a double slightly below it, rounds down to 2.67 in SQLite as in Python, since both round the stored binary value. For exact halves the two disagree: Python rounds them to the nearest even digit, so the same data rounded in the database and in pandas can disagree in the last place. Logarithms are the second: SQLite's math functions document that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d). A query moved from MySQL or SQL Server to PostgreSQL or SQLite that uses `log` silently changes its answers by a factor of about 2.3. The math functions also return NULL for a domain error, such as the square root of a negative number, rather than raising one, and in SQLite they exist only when the library is compiled with them, as it is in the Python used here.
+**Rounding.** SQLite rounded each of the four exact halves it was given away from zero: 16.25 to one decimal, −2.5, 2.5, and 0.125 to two decimals (16.3, −3, 3 and 0.13). Its documentation does not state the rule (SQLite, n.d.-i, `round`). Python's `round` sends exact halves "toward the even choice" (Python Software Foundation, n.d., `round`), so the same data rounded in the database and in pandas can disagree in the last place. The disagreement is limited to values a double stores exactly. A decimal such as 2.675 is stored slightly below 2.675, and SQLite and Python both round it to 2.67, the case Python's documentation gives as an example. 16.25, 2.5 and 0.125 are sums of powers of two and are stored exactly.
 
-String functions extract and reshape text. ICD-10-CM diagnosis codes begin with a letter that names a chapter of the classification, so `SUBSTR(icd10, 1, 1)` groups the 15,565 reasons recorded for prescriptions by chapter: 3,273 are in chapter I (diseases of the circulatory system, mostly hypertension), 3,027 in E (endocrine and metabolic, mostly diabetes and high cholesterol), 1,479 in F (mental and behavioral disorders) and 1,475 in R (symptoms and signs).
+**Logarithms.** SQLite's documentation states that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d, §2). SQL Server's `LOG` returns the natural logarithm by default (Microsoft, n.d.-d). A query that uses `log` and moves from MySQL or SQL Server to PostgreSQL or SQLite therefore changes its answers by a factor of $\ln 10 \approx 2.303$, without an error. The math functions also return NULL "for domain errors, such as trying to take the square root of a negative number" rather than raising one, and in SQLite they are "only active if the amalgamation is compiled using the -DSQLITE_ENABLE_MATH_FUNCTIONS compile-time option" (SQLite, n.d.-d, §1), as it is in the Python used here.
 
-Date functions differ between dialects more than any others. SQLite has no date type and stores dates as text, numbers of days or seconds; its functions `date`, `julianday` and `strftime` work on all three: `julianday('2018-12-31') - julianday('2017-01-01')` is 729 days, and `strftime('%Y', '2018-06-30')` extracts the year (SQLite, n.d.-f). MySQL has `DATEDIFF`, `YEAR` and `CURDATE`, where `DATEDIFF(a, b)` is the number of days from `b` to `a` (MySQL, n.d.-a); PostgreSQL subtracts dates directly and has `EXTRACT` and `date_part`; and SQL Server's `DATEDIFF(day, start, end)` takes the unit first and the dates in the opposite order (Microsoft, n.d.-b). Date arithmetic is one of the few places where a query almost always has to be rewritten when it moves between systems.
+**Strings.** String functions extract and reshape text. ICD-10-CM diagnosis codes begin with a letter, and the letter places a code in a chapter of the classification: I00–I99 are diseases of the circulatory system (chapter 9), E00–E89 endocrine, nutritional and metabolic diseases (chapter 4), F01–F99 mental, behavioral and neurodevelopmental disorders (chapter 5), and R00–R99 symptoms, signs and abnormal findings (chapter 18). A letter is not always a chapter: D codes are split between chapters 2 and 3, and H codes between chapters 7 and 8 (Centers for Medicare & Medicaid Services and National Center for Health Statistics, 2024, §I.C). Grouping the 15,565 reasons recorded for prescriptions by `SUBSTR(icd10, 1, 1)` puts 3,273 under I, 3,027 under E, 1,479 under F and 1,475 under R. Most of the I codes are I10, essential (primary) hypertension, and most of the E codes are E11, type 2 diabetes mellitus, or E78, whose entries in the survey's file include pure hypercholesterolemia.
 
-## Aggregate functions and NULL
+**Dates.** Date functions differ between dialects more than any others. SQLite has no date type (SQLite, n.d.-b, §3.2) and stores dates as text, as numbers of days or as numbers of seconds; its functions `date`, `julianday` and `strftime` accept text and Julian day numbers directly, and numbers of seconds only with the `'unixepoch'` or `'auto'` modifier (SQLite, n.d.-f, §§1–2). In SQLite, `julianday('2018-12-31') - julianday('2017-01-01')` is 729 days, and `strftime('%Y', '2018-06-30')` extracts the year. MySQL has `DATEDIFF`, `YEAR` and `CURDATE`, where `DATEDIFF(a, b)` is the number of days from `b` to `a` (MySQL, n.d.-a). PostgreSQL subtracts one date from another directly, giving an integer number of days, and extracts fields with `EXTRACT` and `date_part` (PostgreSQL Global Development Group, n.d.-c, §9.9). SQL Server's `DATEDIFF(datepart, startdate, enddate)` takes the unit first and the dates in the opposite order to MySQL's (Microsoft, n.d.-b). By these four manuals, a query that computes a difference of dates has to be rewritten for each system.
 
-The standard aggregates are `COUNT`, `SUM`, `AVG`, `MIN` and `MAX`. Without `GROUP BY` they summarize every row that passes the `WHERE` clause into a single row.
+## Aggregates skip NULL, and the denominator follows
 
-### COUNT
+The standard aggregates are `COUNT`, `SUM`, `AVG`, `MIN` and `MAX`. Without `GROUP BY`, each summarizes every row that passes the `WHERE` clause into a single row.
+
+### COUNT has three forms
 
 `COUNT` comes in three forms that answer different questions:
 
 ```sql
-SELECT COUNT(*) AS rows_, COUNT(chol) AS chol_values,
-       COUNT(hba1c) AS hba1c_values, COUNT(DISTINCT chol) AS distinct_chol
+SELECT COUNT(*) AS rows_, COUNT(chol) AS chol_values, COUNT(hba1c) AS hba1c_values,
+       COUNT(DISTINCT chol) AS distinct_chol
 FROM lab;
 ```
 
@@ -63,11 +67,11 @@ FROM lab;
 |---|---|---|---|
 | 7,435 | 6,738 | 6,045 | 253 |
 
-`COUNT(*)` counts rows: 7,435 people have a row in the laboratory table. `COUNT(chol)` counts non-NULL values of the column: 6,738 have a total cholesterol result. `COUNT(DISTINCT chol)` counts distinct non-NULL values: cholesterol is reported in whole milligrams per deciliter and takes 253 different values. The SQLite documentation defines the first two exactly this way, `count(X)` as "the number of times that X is not NULL in a group" and `count(*)` as "the total number of rows in the group" (SQLite, n.d.-a). Reporting `COUNT(*)` beside `COUNT(column)` is the quickest check of how much a summary rests on.
+`COUNT(*)` counts rows: 7,435 people have a row in the laboratory table. `COUNT(chol)` counts non-NULL values of the column: 6,738 have a total cholesterol result. `COUNT(DISTINCT chol)` counts distinct non-NULL values: every cholesterol result in the table is a whole number of milligrams per deciliter, and there are 253 different ones. The SQLite documentation defines the first two this way, `count(X)` as "a count of the number of times that X is not NULL in a group" and `count(*)` as "the total number of rows in the group" (SQLite, n.d.-a, §3). Reported side by side, `COUNT(*)` and `COUNT(column)` say how many rows a summary of that column rests on.
 
-### SUM, AVG and the denominator
+### The denominator of a mean
 
-Every aggregate except `COUNT(*)` ignores NULLs. For `AVG` this means the mean of the values present, which is usually what is wanted, but the alternatives are easy to compute by accident:
+Every aggregate except `COUNT(*)` ignores NULLs. For `AVG`, this means the mean of the values present, which SQLite computes "as total()/count()" (SQLite, n.d.-a, §3). Two other means are easy to compute by accident, and both divide by the rows instead of the values:
 
 | Expression | Result (mg/dL) | Divides by |
 |---|---|---|
@@ -76,33 +80,49 @@ Every aggregate except `COUNT(*)` ignores NULLs. For `AVG` this means the mean o
 | `SUM(chol) * 1.0 / COUNT(*)` | 163.03 | 7,435 rows |
 | `AVG(COALESCE(chol, 0))` | 163.03 | 7,435 rows, NULLs as 0 |
 
-The last two treat the 697 people without a result as having a cholesterol of zero and pull the mean down by 17 mg/dL. Writing `SUM(x) / COUNT(*)` by hand, or replacing NULLs with zero "to be safe", is a common way to get this wrong.
+The last two treat the 697 people without a result as having a cholesterol of zero and pull the mean down by about 17 mg/dL. A hand-written `SUM(x) / COUNT(*)` makes this substitution without saying so, and so does replacing NULLs by zero before averaging.
 
-The converse problem is a value that is not NULL but should be. The blood pressure table records a diastolic pressure of 0 in 394 of its 19,959 readings, a value the survey documentation allows but which the earlier articles on these data treat as missing ([[cleaning-data|Cleaning Data]]). `AVG(dbp)` over all readings is 68.31 mm Hg; `AVG(NULLIF(dbp, 0))`, which turns the zeros into NULLs that `AVG` then skips, is 69.68. A summary is only as good as the agreement between what NULL means in the data and what the analysis needs it to mean.
+### Zeros that mean missing
+
+The converse problem is a value that is not NULL but should be. The blood pressure table records a diastolic pressure of 0 in 394 of its 19,959 diastolic readings. The survey's documentation allows the value: its range for the first diastolic reading is "0 to 136", and its editing rules state that "Diastolic BP can be zero" (National Center for Health Statistics, 2020). [[cleaning-data|Cleaning Data]] treats such zeros as missing, as the pages on these data do. `AVG(dbp)` over all readings is 68.31 mm Hg; `AVG(NULLIF(dbp, 0))`, which turns the zeros into NULLs that `AVG` then skips, is 69.68. An aggregate's answer is right only when what NULL means in the data agrees with what the analysis needs it to mean.
 
 ### Integer division in a proportion
 
-The share of adults who currently smoke is the number of current smokers divided by the number of adults asked:
+The share of adults who currently smoke is the number of current smokers divided by the number of adults asked. The `smoking` table asks whether a person has smoked at least 100 cigarettes in their life (`smq020`: 1 yes, 2 no) and, if so, whether they smoke now (`smq040`: 1 every day, 2 some days), as [[sql-operators-and-clauses|Special Operators and Clauses]] describes:
 
 ```sql
-SELECT SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) / COUNT(*) AS integer_ratio,
+SELECT SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) AS current,
+       COUNT(*) AS adults,
+       SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) / COUNT(*) AS integer_ratio,
        SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS proportion,
        AVG(CASE WHEN smq040 IN (1, 2) THEN 1.0 ELSE 0.0 END) AS proportion_avg
 FROM smoking
 WHERE smq020 IN (1, 2);
 ```
 
-The first column is 0. Both the sum (1,021) and the count (5,856) are integers, and SQLite, PostgreSQL and SQL Server divide integers by truncating ([[simple-sql-queries|Simple SQL Queries]]). Multiplying by `1.0` first gives 0.1744, and so does the third form, which is worth remembering: the mean of a 0 and 1 indicator is the proportion of ones. [[types-of-numerical-data|Types of Numerical Data]] gives the one-line reason and shows why the mean of other codes, such as race, means nothing. A related difference between systems: `AVG` of an integer column returns a real number in SQLite and a `numeric` in PostgreSQL (PostgreSQL Global Development Group, n.d.-a), but an `int` in SQL Server (Microsoft, n.d.-a), so there an indicator written with `1` and `0` averages to 0, and the `1.0` and `0.0` of the third form above are needed.
+| current | adults | integer_ratio | proportion | proportion_avg |
+|---|---|---|---|---|
+| 1,021 | 5,856 | 0 | 0.1744 | 0.1744 |
+
+The ratio in the third column is 0. Both the sum (1,021) and the count (5,856) are integers, and in SQLite "Integer divide yields an integer result, truncated toward zero" (SQLite, n.d.-j); PostgreSQL's and SQL Server's documentation state the same truncation for integer operands (PostgreSQL Global Development Group, n.d.-d, §9.3; Microsoft, n.d.-e), and [[simple-sql-queries|Simple SQL Queries]] shows it on other queries. Multiplying by `1.0` first gives 0.1744, and so does the fifth form: the mean of a 0 and 1 indicator is the proportion of ones, for the one-line reason [[types-of-numerical-data|Types of Numerical Data]] gives (the sum of the indicators counts the ones). That page also shows why the mean of other codes, such as race, means nothing. The type an average returns differs between systems as well. In SQLite, "The result of avg() is always a floating point value whenever there is at least one non-NULL input even if all inputs are integers" (SQLite, n.d.-a, §3); PostgreSQL's `avg` of an integer returns `numeric` (PostgreSQL Global Development Group, n.d.-a, §9.22); SQL Server's `AVG` of an `int` returns an `int` (Microsoft, n.d.-a). By that documentation, an indicator written with `1` and `0` averages to 0 in SQL Server, and the `1.0` and `0.0` of the fifth form are needed there.
 
 ### Aggregates over no rows
 
-An aggregate query without `GROUP BY` returns exactly one row even when no row passes the `WHERE` clause. For a condition no one meets, such as a cholesterol above 1,000, `COUNT(*)` and `COUNT(chol)` are 0 but `SUM`, `AVG`, `MIN` and `MAX` are all NULL. That `SUM` of nothing is NULL rather than 0 is required by the standard; SQLite provides a non-standard `TOTAL()` that returns 0.0 instead, noting that "NULL is not normally a helpful result for the sum of no rows but the SQL standard requires it" (SQLite, n.d.-a). Code that adds up sums from several queries should expect NULLs, or wrap them in `COALESCE(SUM(x), 0)`.
+An aggregate query without `GROUP BY` "always returns exactly one row of data, even if there are zero rows of input data" (SQLite, n.d.-e, §2.4). For a condition no one meets, such as a cholesterol above 1,000:
 
-## GROUP BY
+```sql
+SELECT COUNT(*), COUNT(chol), SUM(chol), TOTAL(chol), AVG(chol), MAX(chol) FROM lab WHERE chol > 1000;
+```
 
-`GROUP BY` partitions the rows that pass `WHERE` into groups with equal values of the grouping expressions, and the aggregates are then computed once per group. This is the split-apply-combine pattern of [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]], and Wickham (2011) names SQL's `GROUP BY` as one of its implementations.
+returns 0, 0, NULL, 0, NULL and NULL. That `SUM` of nothing is NULL rather than 0 is, in the SQLite documentation's words, what "the SQL standard requires"; SQLite provides a non-standard `TOTAL()` that returns 0.0 instead, noting that "NULL is not normally a helpful result for the sum of no rows" (SQLite, n.d.-a, §3). Code that adds sums from several queries has to expect NULLs or write `COALESCE(SUM(x), 0)`.
 
-The query at the top grouped by sex. Grouping by two expressions gives one row per combination, and reproduces the pivot table of that article exactly:
+## GROUP BY returns one row per group
+
+`GROUP BY` partitions the rows that pass `WHERE` into groups with equal values of the grouping expressions, and computes the aggregates once per group. Wickham (2011, §1, p. 2) names "the SQL group by operator" among the existing tools for the split-apply-combine strategy, which is the pattern of pandas' `groupby` in [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]].
+
+### Grouping by two expressions
+
+Grouping the 5,247 adults by sex alone gives two rows, a mean systolic pressure of 125.37 mm Hg for women and 127.41 for men. Grouping by two expressions gives one row per combination, and reproduces the pivot table of the pandas page to the hundredth:
 
 ```sql
 SELECT p.sex,
@@ -114,14 +134,16 @@ GROUP BY p.sex, age_group
 ORDER BY p.sex, age_group;
 ```
 
+The query returns six rows. The table arranges them with age groups as columns and gives the number of adults in parentheses:
+
 | sex | 18-39 | 40-59 | 60+ |
 |---|---|---|---|
 | female | 110.83 (921) | 126.18 (836) | 138.85 (943) |
 | male | 119.31 (824) | 126.49 (743) | 134.93 (980) |
 
-(The query returns six rows; they are arranged here as a table, with the number of adults in parentheses.) Men's pressure is higher among young adults and women's among the oldest, the crossing that the pandas article discusses.
+Men's mean pressure is higher among adults aged 18 to 39 and women's among those 60 and over, the reversal that the pandas page discusses. The query groups by `age_group`, a name defined in its own `SELECT` list. SQLite and PostgreSQL accept that (SQLite, n.d.-e, §§2.4 and 4; PostgreSQL Global Development Group, n.d.-b, "GROUP BY Clause"), but SQL Server's documentation states that "A GROUP BY column expression can't contain a column alias that you define in the SELECT list" (Microsoft, n.d.-c); there the `CASE` expression is repeated in `GROUP BY`.
 
-### Two levels of aggregation
+### A mean over readings is not a mean over people
 
 `person_bp` in these queries is a **view**, a stored query that can be used like a table. It reduces the readings to one row per person:
 
@@ -136,13 +158,23 @@ WHERE reading <= 3
 GROUP BY seqn;
 ```
 
-Each adult's systolic pressure is the mean of up to three readings, the definition used in the pandas articles. (A fourth reading, which the protocol allows when a measurement was interrupted or incomplete, exists for 556 people; leaving it out is what makes the numbers match.) The view makes a real difference. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01, not 126.36. The two are different means: the first weights each reading equally, the second each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher pressures on average (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings shifts the mean. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a one-to-many table the choice has to be made explicitly. The person-level means are the 5,247 values that [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] treats as a known population, with mean 126.36 mm Hg, to grade intervals drawn from it. Both are unweighted means of the sample. NHANES samples some groups at higher rates than others, and an estimate for the population it represents needs the survey weights described in [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]; the SQL is the same, with `SUM(w * x) / SUM(w)` in place of `AVG(x)`. Aggregating in two steps, first to the unit and then across units, is the general pattern; [[sql-subqueries|Subqueries]] shows how to write it without a view.
+Each adult's systolic pressure is the mean of up to three readings, the definition the pandas pages use. The survey's protocol takes "three consecutive BP readings", and "If a BP measurement is interrupted or incomplete, a fourth attempt may be made" (National Center for Health Statistics, 2020); 556 people have a fourth reading, and leaving it out is what makes the numbers match the pandas pages.
+
+The view changes the answer. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01 mm Hg, not 126.36:
+
+```sql
+SELECT COUNT(*) AS readings, ROUND(AVG(r.sbp), 2) AS mean_over_readings
+FROM bp_reading AS r JOIN person AS p USING (seqn)
+WHERE p.age >= 18 AND r.reading <= 3 AND r.sbp IS NOT NULL;
+```
+
+The two are different means: this one weights each reading equally, the view's each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher mean pressures (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings lowers the mean; Problem 1 below derives the gap exactly. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a table with many rows per person the query has to choose. The person-level means are the 5,247 values that [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] treats as a known population with mean 126.36 mm Hg, to grade intervals drawn from it. Both means are unweighted means of the sample. NHANES samples some groups at higher rates than others, and an estimate for the population it represents needs the survey weights that [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] describes; the weighted mean is written in SQL as `SUM(w * x) / SUM(w)` in place of `AVG(x)`. Aggregating in two steps, first to the unit and then across units, is a general pattern; [[sql-subqueries|Subqueries]] writes it without a view.
 
 ### NULL keys form a group
 
-Rows whose grouping value is NULL are not dropped. The SQLite documentation states that "For the purposes of grouping rows, NULL values are considered equal" (SQLite, n.d.-e), so grouping people by education gives a NULL group of 3,685, the people under 20 who were not asked, beside the five education levels and the two refusal codes. pandas' `groupby` drops NULL keys by default, so the same grouping in SQL and in pandas returns different numbers of groups unless `dropna=False` is given.
+Rows whose grouping value is NULL are kept. The SQLite documentation states that "For the purposes of grouping rows, NULL values are considered equal" (SQLite, n.d.-e, §2.4), so grouping people by education gives eight rows: a NULL group of 3,685, five education levels, and the codes 7 (refused, 2 people) and 9 (don't know, 11 people). The column holds the survey's education variable for adults aged 20 and over (DMDEDUC2); the survey records the same question for ages 6 to 19 in a separate variable (DMDEDUC3) that this database does not load (National Center for Health Statistics, 2020). The 3,685 people in the NULL group are all aged 0 to 19. pandas' `groupby` drops missing keys by default (`dropna=True`; pandas development team, 2026): on the same column, pandas 2.2.3 returns seven groups, and eight only with `dropna=False`.
 
-## HAVING
+## HAVING filters groups after they are formed
 
 `WHERE` filters rows before grouping; `HAVING` filters groups after it, and can therefore test aggregates. The drugs taken by at least 300 people:
 
@@ -166,13 +198,17 @@ ORDER BY people DESC;
 | LOSARTAN | 318 |
 | SIMVASTATIN | 305 |
 
-The list is the medicine cabinet of an aging population: a statin, a diabetes drug, four drugs for blood pressure, a thyroid hormone and an acid reducer. At the other end, 166 of the 666 drugs in use are reported by a single person. `COUNT(DISTINCT p.seqn)` counts people rather than prescriptions, which differ because some people report the same drug twice ([[relational-databases|Relational Databases]]).
+By the reason most often recorded with each in the survey's own file, the list holds two drugs for high cholesterol (atorvastatin and simvastatin, E78), one for type 2 diabetes (metformin, E11), four for hypertension (lisinopril, amlodipine, metoprolol and losartan, I10), one for hypothyroidism (levothyroxine) and one for gastro-esophageal reflux (omeprazole). At the other end, 166 of the 666 drugs in use are reported by a single person. `COUNT(DISTINCT p.seqn)` counts people rather than prescriptions, and the two differ because some people report the same drug twice ([[relational-databases|Relational Databases]]): atorvastatin has 593 users and 594 prescriptions.
 
-The rule for where a condition goes follows from the order of evaluation. A condition on individual rows (`age >= 20`, `chol >= 240`) belongs in `WHERE`, where it also reduces the work of grouping. A condition on a group's aggregate (`COUNT(*) > 250`) can only go in `HAVING`, because the aggregate does not exist until the groups are formed. Among adults aged 20 and over, 292 women and 226 men have a total cholesterol of 240 mg/dL or more; `HAVING COUNT(*) > 250` keeps only the women. Since version 3.39.0, SQLite also accepts `HAVING` without `GROUP BY`, treating the whole input as one group: `SELECT COUNT(*) FROM lab WHERE chol > 1000 HAVING COUNT(*) > 0` returns no row at all, where the same query without `HAVING` returns one row containing 0 (SQLite, n.d.-c).
+`HAVING` can test an aggregate that `SELECT` does not show, as well as one it does. The SQLite documentation states that "The HAVING expression may refer to values, even aggregate functions, that are not in the result" (SQLite, n.d.-e, §2.4). The query above with `SELECT d.name` alone, and the same `HAVING` and an `ORDER BY COUNT(DISTINCT p.seqn) DESC`, returns the same nine names.
 
-## The logical order of a query
+Where a condition goes follows from when each clause takes effect. A condition on individual rows (`age >= 20`, `chol >= 240`) belongs in `WHERE`, where it also reduces the rows that reach the grouping. A condition on a group's aggregate (`COUNT(*) > 250`) can go only in `HAVING`, because the aggregate does not exist until the groups are formed; SQLite rejects `SELECT COUNT(*) FROM lab WHERE AVG(chol) > 0` with "misuse of aggregate: AVG()". Among adults aged 20 and over, 292 women and 226 men have a total cholesterol of 240 mg/dL or more; adding `HAVING COUNT(*) > 250` keeps only the women.
 
-With grouping, the full sequence in which a query's clauses take effect is:
+`HAVING` does not need `GROUP BY`. PostgreSQL's documentation states that "The presence of HAVING turns a query into a grouped query even if there is no GROUP BY clause", with all selected rows forming a single group (PostgreSQL Global Development Group, n.d.-b, "HAVING Clause"). SQLite accepts the form since version 3.39.0, whose release notes say that "The HAVING clause of a SELECT statement is now allowed on any aggregate query, even queries that do not have a GROUP BY clause" (SQLite, n.d.-c). In SQLite 3.49.1, `SELECT COUNT(*) FROM lab WHERE chol > 1000 HAVING COUNT(*) > 0` returns no row at all, where the same query without `HAVING` returns one row containing 0.
+
+## The logical order of a grouped query
+
+With grouping, the sequence in which a query's clauses take effect is:
 
 {{figure: logical-order.svg | The clauses of a query are written in one order and take effect in another. For a query listing the drugs most often taken by people aged 60 and over, the join produces 14,300 rows, WHERE keeps 8,848, GROUP BY forms 523 groups (one per drug), HAVING keeps the 19 taken by at least 100 people, SELECT computes their output columns, ORDER BY sorts them, and LIMIT returns the top 5.}}
 
@@ -184,17 +220,23 @@ With grouping, the full sequence in which a query's clauses take effect is:
 6. `ORDER BY` sorts.
 7. `LIMIT` and `OFFSET` cut.
 
-The SQLite documentation describes the evaluation of a `SELECT` in this order, with the caution, quoted in [[simple-sql-queries|Simple SQL Queries]], that it is a description of the result and not of the procedure (SQLite, n.d.-e). The order explains several rules at once: an aggregate cannot appear in `WHERE` (step 2 comes before groups exist); an alias from `SELECT` can be used in `ORDER BY` (step 6 follows step 5) but not, in standard SQL, in `WHERE` or `HAVING`; window functions, computed at step 5, can rank the results of grouping but cannot be filtered in the same query's `WHERE`.
+The SQLite documentation describes the evaluation of a `SELECT` in this order (SQLite, n.d.-e, §§2–5), with the caution that the description "is purely illustrative - in practice neither SQLite nor any other SQL engine is required to follow this or any other specific process" (§1); the order fixes the result, not the procedure. It explains several rules at once. An aggregate cannot appear in `WHERE`, because step 2 comes before groups exist. A window function cannot appear in `WHERE` or `HAVING` either, because it is computed at step 5: SQLite rejects both with "misuse of window function". It can rank the results of grouping, as the window functions below do. An alias defined in `SELECT` can be used in `ORDER BY`, which follows step 5. PostgreSQL's documentation allows an output column's name "in ORDER BY and GROUP BY clauses, but not in the WHERE or HAVING clauses" (PostgreSQL Global Development Group, n.d.-b, "SELECT List"), and notes that in SQL-92 "a GROUP BY clause can only use expressions based on input column names" ("Compatibility"). A `GROUP BY` on an alias, as in the age-group query under "GROUP BY returns one row per group", is therefore an extension that SQLite and PostgreSQL make and SQL Server does not.
 
-## Bare columns
+## Bare columns: SQLite's extension to grouping
 
-Standard SQL requires every column in the `SELECT` list of a grouped query to be either a grouping expression or inside an aggregate. A query such as `SELECT race, age, COUNT(*) FROM person GROUP BY race` has no meaning in the standard, because each race group contains people of many ages and the query does not say which age to show. PostgreSQL and SQL Server reject it (PostgreSQL Global Development Group, n.d.-b; Microsoft, n.d.-c), and so does MySQL, whose `ONLY_FULL_GROUP_BY` mode is on by default (MySQL, n.d.-b). PostgreSQL and MySQL relax the rule only when the extra column is functionally dependent on the grouping columns, as when the table's primary key is grouped on.
+A column in the `SELECT` list of a grouped query is normally either a grouping expression or inside an aggregate. A query such as
 
-SQLite accepts it. The documentation calls such a column a "bare column" and states that its value comes from "one of the input rows that form the aggregate", unpredictably (SQLite, n.d.-e). The query above returns ages of 18, 57, 2, 66, 2 and 13 for the six groups, which are simply the ages of whichever row SQLite happened to use. There is one deliberate use: when the query has a single `MIN` or `MAX`, the bare columns come from a row where that extreme occurs. `SELECT seqn, MAX(bmi) FROM exam` returns person 97938 with the largest BMI, 86.2. But with ties the row is again arbitrary, `SELECT race, MAX(age), seqn ... GROUP BY race` names one of the many 80-year-olds in each group, and the documentation knows of no other SQL implementation that chooses the row this way (SQLite, n.d.-b). Portable SQL finds the row with the maximum through a subquery or a window function.
+```sql
+SELECT race, age, COUNT(*) AS people FROM person GROUP BY race ORDER BY race;
+```
 
-## Statistics beyond the basic five
+breaks that rule: each race group contains people of many ages, and the query does not say which age to show. PostgreSQL rejects it unless "the ungrouped column is functionally dependent on the grouped columns", which it recognizes "only when a table's primary key is included in the GROUP BY list" (PostgreSQL Global Development Group, n.d.-b, "GROUP BY Clause" and "Compatibility"). MySQL rejects it too, because its `ONLY_FULL_GROUP_BY` mode is on by default, and like PostgreSQL it relaxes the rule when the extra column is functionally dependent on the grouping columns, as when the table's primary key is grouped on (MySQL, n.d.-b). SQL Server's documentation requires every column used in a nonaggregate expression of the select list to be in the `GROUP BY` list (Microsoft, n.d.-c).
 
-The SQL standard defines aggregates for the sample variance and standard deviation, `VAR_SAMP` and `STDDEV_SAMP`, which PostgreSQL, MySQL and Oracle provide under those or similar names, and ordered-set aggregates such as `PERCENTILE_CONT` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a). SQLite's built-in set stops at the basic five, `TOTAL` and the string aggregate `group_concat` (also spelled `string_agg` from version 3.44.0; SQLite, n.d.-h). `median`, `percentile` and the related functions are built in only from version 3.51.0, and then only when the library is compiled with them; earlier versions offer them as a loadable extension (SQLite, n.d.-a). The SQLite in this Python has neither (`no such function: median`). Both can be computed from the basic aggregates.
+SQLite accepts the query. Its documentation calls such a column "bare": its value comes from "one of the input rows that form the aggregate", and "you usually do not know which input row is used" (SQLite, n.d.-e, §2.5). The query above returned ages of 18, 57, 2, 66, 2 and 13 for the six race groups: the ages of whichever rows SQLite used. There is one deliberate use. When a query has exactly one `min()` or `max()`, "all bare columns in the result set take values from an input row which also contains the minimum or maximum" (§2.5): `SELECT seqn, MAX(bmi) FROM exam` returns person 97938 with the largest BMI, 86.2. With ties the row is again arbitrary. `SELECT race, MAX(age) AS oldest, seqn FROM person GROUP BY race ORDER BY race` returns 80 in every group, the top code for ages 80 and over (National Center for Health Statistics, 2020), which 11 to 291 people share in each group, and names one of them. SQLite's documentation describes the min-and-max behavior as found in SQLite "but not any other SQL implementation that we know of" (SQLite, n.d.-b, §6). Portable SQL finds the row with the maximum through a subquery or a window function.
+
+## Standard deviation and median from the basic aggregates
+
+PostgreSQL provides the sample variance and standard deviation as `var_samp` and `stddev_samp`, and ordered-set aggregates such as `percentile_cont` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a, §9.22); MySQL provides `VAR_SAMP` and `STDDEV_SAMP` as well. SQLite's built-in set has no standard deviation: besides the basic five it has `TOTAL` and the string aggregate `group_concat`, also spelled `string_agg` from version 3.44.0 (SQLite, n.d.-h). Its `median`, `percentile` and related functions are "available since SQLite version 3.51.0 (2025-11-04) if the amalgamation is compiled using -DSQLITE_ENABLE_PERCENTILE, or as a loadable extension in prior versions" (SQLite, n.d.-a, §3). SQLite 3.49.1 in Python 3.13.5 has neither: `median` and `stddev` both fail with "no such function". Both statistics can be computed from the basic aggregates.
 
 The sample standard deviation of $n$ values $x_i$ with mean $\bar{x}$ is
 
@@ -203,13 +245,21 @@ $$s = \sqrt{\frac{\sum_i (x_i - \bar{x})^2}{n-1}} = \sqrt{\frac{\sum_i x_i^2 - \
 where the second form follows by expanding the square and using $\sum_i x_i = n\bar{x}$. The second form needs one pass over the data:
 
 ```sql
-SELECT sqrt((SUM(chol * chol) - SUM(chol) * SUM(chol) / COUNT(chol)) / (COUNT(chol) - 1)) AS sd
+SELECT COUNT(chol) AS n, AVG(chol) AS mean,
+       sqrt((SUM(chol * chol) - SUM(chol) * SUM(chol) / COUNT(chol)) / (COUNT(chol) - 1)) AS sd_one_pass
 FROM lab;
 ```
 
-It gives 40.60 mg/dL for cholesterol, agreeing with Python's `statistics.stdev` to six decimals. The one-pass form subtracts two large, nearly equal numbers and can lose precision badly when the mean is large relative to the spread; the two-pass form, which first computes the mean in a subquery and then sums squared deviations from it, does not, and gives the same 40.60 here.
+It gives 40.60 mg/dL for the 6,738 cholesterol values, agreeing with Python's `statistics.stdev`. The one-pass form subtracts two large, nearly equal numbers, and it loses precision when the mean is large relative to the spread, as Problem 3 measures. The two-pass form computes the mean first and sums squared deviations from it:
 
-A median needs the middle value of the sorted data, or the mean of the two middle values when the count is even. With `n` values, skipping $\lfloor (n-1)/2 \rfloor$ of them and keeping one (odd $n$) or two (even $n$) does it:
+```sql
+SELECT sqrt(SUM((chol - m) * (chol - m)) / (COUNT(chol) - 1)) AS sd_two_pass
+FROM lab, (SELECT AVG(chol) AS m FROM lab);
+```
+
+It also gives 40.60 here.
+
+A median is the middle value of the sorted data, or the mean of the two middle values when the count is even. With $n$ values, skipping $\lfloor (n-1)/2 \rfloor$ of them and keeping one (odd $n$) or two (even $n$) does it:
 
 ```sql
 SELECT AVG(chol) AS median FROM (
@@ -218,15 +268,28 @@ SELECT AVG(chol) AS median FROM (
   OFFSET ((SELECT COUNT(chol) FROM lab) - 1) / 2);
 ```
 
-The median cholesterol is 176 mg/dL, below the mean of 179.89, a sign of the right skew usual in laboratory values; [[measures-of-center-and-spread|Measures of Center and Spread]] shows why skew pulls the mean above the median, on the blood pressures of the same survey. These are workarounds; for anything beyond a few summary statistics, it is simpler to read the rows into pandas ([[sql-queries-in-python|Queries in Python]]) and use its methods, whose divisors and quantile definitions [[descriptive-statistics|Summarizing Data with pandas]] compares.
+The median cholesterol is 176 mg/dL, below the mean of 179.89; a mean above the median is what a longer right tail produces, and [[measures-of-center-and-spread|Measures of Center and Spread]] shows how the two separate under skewness. Problem 2 proves the query correct for odd and even counts. Beyond a few summary statistics, the rows can be read into pandas ([[sql-queries-in-python|Queries in Python]]) and summarized there, with the divisors and quantile definitions that [[descriptive-statistics|Summarizing Data with pandas]] compares.
 
-## Window functions
+## Window functions keep the rows
 
-`GROUP BY` collapses each group to one row. A **window function** computes a value over a set of rows related to the current row, its window, and returns it on every row, so the rows remain. It is written as a function followed by `OVER (...)`, in which `PARTITION BY` divides the rows into groups and `ORDER BY` orders them within each group. Window functions are part of the SQL standard and entered SQLite in version 3.25.0 (2018); the SQLite developers used PostgreSQL's documentation as their reference and tested against it (SQLite, n.d.-g). They are the SQL counterpart of pandas' `groupby(...).transform`, `rank` and `cumsum`.
+`GROUP BY` collapses each group to one row. A **window function** computes a value over a set of rows related to the current row, its window, and returns it on every row, so the rows remain. It is written as a function followed by `OVER (...)`, in which `PARTITION BY` divides the rows into groups and `ORDER BY` orders them within each group. Window functions were added to SQLite in version 3.25.0 (15 September 2018), and "The SQLite developers used the PostgreSQL window function documentation as their primary reference"; "Many test cases have been run against PostgreSQL" (SQLite, n.d.-g, §6). Among the per-group steps of data preparation, Wickham (2011, §1, p. 1) lists "group-wise ranking, standardization, or normalization"; in pandas these are `groupby(...).rank` and `transform`, and window functions are the SQL form of them (the comparison is the site's).
 
 ### Ranks and ties
 
-Ranking the drugs by the number of people taking them shows the three ranking functions and how they differ only at ties:
+Ranking the drugs by the number of people taking them shows the three ranking functions, which differ only at ties:
+
+```sql
+SELECT d.name, COUNT(DISTINCT p.seqn) AS people,
+       ROW_NUMBER() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS row_number,
+       RANK()       OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS rank,
+       DENSE_RANK() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS dense_rank
+FROM prescription AS p JOIN drug AS d USING (drug_id)
+GROUP BY d.name
+ORDER BY people DESC, d.name
+LIMIT 26;
+```
+
+The last five of the 26 rows:
 
 | name | people | ROW_NUMBER | RANK | DENSE_RANK |
 |---|---|---|---|---|
@@ -236,18 +299,25 @@ Ranking the drugs by the number of people taking them shows the three ranking fu
 | RANITIDINE | 126 | 24 | 24 | 24 |
 | IBUPROFEN | 120 | 26 | 26 | 25 |
 
-```sql
-SELECT d.name, COUNT(DISTINCT p.seqn) AS people,
-       ROW_NUMBER() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS row_number,
-       RANK()       OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS rank,
-       DENSE_RANK() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC) AS dense_rank
-FROM prescription AS p JOIN drug AS d USING (drug_id)
-GROUP BY d.name;
-```
+Amoxicillin and ranitidine tie at 126 people. `ROW_NUMBER` numbers the rows consecutively "in the order defined by the ORDER BY clause in the window definition", which does not order the tied rows; here it gave ranitidine 24 and amoxicillin 25, though the outer `ORDER BY` lists them alphabetically. `RANK` is "the rank of the current row with gaps", so ibuprofen is 26th, and `DENSE_RANK` the rank "without gaps", so ibuprofen is 25th (SQLite, n.d.-g, §3). The window functions take effect after `GROUP BY`, so they can rank aggregates, as here.
 
-Amoxicillin and ranitidine tie at 126 people. `ROW_NUMBER` numbers rows consecutively and breaks the tie arbitrarily: here it gave ranitidine 24 and amoxicillin 25, though the result is listed alphabetically. `RANK` gives tied rows the same rank and leaves a gap after them, so ibuprofen is 26th; `DENSE_RANK` leaves no gap, so ibuprofen is 25th (SQLite, n.d.-g). The window functions are evaluated after `GROUP BY`, so they can rank aggregates, as here.
+### The top rows in each group
 
 With `PARTITION BY`, the numbering restarts in each group, which answers "the top k in each group" questions. The two most common drugs in each age group:
+
+```sql
+SELECT age_group, name, people FROM (
+  SELECT CASE WHEN pe.age < 18 THEN '0-17' WHEN pe.age < 40 THEN '18-39'
+              WHEN pe.age < 60 THEN '40-59' ELSE '60+' END AS age_group,
+         d.name, COUNT(DISTINCT p.seqn) AS people,
+         ROW_NUMBER() OVER (PARTITION BY CASE WHEN pe.age < 18 THEN '0-17' WHEN pe.age < 40 THEN '18-39'
+                                             WHEN pe.age < 60 THEN '40-59' ELSE '60+' END
+                            ORDER BY COUNT(DISTINCT p.seqn) DESC, d.name) AS rn
+  FROM prescription AS p JOIN drug AS d USING (drug_id) JOIN person AS pe USING (seqn)
+  GROUP BY age_group, d.name)
+WHERE rn <= 2
+ORDER BY age_group, rn;
+```
 
 | age group | first | second |
 |---|---|---|
@@ -256,19 +326,22 @@ With `PARTITION BY`, the numbering restarts in each group, which answers "the to
 | 40-59 | metformin (159) | lisinopril (140) |
 | 60+ | atorvastatin (449) | metformin (380) |
 
-The query numbers the drugs within each age group with `ROW_NUMBER() OVER (PARTITION BY age_group ORDER BY people DESC, name)` and keeps rows numbered 1 and 2. In the 18 to 39 group two oral contraceptives tie at 36 people, and only the name in the `ORDER BY` decides which is "first"; `RANK` would have given both rank 1.
+The number filter sits in the outer query because a window function cannot be tested in the `WHERE` of its own query. In the 18 to 39 group, two oral contraceptives tie at 36 people, and only the name in the window's `ORDER BY` decides which is "first"; `RANK` would have given both rank 1.
 
 ### Running totals and the default frame
 
-An aggregate used as a window function, such as `SUM(...) OVER (ORDER BY ...)`, computes a running total. Cumulating prescriptions over drugs ordered from most to least common shows how concentrated prescribing is: atorvastatin alone accounts for 4.2% of the 14,300 prescriptions with an identified drug, the top ten for 29.5%, and the 31 most common drugs for half, out of 666 drugs in use.
+An aggregate used as a window function, such as `SUM(...) OVER (ORDER BY ...)`, computes a running total. Cumulating prescriptions over drugs ordered from most to least prescribed shows how concentrated prescribing is: of the 14,300 prescriptions with an identified drug, atorvastatin alone accounts for 4.2%, the ten most prescribed drugs for 29.5%, and the 31 most prescribed for half, out of 666 drugs in use.
 
-The window's **frame**, the rows the function reads, has a default that surprises. With an `ORDER BY` and no frame stated, the frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which includes the current row's **peers**, all rows with the same `ORDER BY` value (SQLite, n.d.-g). A running count of adults ordered by age therefore does not count 1, 2, 3:
+The window's **frame**, the set of rows the function reads, has a default that surprises. With an `ORDER BY` and no frame stated, the frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which reads "all rows from the beginning of the partition up to and including the current row and its peers", where the **peers** are the rows with "the same values for all ORDER BY expressions" (SQLite, n.d.-g, §2.2); PostgreSQL's documentation gives the same default (PostgreSQL Global Development Group, n.d.-e, §4.2.8). A running count of adults ordered by age therefore does not count 1, 2, 3:
 
 ```sql
 SELECT seqn, age,
        COUNT(*) OVER (ORDER BY age) AS range_running,
        COUNT(*) OVER (ORDER BY age ROWS UNBOUNDED PRECEDING) AS rows_running
-FROM person WHERE age >= 18;
+FROM person
+WHERE age >= 18
+ORDER BY age, seqn
+LIMIT 4;
 ```
 
 | seqn | age | range_running | rows_running |
@@ -278,26 +351,40 @@ FROM person WHERE age >= 18;
 | 93938 | 18 | 144 | 3 |
 | 94001 | 18 | 144 | 4 |
 
-All 144 eighteen-year-olds are peers, so each sees the whole group in its default frame and gets 144. `ROWS` frames count physical rows and give the expected 1, 2, 3, though the order among the tied rows is then arbitrary unless the `ORDER BY` includes a tie-breaker. The running totals of prescriptions above state their frame as `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` and order by count and name for this reason.
+All 144 eighteen-year-olds are peers, so each reads the whole group in its default frame and gets 144. A `ROWS` frame counts physical rows and gives 1, 2, 3, though the order among tied rows is then arbitrary unless the `ORDER BY` includes a tie-breaker. The running totals of prescriptions above state their frame as `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` and order by count and then name for this reason.
 
 ### Comparing each row with its group
 
 An aggregate over a partition, with no `ORDER BY`, places the group's value on every row. Each adult's systolic pressure can then be compared with the mean of adults of the same sex and decade of age:
 
 ```sql
-SELECT p.seqn, p.sex, p.age, b.sbp,
-       AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10) AS group_mean,
-       b.sbp - AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10) AS difference
+SELECT p.seqn, p.sex, p.age, ROUND(b.sbp, 2) AS sbp,
+       ROUND(AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10), 2) AS group_mean,
+       ROUND(b.sbp - AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10), 2) AS difference
 FROM person AS p JOIN person_bp AS b USING (seqn)
 WHERE p.age >= 18 AND b.sbp IS NOT NULL
-ORDER BY p.seqn;
+ORDER BY p.seqn
+LIMIT 3;
 ```
 
-The first adult in the file, a 66-year-old woman with a mean systolic pressure of 202 mm Hg, is 67.12 above the mean of 134.88 for women in their sixties; 558 of the 5,247 adults are at least 20 mm Hg above the mean of their group. With `GROUP BY`, the group means would be available only as separate rows to be joined back; the window function computes them in place, as pandas' `transform` does.
+The first adult in the file, a 66-year-old woman with a mean systolic pressure of 202 mm Hg, is 67.12 above the mean of 134.88 for women aged 60 to 69; over all 5,247 adults, 558 are at least 20 mm Hg above the mean of their group. With `GROUP BY`, the group means would come back as separate rows to be joined to the people; the window function computes them in place, as pandas' `transform` does.
+
+## Terms used on this page
+
+- **Scalar function**: a function that takes values from one row and returns one value for that row, such as `ROUND` or `SUBSTR`.
+- **Aggregate function**: a function that takes a set of rows and returns one value for the set, such as `COUNT` or `AVG`.
+- **Grouping expression**: an expression in `GROUP BY`; rows with equal values of all grouping expressions, NULLs included, form one group.
+- **View**: a stored query that can be used like a table.
+- **Unit of analysis**: what one observation is in a summary, such as a person or a reading.
+- **Bare column**: in SQLite, a column of a grouped query's result that is neither grouped on nor inside an aggregate.
+- **Window function**: a function computed over a set of rows related to the current row and returned on every row.
+- **Partition**: one of the groups into which `PARTITION BY` divides the rows of a window function.
+- **Frame**: the rows of its partition that a window function reads for the current row.
+- **Peers**: rows with the same values of all the window's `ORDER BY` expressions.
 
 ## Worked problems
 
-The three problems prove the formulas the article uses for two levels of aggregation and for a median, and show where the one-pass standard deviation fails. The review-pass block of `sql-aggregate-functions.py` checks each on SQLite 3.49.1, with exact rational arithmetic in Python where a decision depends on the last digit.
+The three problems prove the formulas the page uses for two levels of aggregation and for a median, and measure where the one-pass standard deviation fails. The block headed "Review pass" in `sql-aggregate-functions.py` checks each on SQLite 3.49.1, with exact rational arithmetic in Python where a decision depends on the last digit.
 
 **Problem 1 (why the mean over readings differs from the mean over people).** The mean of the adults' person-level systolic pressures is 126.36 mm Hg and the mean of their 15,146 individual readings is 126.01. Derive the difference exactly from the numbers of readings.
 
@@ -307,25 +394,25 @@ $$\bar{r} = \frac{\sum_i k_i m_i}{\sum_i k_i},$$
 
 a weighted mean of the person means with weights $k_i$. The question is how weighting by $k_i$ moves it.
 
-*Derivation.* Let $\bar{k} = \frac{1}{N}\sum_i k_i$ be the mean number of readings. Then
+*Derivation.* Let $\bar{k} = \frac{1}{N}\sum_i k_i$ be the mean number of readings. Dividing the numerator and denominator of $\bar{r}$ by $N$ and subtracting $\bar{m}$,
 
 $$\bar{r} - \bar{m} = \frac{\frac{1}{N}\sum_i k_i m_i - \bar{k}\,\bar{m}}{\bar{k}} = \frac{\operatorname{cov}(k, m)}{\bar{k}},$$
 
-where $\operatorname{cov}(k, m) = \frac{1}{N}\sum_i (k_i - \bar{k})(m_i - \bar{m})$, by the identity $\frac{1}{N}\sum_i k_i m_i - \bar{k}\bar{m} = \operatorname{cov}(k, m)$ (proved in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] for random variables; the proof is the same for a finite population with equal weights $1/N$). The two means agree exactly when the number of readings is uncorrelated with the pressure, and the reading-weighted mean is lower when people with more readings have lower pressures.
+where $\operatorname{cov}(k, m) = \frac{1}{N}\sum_i (k_i - \bar{k})(m_i - \bar{m})$, by the identity $\frac{1}{N}\sum_i k_i m_i - \bar{k}\bar{m} = \operatorname{cov}(k, m)$ (proved in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] for random variables; the proof is the same for a finite population with equal weights $1/N$). Since $\bar{k} > 0$, the two means agree exactly when the number of readings has zero covariance with the person means, and the reading-weighted mean is lower exactly when that covariance is negative.
 
-*Check.* The 78 adults with one reading have a mean of 134.82, the 439 with two 135.55, and the 4,730 with three 125.37, so the covariance is negative. Exactly, $\bar{k} = 15{,}146 / 5{,}247 = 2.8866$ and $\operatorname{cov}(k, m) = -1.0208$, so $\bar{r} - \bar{m} = -0.3536$, which is $126.01 - 126.36$ before rounding. The decomposition holds to the last digit in exact arithmetic. The same identity explains the join in [[sql-joins|Join Queries]], where the weights are numbers of readings times numbers of medicines.
+*Check.* The 78 adults with one reading have a mean of 134.82, the 439 with two 135.55, and the 4,730 with three 125.37, so people with more readings have lower pressures on average and the covariance is negative. Exactly, $\bar{k} = 15{,}146 / 5{,}247 = 2.8866$ and $\operatorname{cov}(k, m) = -1.0208$, so $\bar{r} - \bar{m} = -0.3536$, which is $126.01 - 126.36$ before rounding. The decomposition holds to the last digit in exact arithmetic. The same identity explains the mean over a join in [[sql-joins|Join Queries]], where readings joined to prescriptions weight each person by their number of readings times their number of matching prescriptions.
 
-**Problem 2 (the median query is correct for odd and even counts).** Prove that `LIMIT 2 - n % 2 OFFSET (n - 1) / 2` on the $n$ sorted non-NULL values selects the middle value when $n$ is odd and the two middle values when $n$ is even, so that their average is the median.
+**Problem 2 (the median query is correct for odd and even counts).** Prove that `LIMIT 2 - n % 2 OFFSET (n - 1) / 2` on the $n \ge 1$ sorted non-NULL values selects the middle value when $n$ is odd and the two middle values when $n$ is even, so that their average is the median.
 
-*Proof.* SQLite's integer division truncates, and $n \ge 1$, so $(n-1)/2$ is $\lfloor (n-1)/2 \rfloor$. Number the sorted values $x_{(1)} \le \cdots \le x_{(n)}$. Skipping $s$ values and keeping $\ell$ keeps $x_{(s+1)}, \ldots, x_{(s+\ell)}$. If $n = 2j + 1$ is odd, $s = j$ and $\ell = 2 - 1 = 1$, which keeps $x_{(j+1)}$, the middle value. If $n = 2j$ is even, $s = \lfloor (2j-1)/2 \rfloor = j - 1$ and $\ell = 2$, which keeps $x_{(j)}$ and $x_{(j+1)}$, the two middle values, and `AVG` returns their mean. Both cases match the definition of the median. Two details matter: the subqueries count with `COUNT(chol)`, which skips NULLs, so $n$ is the number of sorted values; and the inner query must filter out NULLs, or SQLite, which sorts NULL first, would count them among the skipped rows.
+*Proof.* SQLite's integer division truncates toward zero, and $n \ge 1$, so $(n-1)/2$ is $\lfloor (n-1)/2 \rfloor$. Number the sorted values $x_{(1)} \le \cdots \le x_{(n)}$. Skipping $s$ values and keeping $\ell$ keeps $x_{(s+1)}, \ldots, x_{(s+\ell)}$. If $n = 2j + 1$ is odd, $s = j$ and $\ell = 2 - 1 = 1$, which keeps $x_{(j+1)}$, the middle value. If $n = 2j$ is even, $s = \lfloor (2j-1)/2 \rfloor = j - 1$ and $\ell = 2$, which keeps $x_{(j)}$ and $x_{(j+1)}$, the two middle values, and `AVG` returns their mean. Both cases match the definition of the median. Two details matter. The subqueries count with `COUNT(chol)`, which skips NULLs, so $n$ is the number of sorted values. And the inner query must filter out NULLs, because SQLite "considers NULL values to be smaller than any other values for sorting purposes" (SQLite, n.d.-e, §4), so unfiltered NULLs would come first and be counted among the skipped rows.
 
 *Check.* The query agrees with Python's `statistics.median` on all 6,738 cholesterol values (176, an even count) and on three subsets chosen by person number: 3,360 values (176), 969 values (173, an odd count) and 72 values (178.5, where the two middle values differ).
 
-**Problem 3 (when the one-pass standard deviation fails).** The article warned that the one-pass formula $\sum x_i^2 - (\sum x_i)^2/n$ "can lose precision badly when the mean is large relative to the spread". How badly, on the cholesterol data?
+**Problem 3 (when the one-pass standard deviation fails).** The one-pass numerator $\sum x_i^2 - (\sum x_i)^2/n$ subtracts two large, nearly equal numbers. How much precision does it lose on the cholesterol data when the mean is made large relative to the spread?
 
-*Approach.* Add a constant $c$ to every value. The variance is unchanged in exact arithmetic, since every deviation from the mean is unchanged. In floating point, each term of the one-pass numerator grows like $n c^2$, while their difference stays near $(n-1)s^2 \approx 1.1 \times 10^7$. A double carries about 16 significant digits, so once $n c^2$ exceeds about $10^{23}$, the rounding error of the sums is as large as the difference itself.
+*Approach.* Add a constant $c$ to every value. The variance is unchanged in exact arithmetic, since every deviation from the mean is unchanged. In floating point, each term of the one-pass numerator grows like $n c^2$, while their difference stays near $(n-1)s^2 \approx 1.1 \times 10^7$. A double carries about 16 significant decimal digits, so once $n c^2$ exceeds about $10^{23}$, the rounding error of the sums is as large as the difference itself.
 
-*Results.* The exact sample variance of the 6,738 values is 1,648.54 (standard deviation 40.60). The one-pass formula gives different answers on the two SQLite versions used on this site, SQLite 3.49.1 (system Python 3.13.5) and SQLite 3.38.4 (the project's Python 3.11 environment):
+*Results.* The exact sample variance of the 6,738 values is 1,648.54 (standard deviation 40.60). The one-pass formula gives different answers on the two SQLite versions run for this page, SQLite 3.49.1 (Python 3.13.5) and SQLite 3.38.4 (the repository's Python 3.11 environment):
 
 | Shift $c$ | One-pass variance, SQLite 3.49.1 | Standard deviation | One-pass variance, SQLite 3.38.4 |
 |---|---|---|---|
@@ -335,19 +422,15 @@ where $\operatorname{cov}(k, m) = \frac{1}{N}\sum_i (k_i - \bar{k})(m_i - \bar{m
 | $10^9$ | 1,556.44 | 39.45 | 778.22 |
 | $10^{10}$ | 0 | 0 | −79,689.91 |
 
-The two versions add up the same values differently. The sums of SQLite 3.49.1 agree exactly with Python's `math.fsum`, which returns the correctly rounded sum, so on that version the only errors are the rounding of each squared term and of the two final sums. The sums of 3.38.4 agree exactly with a plain left-to-right loop in Python, which rounds after every addition, so the error grows with the number of terms and appears ten times sooner. At $10^{10}$ it even makes the variance negative, and `sqrt` of a negative number returns NULL. The change of summation lies somewhere between the two versions; the release notes consulted for this article do not date it.
+The two versions add the same values differently. At the three largest shifts, the one-pass results of SQLite 3.49.1 equal exactly those computed from Python's `math.fsum`, which returns the correctly rounded sum, so on these values the only errors on that version are the rounding of each squared term and of the final arithmetic. At the same three shifts, the results of 3.38.4 equal exactly those of a plain left-to-right loop in Python, which rounds after every addition, so its error grows with the number of terms and is about ten times larger at $c = 10^8$ and $c = 10^9$. At $10^{10}$ it makes the variance negative, and `sqrt` of a negative number returns NULL. The change of summation lies somewhere between the two versions. SQLite's release history does not describe it; its entry for 3.43.1 (11 September 2023) fixes "a regression in the way that the sum(), avg(), and total() aggregate functions handle infinities" (SQLite, n.d.-h), which suggests, as the site's reading, that those functions changed shortly before, without saying how.
 
-At $c = 10^{10}$ each sum in the numerator is about $6.7 \times 10^{23}$, and on 3.49.1 the two sums round to the same double, so the computed variance is exactly zero. The two-pass form, which subtracts the mean before squaring, gives 1,648.54 at every shift on SQLite 3.49.1. Shifted cholesterol is artificial, but the same arithmetic applies to real data with a large mean and a small spread: timestamps in seconds since 1970 (about $1.8 \times 10^9$) measured to the second, or large identifiers. Computing the mean first and summing squared deviations from it is the safe default in SQL as elsewhere.
+At $c = 10^{10}$ each sum in the numerator is about $6.7 \times 10^{23}$, and on 3.49.1 the two sums round to the same double, so the computed variance is exactly zero. The two-pass form, which subtracts the mean before squaring, gives 1,648.54 at every shift on SQLite 3.49.1. Shifted cholesterol is artificial, but the arithmetic is the same for real data with a large mean and a small spread, such as timestamps in seconds since 1970 (about $1.8 \times 10^9$) measured to the second. Computing the mean first and summing squared deviations from it avoids the cancellation in SQL as elsewhere.
 
-## Open questions
+## An aggregate is defined by the rows it counts
 
-- **How different are the survey-weighted means?** NHANES publishes examination weights with the demographic file. Loading them into `person` and recomputing the grouped blood pressure means with `SUM(w * x) / SUM(w)`, alongside the unweighted means here, would show how much the sample design moves each number.
-- **Do SQLite's built-in percentile functions agree with the workarounds?** On a build of SQLite 3.51 or later compiled with the percentile functions, comparing `median(chol)` and `percentile_cont` with the `LIMIT`/`OFFSET` median and pandas' quantile methods would settle which interpolation rule each uses.
-- **From which SQLite version are sums compensated, and how accurate is `AVG`?** Problem 3 shows that SQLite 3.49.1 sums like `math.fsum` and 3.38.4 like a plain loop. Running the same query on the SQLite releases between them would date the change, and comparing `AVG` of shifted cholesterol with exact rational means on each version would show how many digits the mean itself keeps.
+An aggregate returns a number for any set of rows, and the number answers the question only if the rows it counts, and the unit each row stands for, are the ones the question meant. In each case on this page where the choice was made two ways, the answer moved: dividing by rows instead of values took mean cholesterol from 179.89 to 163.03 mg/dL, zeros left as values took the mean diastolic reading from 69.68 to 68.31 mm Hg, weighting readings instead of people took mean systolic pressure from 126.36 to 126.01, prescriptions instead of people counted atorvastatin 594 times rather than 593, a NULL group kept by SQL and dropped by pandas gave eight education groups against seven, and a window frame that reads peers counted 144 where a running count expected 1. Two other wrong answers came from arithmetic rather than counting: integer division, which turned 0.1744 into 0, and the one-pass variance, which turned 1,648.54 into 0 at a shift of $10^{10}$ on SQLite 3.49.1.
 
-## Where it leads
-
-Aggregates reduce rows to summaries: `COUNT`, `SUM` and `AVG` skip NULLs, `GROUP BY` forms groups and keeps a NULL group, `HAVING` filters groups, and window functions place a group's value on each row without collapsing it. Most aggregates in this article ran over a join without explaining it. [[sql-joins|Join Queries]] does: joins as filtered products, inner and outer joins, and the count of rows a join produces, which decides whether a mean like the ones here is computed per person or per pill.
+[[sql-joins|Join Queries]] explains the joins that most queries here ran without comment: joins as filtered products, inner and outer joins, and the number of rows a join produces, which decides whether a mean computed over its result counts each person once or once per pill. [[sql-subqueries|Subqueries]] gives the derived tables and common table expressions that write a two-step aggregation, such as the view's, inside one query. [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] does the same grouping in pandas and shows how age composition reverses a comparison between groups.
 
 ## In Python
 
@@ -368,23 +451,34 @@ rows = pd.read_sql("""SELECT p.sex, b.sbp FROM person AS p JOIN person_bp AS b U
 rows.groupby("sex").sbp.agg(["size", "mean"])
 ```
 
-The first form moves two rows from the database; the second moves 5,247 and summarizes them in Python. Both give the same means. The numbers in this article are computed by `tools/experiments/data-science/sql-aggregate-functions.py` in the site's repository, and the figure by `tools/figures/sql-aggregate-functions.py`.
+The first form moves two rows from the database; the second moves 5,247 and summarizes them in Python. Both give the same means. The numbers on this page are computed by `tools/experiments/data-science/sql-aggregate-functions.py` in the site's repository, and the figure by `tools/figures/sql-aggregate-functions.py`.
 
 ## References
 
-- Microsoft (n.d.-a). AVG (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/functions/avg-transact-sql
-- Microsoft (n.d.-b). DATEDIFF (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/functions/datediff-transact-sql
-- Microsoft (n.d.-c). GROUP BY (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql
+- Centers for Medicare & Medicaid Services and National Center for Health Statistics (2024). *ICD-10-CM Official Guidelines for Coding and Reporting FY 2025*, Section I.C (chapter titles and code ranges). https://www.cms.gov/files/document/fy-2025-icd-10-cm-coding-guidelines.pdf
+- Microsoft (n.d.-a). AVG (Transact-SQL). Accessed 24 December 2026. https://learn.microsoft.com/en-us/sql/t-sql/functions/avg-transact-sql
+- Microsoft (n.d.-b). DATEDIFF (Transact-SQL). Accessed 24 December 2026. https://learn.microsoft.com/en-us/sql/t-sql/functions/datediff-transact-sql
+- Microsoft (n.d.-c). GROUP BY (Transact-SQL). Accessed 24 December 2026. https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql
+- Microsoft (n.d.-d). LOG (Transact-SQL). Accessed 24 December 2026. https://learn.microsoft.com/en-us/sql/t-sql/functions/log-transact-sql
+- Microsoft (n.d.-e). / (Division) (Transact-SQL). Accessed 24 December 2026. https://learn.microsoft.com/en-us/sql/t-sql/language-elements/divide-transact-sql
 - MySQL (n.d.-a). Date and time functions. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html
 - MySQL (n.d.-b). MySQL handling of GROUP BY. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html
-- PostgreSQL Global Development Group (n.d.-a). Aggregate functions. *PostgreSQL documentation*. https://www.postgresql.org/docs/current/functions-aggregate.html
-- PostgreSQL Global Development Group (n.d.-b). SELECT. *PostgreSQL documentation*. https://www.postgresql.org/docs/current/sql-select.html
-- SQLite (n.d.-a). Built-in aggregate functions. https://sqlite.org/lang_aggfunc.html
-- SQLite (n.d.-b). Quirks, caveats, and gotchas in SQLite. https://sqlite.org/quirks.html
-- SQLite (n.d.-c). Release 3.39.0 on 2022-06-25. https://sqlite.org/releaselog/3_39_0.html
-- SQLite (n.d.-d). Built-in mathematical SQL functions. https://sqlite.org/lang_mathfunc.html
-- SQLite (n.d.-e). The SELECT statement. https://sqlite.org/lang_select.html
-- SQLite (n.d.-f). Date and time functions. https://sqlite.org/lang_datefunc.html
-- SQLite (n.d.-g). Window functions. https://sqlite.org/windowfunctions.html
-- SQLite (n.d.-h). Release history. https://sqlite.org/changes.html
+- National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
+- pandas development team (2026). pandas.DataFrame.groupby. *pandas 3.1.2 API reference*. Accessed 24 December 2026; the page's run used pandas 2.2.3, whose `dropna` default is the same. https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html
+- PostgreSQL Global Development Group (n.d.-a). Aggregate functions. *PostgreSQL documentation*, §9.22. PostgreSQL 19 edition, accessed 24 December 2026. https://www.postgresql.org/docs/current/functions-aggregate.html
+- PostgreSQL Global Development Group (n.d.-b). SELECT. *PostgreSQL documentation*. PostgreSQL 19 edition, accessed 24 December 2026. https://www.postgresql.org/docs/current/sql-select.html
+- PostgreSQL Global Development Group (n.d.-c). Date/time functions and operators. *PostgreSQL documentation*, §9.9. PostgreSQL 19 edition, accessed 24 December 2026. https://www.postgresql.org/docs/current/functions-datetime.html
+- PostgreSQL Global Development Group (n.d.-d). Mathematical functions and operators. *PostgreSQL documentation*, §9.3. PostgreSQL 19 edition, accessed 24 December 2026. https://www.postgresql.org/docs/current/functions-math.html
+- PostgreSQL Global Development Group (n.d.-e). Value expressions. *PostgreSQL documentation*, §4.2. PostgreSQL 19 edition, accessed 24 December 2026. https://www.postgresql.org/docs/current/sql-expressions.html
+- Python Software Foundation (n.d.). Built-in functions. *Python 3.13 documentation*. Accessed 24 December 2026. https://docs.python.org/3.13/library/functions.html
+- SQLite (n.d.-a). Built-in aggregate functions. Accessed 24 December 2026. https://sqlite.org/lang_aggfunc.html
+- SQLite (n.d.-b). Quirks, caveats, and gotchas in SQLite. Accessed 24 December 2026. https://sqlite.org/quirks.html
+- SQLite (n.d.-c). Release 3.39.0 on 2022-06-25. Accessed 24 December 2026. https://sqlite.org/releaselog/3_39_0.html
+- SQLite (n.d.-d). Built-in mathematical SQL functions. Accessed 24 December 2026. https://sqlite.org/lang_mathfunc.html
+- SQLite (n.d.-e). The SELECT statement. Accessed 24 December 2026. https://sqlite.org/lang_select.html
+- SQLite (n.d.-f). Date and time functions. Accessed 24 December 2026. https://sqlite.org/lang_datefunc.html
+- SQLite (n.d.-g). Window functions. Accessed 24 December 2026. https://sqlite.org/windowfunctions.html
+- SQLite (n.d.-h). Release history. Accessed 24 December 2026. https://sqlite.org/changes.html
+- SQLite (n.d.-i). Built-in scalar SQL functions. Accessed 24 December 2026. https://sqlite.org/lang_corefunc.html
+- SQLite (n.d.-j). SQL language expressions. Accessed 24 December 2026. https://sqlite.org/lang_expr.html
 - Wickham, H. (2011). The split-apply-combine strategy for data analysis. *Journal of Statistical Software*, 40(1), 1–29. https://doi.org/10.18637/jss.v040.i01
