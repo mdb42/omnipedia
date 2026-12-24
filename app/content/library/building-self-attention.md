@@ -445,7 +445,7 @@ The buffered mask has a side effect the walkthrough's text does not mention. Gen
  
 ```
 
-The crop also makes the `% block_size` wrap-around in the positional embeddings unnecessary, since positions never exceed `block_size - 1` again; the modulo stays in the code to the end, harmless.
+The crop also makes the `% block_size` wrap-around in the positional embeddings unnecessary, since positions never exceed `block_size - 1` again; the modulo stays in the code to the end, harmless. Generating this way runs the whole model again over every kept character for each new one, recomputing keys and values that have not changed; [[key-value-cache|The Key-Value Cache]] shows what storing them saves, and why, once the crop begins, a stored cache cannot simply slide forward.
 
 ## A lower learning rate
 

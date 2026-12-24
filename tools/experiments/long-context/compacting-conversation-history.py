@@ -669,8 +669,348 @@ def example():
             print('  answer, %-18s %r' % (meth, ans[(meth, 'storage')]))
 
 
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Tests between policies and the page check (added after the first revision; output appended after the example)
+# ---------------------------------------------------------------------------------------------------------------
+import os  # noqa: E402
+
+SLUG = 'compacting-conversation-history'
+PAGE = HERE.parents[2] / 'app' / 'content' / 'library' / ('%s.md' % SLUG)
+DRAFT = os.environ.get('CCH_DRAFT') == '1'   # CCH_DRAFT=1: report strings missing from the page instead of failing
+
+
+def sign_p(pos, neg):
+    """Exact two-sided sign test (binomial, p = 1/2) on the non-tied pairs."""
+    n = pos + neg
+    if n == 0:
+        return 1.0
+    k = min(pos, neg)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def holm(ps):
+    """Holm's step-down adjustment within one family, monotone."""
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    adj, run = [0.0] * len(ps), 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+def pstr(p):
+    """A p-value as the page prints it."""
+    if p < 0.001:
+        return 'p < 0.001'
+    if p >= 0.995:
+        return 'p = 1'
+    if p < 0.01:
+        return 'p = %.3f' % p
+    return 'p = %s' % ('%.2g' % p)
+
+
+def half_up(x, nd=0):
+    q = 10 ** nd
+    return math.floor(x * q + 0.5) / q
+
+
+def tests_and_page_check(out):
+    print('=' * 100)
+    print('Tests between policies (exact two-sided sign tests over the 30 conversations, Holm within each family)')
+    M = out['models']
+    rows = {mk: M[mk]['qa']['rows'] for mk in MODELS}
+
+    def per_seed(mk, meth):
+        c = defaultdict(int)
+        for r in rows[mk]:
+            if r['method'] == meth:
+                c[r['seed']] += r['correct']
+        return [c[sd] for sd in SEEDS]
+
+    # Family A: the nine comparisons of policies the page reports (correct answers per conversation)
+    famA = [('q4', 'recursive-facts', 'truncation'), ('q4', 'recursive-facts', 'recursive-generic'),
+            ('q4', 'recursive-generic', 'truncation'), ('q4', 'recent-generic', 'truncation'),
+            ('q4', 'recursive-facts', 'recent-facts'),
+            ('q15', 'recursive-facts', 'truncation'), ('q15', 'recent-facts', 'truncation'),
+            ('q15', 'recursive-generic', 'truncation'), ('q15', 'recent-generic', 'truncation')]
+    A = []
+    for mk, a, b in famA:
+        x, y = per_seed(mk, a), per_seed(mk, b)
+        pos = sum(u > v for u, v in zip(x, y))
+        neg = sum(u < v for u, v in zip(x, y))
+        A.append([mk, a, b, pos, neg, len(SEEDS) - pos - neg, sign_p(pos, neg)])
+    for r, h in zip(A, holm([r[-1] for r in A])):
+        r.append(h)
+        print('  A %-4s %-18s vs %-18s more %2d fewer %2d tied %2d  p %.3g  Holm %.3g' % tuple(r))
+    # Family B: Proposition 2 splits at g = B - s, per conversation: facts present only under summary only minus
+    # facts present only with recent turns kept; both models, both prompts, both sides of g (eight tests)
+    B = []
+    for mk in MODELS:
+        for prompt in PROMPTS:
+            g = M[mk]['qa']['prop2-' + prompt]['g']
+            ra = {(r['seed'], r['key']): r for r in rows[mk] if r['method'] == 'recursive-' + prompt}
+            rb = {(r['seed'], r['key']): r for r in rows[mk] if r['method'] == 'recent-' + prompt}
+            for side in ('near', 'far'):
+                per = defaultdict(lambda: [0, 0])
+                for k, x in ra.items():
+                    if (x['d'] < g) != (side == 'near'):
+                        continue
+                    y = rb[k]
+                    per[k[0]][0] += x['present'] and not y['present']
+                    per[k[0]][1] += y['present'] and not x['present']
+                diff = [per[sd][0] - per[sd][1] for sd in SEEDS]
+                pos, neg = sum(v > 0 for v in diff), sum(v < 0 for v in diff)
+                tot = (sum(per[sd][0] for sd in SEEDS), sum(per[sd][1] for sd in SEEDS))
+                assert tot == M[mk]['qa']['prop2-' + prompt]['split'][side][3:5]
+                B.append([mk, prompt, side, tot[0], tot[1], pos, neg, sign_p(pos, neg)])
+    for r, h in zip(B, holm([r[-1] for r in B])):
+        r.append(h)
+        print('  B %-4s %-7s %-4s facts only summary %3d only kept %3d; conversations summary-only ahead %2d, '
+              'kept ahead %2d  p %.3g  Holm %.3g' % tuple(r))
+    # Family C: Qwen3-4B later-pass retention of current against earlier values, per conversation
+    C = []
+    for meth in ('recursive-facts', 'recursive-generic'):
+        per = defaultdict(lambda: {'new': [0, 0], 'old': [0, 0]})
+        for r in M['q4']['traj'][meth]:
+            p = r['pres']
+            if not p or not p[0]:
+                continue
+            q = per[r['seed']][r['which']]
+            for j in range(1, len(p)):
+                q[1] += 1
+                if p[j]:
+                    q[0] += 1
+                else:
+                    break
+        both = [q for q in per.values() if q['new'][1] and q['old'][1]]
+        pos = sum(q['new'][0] / q['new'][1] > q['old'][0] / q['old'][1] for q in both)
+        neg = sum(q['new'][0] / q['new'][1] < q['old'][0] / q['old'][1] for q in both)
+        C.append([meth, len(both), pos, neg, len(both) - pos - neg, sign_p(pos, neg)])
+    for r, h in zip(C, holm([r[-1] for r in C])):
+        r.append(h)
+        print('  C %-18s conversations %d: current higher %d, lower %d, tied %d  p %.3g  Holm %.3g' % tuple(r))
+    assert [tuple(r[3:6]) for r in A] == [(28, 0, 2), (23, 4, 3), (18, 4, 8), (15, 6, 9), (17, 7, 6),
+                                          (3, 22, 5), (11, 12, 7), (1, 29, 0), (1, 19, 10)]
+    assert [tuple(r[1:5]) for r in C] == [(30, 29, 1, 0), (30, 23, 6, 1)]
+    # Problem 5 under the independence model, from unrounded values
+    cm = M['q4']['qa']['recursive-facts']['changed_memory']
+    n = sum(cm.values())
+    q_new, q_old = (cm['new only'] + cm['both']) / n, (cm['old only'] + cm['both']) / n
+    p_old_only = q_old * (1 - q_new)
+    p_none = (1 - p_old_only) ** n
+    print('  Problem 5: P(earlier only) = %.6f, P(none of %d) = %.5f' % (p_old_only, n, p_none))
+    assert round(p_old_only, 4) == 0.0274 and round(p_none, 5) == 0.00126
+
+    # ---- the page check: every value below must occur on the page, as printed there
+    page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
+    want = []
+
+    def chk(label, s):
+        want.append((label, s))
+
+    def c3(x):
+        return '%.3f' % x
+
+    def comma(n):
+        return '{:,}'.format(int(n))
+
+    q4, q15 = M['q4'], M['q15']
+    # opening and conversations
+    chk('conversation length', 'about %s tokens' % comma(half_up(quantile(q4['conv_tokens'], .5), -3)))
+    for mk in MODELS:
+        assert M[mk]['conv_tokens'] == q4['conv_tokens']
+    med16 = {m: q4['qa'][m]['all']['correct'][0] * 16 for m in ('recursive-facts', 'recent-facts', 'truncation')}
+    chk('opening median, summary only', 'a median of %g of 16' % med16['recursive-facts'])
+    chk('opening median, summary + recent', '(%g for summary plus recent turns)' % med16['recent-facts'])
+    chk('opening median, truncation', 'against %g for truncation' % med16['truncation'])
+    # passes (Proposition 1)
+    cp = q4['compaction']
+    chk('compactions, summary only', 'a median of %d times per conversation with summary only'
+        % cp['recursive-facts']['n'][0])
+    assert cp['recursive-generic']['n'][0] == cp['recursive-facts']['n'][0]
+    chk('compactions, recent', '%d to %d times with recent turns kept' % (
+        min(cp['recent-facts']['n'][1:] + cp['recent-generic']['n'][1:]),
+        max(cp['recent-facts']['n'][1:] + cp['recent-generic']['n'][1:])))
+    chk('s generic', '$s$ is %d tokens under the generic prompt' % half_up(cp['recursive-generic']['summary_tokens'][0]))
+    chk('s facts', 'and %d under the facts prompt' % half_up(cp['recursive-facts']['summary_tokens'][0]))
+    for mk in MODELS:
+        p = M[mk]['passes']
+        chk('late facts %s' % mk, ', '.join('%d of %d' % (p[m]['late_hits'], p[m]['late_total']) for m in
+                                           ('recent-facts', 'recent-generic', 'recursive-facts'))
+            + ' and %d of %d' % (p['recursive-generic']['late_hits'], p['recursive-generic']['late_total']))
+    et = [v['early_total'] for mk in MODELS for v in M[mk]['passes'].values()]
+    chk('early facts range', 'between %d and %d early facts' % (min(et), max(et)))
+    pf = q4['passes']['recursive-facts']
+    chk('early exact', 'all %d matched it exactly' % pf['early_exact'])
+    chk('early naive', "would have fitted %d" % pf['early_naive'])
+    # retention table
+    label = {('q4', 'recursive-generic'): '4B, summary only, generic', ('q4', 'recursive-facts'): '4B, summary only, facts',
+             ('q4', 'recent-facts'): '4B, summary + recent, facts', ('q15', 'recursive-facts'): '1.5B, summary only, facts',
+             ('q15', 'recent-facts'): '1.5B, summary + recent, facts'}
+    for (mk, meth), lab in label.items():
+        f = M[mk]['fits'][meth]['new']
+        hz = f['hazard']
+        chk('retention row ' + lab, '| %s | %s (%d/%d) | %s (%d/%d) | %s |' % (
+            lab, c3(f['r1']), f['K1'], f['T1'], c3(f['r_carry']), f['Kc'], f['Tc'],
+            ' | '.join('%.2f' % (hz[j][0] / hz[j][1]) for j in (2, 3, 4))))
+    hz = q4['fits']['recursive-facts']['new']['hazard']
+    chk('passes 3 to 5', '%.2f, %.2f and %.2f on passes 3 to 5' % tuple(hz[j][0] / hz[j][1] for j in (3, 4, 5)))
+    r1s = [q15['fits'][m]['new']['r1'] for m in q15['fits']]
+    chk('1.5B first-pass range', 'kept %d%% to %d%% of facts' % (half_up(100 * min(r1s)), half_up(100 * max(r1s))))
+    chk('1.5B carry', 'carried %d%% of what they held' % half_up(100 * q15['fits']['recursive-facts']['new']['r_carry']))
+    st = q15['sticky']
+    chk('identical summaries', 'In %d to %d of the %d to %d later compactions' % (
+        min(v['same'] for v in st.values()), max(v['same'] for v in st.values()),
+        min(v['pairs'] for v in st.values()), max(v['pairs'] for v in st.values())))
+    assert q4['sticky']['recursive-generic']['same'] == q4['sticky']['recent-generic']['same'] == 0
+    chk('4B identical, facts', 'at most %d times under the facts prompt' % max(
+        q4['sticky']['recursive-facts']['same'], q4['sticky']['recent-facts']['same']))
+    fg, ff = q4['fits']['recursive-generic']['new'], q4['fits']['recursive-facts']['new']
+    chk('first pass 4B', 'kept %d%% (generic) or %d%% (facts)' % (half_up(100 * fg['r1']), half_up(100 * ff['r1'])))
+    chk('pass 2 4B', 'pass 2 kept only %d%% or %d%%' % (half_up(100 * fg['hazard'][2][0] / fg['hazard'][2][1]),
+                                                       half_up(100 * ff['hazard'][2][0] / ff['hazard'][2][1])))
+    chk('AIC', 'is %s against %s' % ('{:,.1f}'.format(ff['aicA']), '{:,.1f}'.format(ff['aicB'])))
+    chk('AIC beta', '(%s)' % '{:,.1f}'.format(ff['aicC']))
+    lb = q4['lengths_by_pass']['recursive-facts']
+    chk('lengths by pass', 'from %d tokens at pass 1 to %s and %d at passes 2 to 7' % (
+        round(lb[1][0]), ', '.join('%d' % round(lb[n][0]) for n in range(2, 7)), round(lb[7][0])))
+    chk('lengths at cap', 'None of the %d summaries at passes 1 to 4' % sum(lb[n][2] for n in (1, 2, 3, 4)))
+    chk('lengths at cap later', 'while %d later ones did' % sum(lb[n][1] for n in lb))
+    bt = q4['by_type']['recursive-facts']
+    chk('value types r1', '(%s against %s)' % (c3(bt['digits'][0] / bt['digits'][1]), c3(bt['words'][0] / bt['words'][1])))
+    chk('value types r', '(%s against %s)' % (c3(bt['digits'][2] / bt['digits'][3]), c3(bt['words'][2] / bt['words'][3])))
+    fo, go = q4['fits']['recursive-facts']['old'], q4['fits']['recursive-generic']['old']
+    chk('earlier facts', 'probability %s under the facts prompt, against %s for current values' % (
+        c3(fo['r_carry']), c3(ff['r_carry'])))
+    chk('earlier generic', '(%s against %s;' % (c3(go['r_carry']), c3(fg['r_carry'])))
+    # answers table
+    names = [('full', 'Full conversation (about %s tokens)' % comma(half_up(quantile(q4['conv_tokens'], .5), -3))),
+             ('truncation', 'Truncation to 1,024 tokens'), ('recursive-generic', 'Summary only, generic prompt'),
+             ('recent-generic', 'Summary + recent, generic prompt'), ('recursive-facts', 'Summary only, facts prompt'),
+             ('recent-facts', 'Summary + recent, facts prompt')]
+    for meth, lab in names:
+        cells = []
+        for mk in MODELS:
+            qm = M[mk]['qa'][meth]
+            cells += [fmt(qm['all']['correct']), c3(qm['pooled_correct_n'] / 480), c3(qm['decomp']['p_present'])]
+        chk('answers row ' + meth, '| %s | %s |' % (lab, ' | '.join(cells)))
+    budget = [(mk, m) for mk in MODELS for m in M[mk]['qa'] if m not in ('full', 'rows') and m.startswith(('rec', 'trun'))]
+    a1 = [M[mk]['qa'][m]['decomp']['a1'] for mk, m in budget]
+    chk('a1 range', 'correctly %.1f%% to %d%% of the time' % (100 * min(a1), round(100 * max(a1))))
+    assert all(M[mk]['qa'][m]['decomp']['a0'] == 0 for mk, m in budget)
+    gap = max(M[mk]['qa'][m]['decomp']['n_present'] - M[mk]['qa'][m]['decomp']['k1'] for mk, m in budget)
+    chk('present minus correct', 'differed by at most %d of 480' % gap)
+    tq = q4['qa']['truncation']['by_distance']
+    chk('truncation near', '%d of %d were in truncation' % (tq[0][1], tq[0][2]))
+    chk('truncation far', 'of the %d said earlier, none were' % sum(v[2] for b, v in tq.items() if b > 0))
+    assert sum(v[1] for b, v in tq.items() if b > 0) == 0
+    chk('truncation held', 'Its memory held %d of the 480 facts for both models, and they answered %d and %d' % (
+        q4['qa']['truncation']['decomp']['n_present'], q4['qa']['truncation']['decomp']['k1'],
+        q15['qa']['truncation']['decomp']['k1']))
+    assert q15['qa']['truncation']['decomp']['n_present'] == q4['qa']['truncation']['decomp']['n_present']
+    chk('medians facts vs generic', 'from %s to %s' % (c3(q4['qa']['recursive-generic']['all']['correct'][0]),
+                                                       c3(q4['qa']['recursive-facts']['all']['correct'][0])))
+    # family A sentences, as written on the page
+    chk('A facts vs generic', 'more questions in %d conversations and fewer in %d (sign test' % (A[1][3], A[1][4]))
+    chk('A facts vs trunc', 'beat truncation in %d conversations and lost in none (%s)' % (A[0][3], pstr(A[0][7])))
+    chk('A generic vs trunc', 'answered more in %d conversations and fewer in %d (%s)' % (A[2][3], A[2][4], pstr(A[2][7])))
+    chk('A recent generic', 'answered more in %d and fewer in %d, which is not significant (%s)' % (
+        A[3][3], A[3][4], pstr(A[3][7])))
+    chk('A 1.5B facts', 'truncation in %d conversations and more in %d' % (A[5][4], A[5][3]))
+    chk('A 1.5B generic', 'fewer in %d and more in %d, and summary + recent' % (A[7][4], A[7][3]))
+    chk('A 1.5B recent generic', 'fewer in %d and more in %d (all %s' % (A[8][4], A[8][3], pstr(max(A[5][7], A[7][7], A[8][7]))))
+    chk('A 1.5B recent facts', 'more in %d conversations, fewer in %d (%s)' % (A[6][3], A[6][4], pstr(A[6][7])))
+    chk('A summary vs recent', 'in %d conversations and fewer in %d, which is not significant after the correction (sign test, %s' % (
+        A[4][3], A[4][4], pstr(A[4][7])))
+    # family B, as written on the page: direction first (larger count first), then its Holm-adjusted p
+    Bd = {(r[0], r[1], r[2]): r for r in B}
+    for key in (('q4', 'facts', 'near'), ('q4', 'facts', 'far'), ('q15', 'facts', 'near'), ('q15', 'facts', 'far'),
+                ('q4', 'generic', 'far')):
+        mk, prompt, side, fa, fb, pos, neg, p, h = Bd[key]
+        chk('B %s %s %s' % key, '%d against %d facts, in %d conversations against %d' % (
+            (fa, fb, pos, neg) if fa >= fb else (fb, fa, neg, pos)))
+    chk('B q4 facts near p', 'in %d conversations against %d (%s)' % (Bd[('q4', 'facts', 'near')][6],
+                                                                    Bd[('q4', 'facts', 'near')][5],
+                                                                    pstr(Bd[('q4', 'facts', 'near')][8])))
+    chk('B q4 facts far p', 'in %d conversations against %d (%s)' % (Bd[('q4', 'facts', 'far')][5],
+                                                                   Bd[('q4', 'facts', 'far')][6],
+                                                                   pstr(Bd[('q4', 'facts', 'far')][8])))
+    r = Bd[('q4', 'generic', 'near')]
+    chk('B q4 generic near', '%d against %d facts held by summary only, of %d (%s)' % (
+        r[3], r[4], q4['qa']['prop2-generic']['split']['near'][2], pstr(r[8])))
+    r = Bd[('q4', 'generic', 'far')]
+    chk('B q4 generic far p', 'in %d conversations against %d (%s)' % (r[5], r[6], pstr(r[8])))
+    assert Bd[('q15', 'facts', 'near')][8] == Bd[('q15', 'facts', 'far')][8]
+    chk('B q15 facts p', '(%s for both)' % pstr(Bd[('q15', 'facts', 'far')][8]))
+    r = Bd[('q15', 'generic', 'near')]
+    chk('B q15 generic near', '%d to %d for kept turns, in %d conversations to none (%s)' % (r[4], r[3], r[6], pstr(r[8])))
+    assert r[5] == 0
+    r = Bd[('q15', 'generic', 'far')]
+    chk('B q15 generic far', 'old facts %d to %d' % (r[4], r[3]))
+    assert sum(x[-1] < 0.05 for x in B) == 1 and Bd[('q15', 'generic', 'near')][-1] < 0.05
+    # family C
+    chk('C facts', 'in %d of the %d conversations and the lower in %d (sign test, Holm-adjusted over these two prompts, %s)' % (
+        C[0][2], C[0][1], C[0][3], pstr(C[0][6])))
+    chk('C generic', 'higher for current values in %d conversations, lower in %d, tied in %d; %s)' % (
+        C[1][2], C[1][3], C[1][4], pstr(C[1][6])))
+    # Proposition 2 counts
+    for mk, prompt in (('q4', 'facts'), ('q4', 'generic'), ('q15', 'facts')):
+        pr = M[mk]['qa']['prop2-' + prompt]
+        chk('g %s %s' % (mk, prompt), '$g = %d$' % half_up(pr['g']))
+    chk('prop2 4B facts young', 'Of the %d facts said within $g$ of the end' % q4['qa']['prop2-facts']['split']['near'][2])
+    chk('prop2 4B facts old', 'Of the %d said earlier' % q4['qa']['prop2-facts']['split']['far'][2])
+    chk('prop2 4B generic old', 'of %d, %d were present only with recent turns kept and %d only with summary only' % (
+        q4['qa']['prop2-generic']['split']['far'][2], q4['qa']['prop2-generic']['split']['far'][4],
+        q4['qa']['prop2-generic']['split']['far'][3]))
+    chk('prop2 1.5B young', 'of %d young facts' % q15['qa']['prop2-facts']['split']['near'][2])
+    chk('prop2 1.5B old', 'Of %d old ones' % q15['qa']['prop2-facts']['split']['far'][2])
+    # stale answers and changed facts
+    chk('stale 4B full', 'stale answer for %d of the %d changed facts' % q4['qa']['full']['stale_pooled'])
+    chk('stale 1.5B full', 'stale answer for %d of %d, a median of %s' % (
+        *q15['qa']['full']['stale_pooled'], fmt(q15['qa']['full']['changed']['stale'])))
+    chk('stale 1.5B summary', 'only the earlier value in %d of %d memories' % (
+        q15['qa']['recursive-facts']['changed_memory']['old only'], 240))
+    chk('stale 1.5B answered', 'answered with it all %d times' % q15['qa']['recursive-facts']['stale_pooled'][0])
+    chk('full 4B median', '(%s)' % fmt(q4['qa']['full']['all']['correct']))
+    chk('1.5B once', 'answered every fact stated once (median %s)' % c3(q15['qa']['full']['once']['correct'][0]))
+    # costs and worked problems
+    c = q4['cost']
+    chk('full history', '%s tokens' % comma(half_up(c['full'][0])))
+    chk('summary reads', '%s tokens, %.1f%%' % (comma(half_up(c['recursive-facts']['reads'][0])),
+                                               100 * c['recursive-facts']['reads'][0] / c['full'][0]))
+    chk('summarizer input', '%s more tokens' % comma(half_up(c['recursive-facts']['summarizer_input'][0])))
+    f = ff
+    lam = (W - 189) / -math.log(f['r_carry'])
+    chk('memory length', '= %s$ tokens' % comma(half_up(lam)).replace(',', '{,}'))
+    msg_med = quantile([t for sd in SEEDS for t in json.load(gzip.open(DATA / 'tokens-q4.json.gz', 'rt',
+                                                                         encoding='utf-8'))['tokens'][str(sd)]], .5)
+    chk('half-life', '%s$ tokens, about %d messages' % (comma(half_up(lam * math.log(2))).replace(',', '{,}'),
+                                                       half_up(lam * math.log(2) / msg_med)))
+    chk('Problem 3', '$a = %d/%d = %.2f$' % (f['T1'], q4['compaction']['recursive-facts']['n_total'],
+                                             f['T1'] / q4['compaction']['recursive-facts']['n_total']))
+    chk('Problem 5 rounded', '(1 - %.4f)^{240}' % p_old_only)
+    chk('Problem 5 cm', 'current value only in %d, both values in %d, the earlier value only in none, and neither in %d' % (
+        cm['new only'], cm['both'], cm['neither']))
+    # the seed-0 example
+    toks, comp, finals, qa = load_model('q4')
+    st_ = comp[('recursive-facts', 0)]
+    chk('example growth', 'grew from %d tokens to the %d-token limit' % (st_[0]['summary_tokens'], st_[-1]['summary_tokens']))
+    chk('example generic count', 'any of its %s summaries' % ['zero', 'one', 'two', 'three', 'four', 'five', 'six',
+                                                            'seven'][len(comp[('recursive-generic', 0)])])
+    missing = [(lab, s) for lab, s in want if s not in page]
+    print('page check: %d values, %d missing' % (len(want), len(missing)))
+    for lab, s in missing:
+        print('  MISSING %-30s %r' % (lab, s))
+    if not DRAFT:
+        assert not missing, missing
+    print('page check: ok' if not missing else 'page check: DRAFT, not enforced')
+
+
 if __name__ == '__main__':
     o = main()
     worked_problems(o)
     page_asserts(o)
     example()
+    tests_and_page_check(o)

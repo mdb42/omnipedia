@@ -1,4 +1,4 @@
-"""Every number of the library article measuring-long-context-use (unit Long Context and Context Management).
+"""Every number of the library article measuring-long-context-use (part of Long Context and Context Management).
 
 Reads the answers that measuring_long_context_use_run.py recorded in data/measuring-long-context-use/runs-*.jsonl.gz
 and needs only numpy (system Python is fine; no model, no GPU). Prints each table of the article, writes
@@ -404,7 +404,7 @@ def page_checks(out, arrays, runs):
     assert sum(per['0.5b'][t][0] for t in TASKS if per['0.5b'][t] is not None) == 13
     s15p = out['models']['1.5b']['suite']['pooled']
     assert r3(s15p[2]) == 0.805 and round(s15p[2] - out['tau'], 3) == 0.014
-    # 0.5B's 2k: 0.799 against 0.791, about two-thirds of a standard error
+    # 0.5B's 2k: 0.799 against 0.791, about 0.6 of a standard error (0.61)
     s05 = out['models']['0.5b']['suite']
     z05 = (s05['pooled'][1] - out['tau']) / s05['se'][1]
     print(f'  0.5B at 2k: {z05:.2f} se above the threshold')
@@ -457,6 +457,18 @@ def page_checks(out, arrays, runs):
     assert round(1.4 / out['ruler']['se_diff_points'], 1) == 2.3
     e90, e80 = out['ruler']['eff_90'], out['ruler']['eff_80']
     assert (e90['GPT-4'], e90['Llama3.1 (8B)'], e80['GPT-4']) == ('32K', '16K', '>128K')
+    # fix round: answers per model; common words at 2k as a share of 1k; the 0.5B model's falls
+    for m in runs:
+        assert len(runs[m]) == 1440, (m, len(runs[m]))
+    ratios = [out['models'][m]['tasks']['cwe'][1] / out['models'][m]['tasks']['cwe'][0] for m in MODELS]
+    print(f'  common words, 2k as a share of 1k: {[round(r, 3) for r in ratios]}')
+    assert [round(r, 3) for r in ratios] == [0.356, 0.484, 0.540], ratios   # from unrounded means (0.107/0.300 printed would give 0.357)
+    t05 = out['models']['0.5b']['tasks']
+    assert (r3(max(t05['vt'])), r3(t05['vt'][-1])) == (0.867, 0.347) and r3(t05['vt'][1]) == 0.867
+    assert (r3(max(t05['qa'])), r3(t05['qa'][-1])) == (0.767, 0.433) and r3(t05['qa'][1]) == 0.767
+    # common words: at most 0.217 from 4k on, at most 0.067 from 8k on, for every model
+    assert r3(max(max(out['models'][m]['tasks']['cwe'][2:]) for m in MODELS)) == 0.217
+    assert r3(max(max(out['models'][m]['tasks']['cwe'][3:]) for m in MODELS)) == 0.067
     print('  every run and worked-problem number on the page reproduces')
 
 

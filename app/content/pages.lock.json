@@ -449,6 +449,7 @@
     "k-means-in-practice": {"uid": "da55ce5c-3909-4c25-93e9-1a1ea4906c21"},
     "k-nearest-neighbors": {"uid": "6710c54d-3d55-4f21-a35b-0060376ff5d4"},
     "kaplan-meier-estimator": {"uid": "16a22a9f-dde1-451c-8b0e-0d91d94f2ba8"},
+    "key-value-cache": {"uid": "ec744664-66b0-4c4a-8bb0-48a18c0f839a"},
     "knowledge-graph-embeddings": {"uid": "2cc26d79-9223-448d-9d69-44b6c44c75d2"},
     "knowledge-graphs": {"uid": "009193fd-cef7-430e-9f5a-129086499493"},
     "knowledge-stores-and-memory": {"uid": "b712bae2-c273-4fbf-b49a-174fbc77053d"},
