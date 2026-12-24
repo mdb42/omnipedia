@@ -75,7 +75,8 @@
     "matplotlib-developers-nd-choosing-colormaps-matplotlib": "matplotlib-developers-nd-choosing-colormaps-matplotlib-documentation-version-3",
     "parker-1985-learning-logic": "parker-1985-learning-logic-casting-cortex-human-brain",
     "python-software-foundation-2025-sqlite3-db-api-2-0-interface": "python-software-foundation-2026-sqlite3-db-api-2-0-interface",
-    "scikit-learn-developers-2024-huberregressor": "scikit-learn-developers-2026-huberregressor",
+    "scikit-learn-developers-2024-huberregressor": "scikit-learn-developers-2025-huberregressor",
+    "scikit-learn-developers-2026-huberregressor": "scikit-learn-developers-2025-huberregressor",
     "scikit-learn-developers-2024-logisticregression": "scikit-learn-developers-2026-logisticregression",
     "scikit-learn-developers-2024-mlpclassifier": "scikit-learn-developers-2026-mlpclassifier",
     "scikit-learn-developers-2024-perceptron": "scikit-learn-developers-2026-perceptron",
@@ -438,6 +439,10 @@
     },
     "mysql-nd-logical-operators": {
       "reason": "Cited only by Simple Queries until its revision of December 2026. dev.mysql.com refused automated access, so the logical operators page could not be reread, and the claims it supported were dropped; they may return once the page is read in a browser.",
+      "date": "2026-12-24"
+    },
+    "airola-2011-experimental-comparison-cross-validation-techniques-estimating": {
+      "reason": "Cited only by Cross-Validation until its revision of December 2026. Every route to the paper refused automated access, so it could not be reread, and the sentence on leave-pair-out cross-validation for AUC that it supported was dropped; it may return once the paper is read in a browser.",
       "date": "2026-12-24"
     }
   }

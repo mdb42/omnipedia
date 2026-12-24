@@ -250,3 +250,175 @@ print(f'  degree 12: {int(outside.sum())} test inputs beyond the outermost train
       f'{share_out:.3f} of the summed variance')
 assert int(outside.sum()) == 10 and rnd(share_out, 2) == 0.88
 print('review-pass asserts passed')
+
+# == Revision (Dec 2026), appended: asserts for every number the page prints from sections 1 to 5, and the
+# new numbers of the revision (the best degree over more sample sizes, the paired comparison of the plane with
+# nearest neighbors on the diabetes splits, where the training and test curves cross, and the sampling error
+# of the single-point check). Nothing above is changed; this block reads only what the sections computed.
+print('\n== Revision (Dec 2026)')
+from scipy import stats  # noqa: E402
+
+# Section 1 table, as printed on the page (degrees 0-6, 8, 10-12): squared bias, variance, sum, measured, training.
+PAGE_TABLE = {
+    0: (0.5072, 0.0045, 0.6017, 0.6022, 0.5930), 1: (0.1756, 0.0091, 0.2747, 0.2749, 0.2527),
+    2: (0.0533, 0.0138, 0.1570, 0.1573, 0.1273), 3: (0.0036, 0.0186, 0.1122, 0.1125, 0.0750),
+    4: (0.0004, 0.0237, 0.1141, 0.1143, 0.0677), 5: (0.0000, 0.0292, 0.1192, 0.1194, 0.0629),
+    6: (0.0000, 0.0356, 0.1256, 0.1258, 0.0583), 8: (0.0000, 0.0548, 0.1448, 0.1449, 0.0493),
+    10: (0.0000, 0.1149, 0.2049, 0.2048, 0.0405), 11: (0.0000, 0.2270, 0.3170, 0.3169, 0.0361),
+    12: (0.0002, 0.6172, 0.7074, 0.7073, 0.0316)}
+for d, vals in PAGE_TABLE.items():
+    r = rows[d]
+    assert tuple(rnd(v, 4) for v in (r['bias2'], r['var'], r['total'], r['test'], r['train'])) == vals, d
+assert all(rows[d + 1]['var'] > rows[d]['var'] for d in range(12))        # variance rises at every degree
+assert all(rows[d + 1]['train'] < rows[d]['train'] for d in range(12))    # training MSE falls at every degree
+assert rows[2]['train'] > SIG ** 2 and all(rows[d]['train'] < SIG ** 2 for d in range(3, 13))
+assert all(rows[d]['bias2'] < 0.0005 for d in range(4, 13))      # simulated squared bias below 0.0005 from degree 4
+assert best['d'] == 3 and rnd(rows[12]['total'] / best['total'], 1) == 6.3
+gap_sum = max(abs(r['total'] - r['test']) for r in rows)
+print(f'largest |sum of terms - measured test MSE| over the 13 degrees: {gap_sum:.5f}')
+assert gap_sum < 0.0005
+ratio3 = rows[3]['var'] / rows[3]['bias2']
+print(f'degree 3: variance / squared bias = {ratio3:.2f}')
+assert rnd(ratio3, 1) == 5.1
+# second-lowest expected test error, to show the minimum is not a near tie
+second = sorted(rows, key=lambda r: r['total'])[1]
+print(f'second-lowest expected test error: degree {second["d"]}, {second["total"]:.4f} '
+      f'(degree 3 lower by {second["total"] - best["total"]:.4f})')
+assert second['d'] == 4
+# exact against simulated totals
+jmax = max(range(13), key=lambda d: abs(rows[d]['total'] - rows[d]['ex_total']))
+assert jmax == 11 and rnd(maxdiff, 4) == 0.0033
+assert rnd(rows[3]['ex_total'], 4) == 0.1121 and rnd(rows[12]['ex_bias2'], 4) == 0.0000
+assert all(rnd(rows[d]['ex_bias2'], 4) == 0.0 for d in range(5, 13))
+# in-sample variance identity
+for d in (0, 3, 12):
+    assert abs(rows[d]['in_var'] - SIG ** 2 * (d + 1) / N) < 1e-12
+assert rnd(rows[12]['in_var'], 4) == 0.0585 and rnd(rows[3]['in_var'], 4) == 0.0180
+
+# Section 3: the single test point, and the sampling error of its measured column.
+assert rnd(f(0.9), 4) == -0.9775
+PAGE_POINT = {1: (-0.6609, 0.3166, 0.1149), 3: (-0.9705, 0.0071, 0.1357), 9: (-0.9756, 0.0019, 0.2228)}
+for d, (m, b, s) in PAGE_POINT.items():
+    assert (rnd(point[d]['mean'], 4), rnd(point[d]['bias'], 4), rnd(point[d]['sd'], 4)) == (m, b, s), d
+# The point's measured column: section 3 drew its fresh outcomes from the shared generator after section 1's
+# draws, so replaying the same seed and draws in order reproduces them exactly; the gap between each sum and
+# its measured value is then compared with the measured value's standard error over the 10,000 sets.
+rr = np.random.default_rng(742)
+rr.normal(0, SIG, (R, N))
+rr.normal(0, SIG, (R, grid.size))
+pt_gap = {}
+for d in (1, 3, 9):
+    A = design(x, d)
+    pred = ((Y @ np.linalg.pinv(A).T) @ design(x0, d).T)[:, 0]
+    sq = (f(0.9) + rr.normal(0, SIG, R) - pred) ** 2
+    m, s_ = float(pred.mean()), float(pred.std())
+    total_pt = (m - f(0.9)) ** 2 + s_ ** 2 + SIG ** 2
+    se = float(sq.std(ddof=1) / np.sqrt(R))
+    pt_gap[d] = (total_pt, float(sq.mean()), se)
+    print(f'x0 = 0.9, degree {d}: sum {total_pt:.4f}, measured {sq.mean():.4f}, gap {sq.mean() - total_pt:+.4f}, '
+          f'standard error of the measured value {se:.4f} (gap / SE {(sq.mean() - total_pt) / se:+.2f})')
+assert [rnd(pt_gap[d][0], 4) for d in (1, 3, 9)] == [0.2035, 0.1085, 0.1396]
+assert [rnd(pt_gap[d][1], 4) for d in (1, 3, 9)] == [0.2041, 0.1103, 0.1427]
+assert max(abs(pt_gap[d][1] - pt_gap[d][0]) for d in (1, 3, 9)) < 0.0032
+assert all(abs(pt_gap[d][1] - pt_gap[d][0]) < 2 * pt_gap[d][2] for d in (1, 3, 9))
+assert max(abs(pt_gap[d][1] - pt_gap[d][0]) / pt_gap[d][2] for d in (1, 3, 9)) < 1.6
+assert rnd(min(pt_gap[d][2] for d in (1, 3, 9)), 4) == 0.0016 and rnd(max(pt_gap[d][2] for d in (1, 3, 9)), 4) == 0.0025
+
+# Section 4: n = 80, and the best degree over more sample sizes (exact, same f, sigma and 201 test inputs).
+assert b80['d'] == 4 and rnd(b80['total'], 4) == 0.0962 and rnd(rows80[12]['total'], 4) == 0.1063
+assert rnd(rows80[2]['bias2'], 4) == 0.0532 and rnd(rows[2]['bias2'], 4) == 0.0533
+assert all(rows80[d]['var'] < rows[d]['ex_var'] for d in DEG)                 # every degree's variance falls
+assert max(abs(rows80[d]['bias2'] - rows[d]['ex_bias2']) for d in DEG) < 0.0002   # bias almost unchanged
+best_by_n = {}
+for nn in (20, 40, 80, 160, 320, 640):
+    xn = (np.arange(nn) + 0.5) / nn
+    tot = []
+    for d in DEG:
+        H = design(grid, d) @ np.linalg.pinv(design(xn, d))
+        tot.append(float(np.mean((H @ f(xn) - fg) ** 2)) + float(SIG ** 2 * np.mean((H ** 2).sum(1))) + SIG ** 2)
+    dbest = int(np.argmin(tot))
+    best_by_n[nn] = (dbest, tot[dbest], tot[12])
+    print(f'n = {nn:3d}: best degree {dbest} ({tot[dbest]:.4f}); degree 12: {tot[12]:.4f}')
+assert best_by_n[20][0] == 3 and best_by_n[80][0] == 4
+assert [best_by_n[nn][0] for nn in (20, 40, 80, 160, 320, 640)] == [3, 4, 4, 4, 5, 5]
+
+# Section 5: diabetes nearest neighbors, the page's table and the comparison with the plane.
+assert len(counts) == 432 and int((counts > 1).sum()) == 10 and n - n // 3 == 295 and n // 3 == 147
+PAGE_KNN = {1: (44.6, 5959.3, 77.2), 2: (1492.1, 4535.9, 67.3), 5: (2450.3, 3670.2, 60.6),
+            10: (2843.1, 3436.8, 58.6), 20: (3020.5, 3306.0, 57.5), 30: (3119.0, 3296.3, 57.4),
+            50: (3243.0, 3328.4, 57.7), 100: (3415.5, 3426.7, 58.5), 150: (3721.8, 3712.6, 60.9)}
+for k, (a, b, c) in PAGE_KNN.items():
+    assert (rnd(mtr[k - 1], 1), rnd(mte[k - 1], 1), rnd(np.sqrt(mte[k - 1]), 1)) == (a, b, c), k
+assert ks[jb] == 28 and rnd(mte[jb], 1) == 3295.9 and rnd(np.sqrt(mte[jb]), 1) == 57.4
+assert rnd(np.mean(lin), 1) == 3223.1 and rnd(np.mean(mean_only), 1) == 5935.2
+assert rnd(np.percentile(te[:, jb], 10), 0) == 2954 and rnd(np.percentile(te[:, jb], 90), 0) == 3754
+order_k = np.argsort(mte)
+print(f'second-lowest mean test MSE: k = {ks[order_k[1]]}, {mte[order_k[1]]:.1f} (k = 28 lower by '
+      f'{mte[order_k[1]] - mte[jb]:.1f})')
+lo, hi = 15, 50
+print(f'mean test MSE over k = {lo} to {hi}: {mte[lo - 1:hi].min():.1f} to {mte[lo - 1:hi].max():.1f}')
+cross = next(k for k in ks if mtr[k - 1] >= mte[k - 1])
+print(f'first k at which mean training MSE reaches mean test MSE: {cross} '
+      f'(training {mtr[cross - 1]:.1f}, test {mte[cross - 1]:.1f})')
+assert all(mtr[k - 1] < mte[k - 1] for k in ks if k < cross)
+assert cross == 113 and ks[order_k[1]] == 29 and rnd(mte[order_k[1]] - mte[jb], 1) == 0.5
+assert rnd(mte[lo - 1:hi].max(), 1) == 3331.2
+# Paired comparison of the plane with nearest neighbors at k = 28, over the 100 splits. k = 28 was chosen as
+# the k with the lowest mean test MSE on these same test sets, so nearest neighbors is favored. The splits share
+# patients, so the naive paired t-test overstates the evidence; the corrected resampled t-test of Nadeau and
+# Bengio (2000, section 3) inflates the variance of the mean difference by (1/J + n_test/n_train).
+dif = np.array(lin) - te[:, jb]
+J = len(dif)
+mdif, sdif = float(dif.mean()), float(dif.std(ddof=1))
+t_naive = mdif / (sdif / np.sqrt(J))
+t_corr = mdif / (sdif * np.sqrt(1 / J + (n // 3) / (n - n // 3)))
+p_naive = float(2 * stats.t.sf(abs(t_naive), J - 1))
+p_corr = float(2 * stats.t.sf(abs(t_corr), J - 1))
+nlow = int((dif < 0).sum())
+print(f'plane minus k = 28, test MSE over {J} splits: mean {mdif:.1f}, SD {sdif:.1f}; plane lower on {nlow}; '
+      f'naive paired t = {t_naive:.2f} (p = {p_naive:.2g}); corrected resampled t = {t_corr:.2f} (p = {p_corr:.3f})')
+# the same comparison against k = 1..150 each: on how many k is the plane's mean lower
+print(f'plane mean below the mean test MSE at every k from 1 to 150: {bool((np.mean(lin) < mte).all())}')
+assert (np.mean(lin) < mte).all()
+# Worked problem 2's ties: a test input midway between two training inputs is equally far from both, and
+# the float distances above break such ties by rounding noise, not by index. Recompute the totals with the
+# distances rounded to 12 decimals and exact ties broken toward the lower and toward the higher index.
+Dr = np.round(np.abs(grid[:, None] - x[None, :]), 12)
+ds = np.sort(Dr, axis=1)
+o_lo = np.argsort(Dr, axis=1, kind='stable')
+o_hi = N - 1 - np.argsort(Dr[:, ::-1], axis=1, kind='stable')
+tie_tot = {}
+for k in range(1, 21):
+    tie_tot[k] = tuple(math.fsum((fx[o[:, :k]].mean(1) - fg) ** 2) / grid.size + SIG ** 2 / k + SIG ** 2
+                       for o in (o_lo, o_hi))
+ties4 = int((ds[:, 3] == ds[:, 4]).sum())
+dev = max(abs(tie_tot[k][i] - knn_exact[k][2]) for k in range(1, 21) for i in (0, 1))
+best_lo = min(tie_tot, key=lambda k: tie_tot[k][0])
+best_hi = min(tie_tot, key=lambda k: tie_tot[k][1])
+print(f'Problem 2 ties: {ties4} of 201 test inputs have their 4th and 5th nearest training inputs equally far; '
+      f'largest change in a total over k = 1..20 under either tie rule {dev:.4f}; best k {best_lo} (lower index), '
+      f'{best_hi} (higher index)')
+assert ties4 == 16 and best_lo == 4 and best_hi == 4 and rnd(dev, 4) == 0.0007
+# The opening example: the average straight-line fit (the least-squares line through the noiseless f, by
+# linearity) falls across [0, 1] while sin(5x) rises to its peak at pi/10 and then falls, so the line lies above
+# the curve at both ends and below it near the peak.
+b1 = np.polyfit(x, fx, 1)
+line = np.polyval(b1, np.array([0.0, np.pi / 10, 0.9]))
+print(f'average degree-1 fit: slope {b1[0]:.2f}; at x = 0, pi/10, 0.9: {np.round(line, 4)} against f {np.round(f(np.array([0.0, np.pi / 10, 0.9])), 4)}')
+assert rnd(b1[0], 2) == -2.01 and line[0] > 0 and line[1] < 1 and line[2] > f(0.9)
+assert abs(np.polyval(b1, 0.9) - point[1]['mean']) < 0.01        # the simulated mean at 0.9 agrees
+# Worked problems 1 and 2: the remaining printed cells.
+assert rnd(p1[1][0], 4) == 0.0810 and rnd(p1[12][0], 4) == 0.0315
+PAGE_KNN20 = {1: (0.0025, 0.0900, 0.1825), 2: (0.0034, 0.0450, 0.1384), 3: (0.0058, 0.0300, 0.1258),
+              4: (0.0100, 0.0225, 0.1225), 5: (0.0166, 0.0180, 0.1246), 10: (0.0978, 0.0090, 0.1968),
+              20: (0.5072, 0.0045, 0.6017)}
+for k, vals in PAGE_KNN20.items():
+    assert tuple(rnd(v, 4) for v in knn_exact[k]) == vals, k
+# Section 4 compared exact with exact: n = 20 exact totals.
+assert rnd(rows[12]['ex_total'], 4) == 0.7065 and rnd(rows[2]['ex_bias2'], 4) == 0.0533
+REV = dict(gap_sum=gap_sum, ratio3=ratio3, best_by_n=best_by_n, cross=cross, mdif=mdif, sdif=sdif, nlow=nlow,
+           t_naive=t_naive, p_naive=p_naive, t_corr=t_corr, p_corr=p_corr)
+assert rnd(mdif, 1) == -72.8 and rnd(sdif, 1) == 108.8 and nlow == 75
+assert rnd(t_corr, 2) == -0.94 and rnd(p_corr, 2) == 0.35 and p_naive < 1e-8
+assert rnd(ratio3, 1) == 5.1 and rnd(second['total'] - best['total'], 4) == 0.0019
+print('revision asserts passed')

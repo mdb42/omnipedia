@@ -319,3 +319,177 @@ assert abs(zc.max(1).mean() - math.sqrt(1 - rho) * emax[10]) < 0.01
 assert rnd(math.sqrt(2 * math.log(1023)), 2) == 3.72 and rnd(1 / math.sqrt(math.pi), 4) == 0.5642
 assert rnd(3.25 * 369, -2) == 1200
 print('review-pass asserts passed')
+
+print('\n== Revision (Dec 2026): tests behind the page\'s comparisons, and numbers the page states')
+from scipy.stats import ttest_rel, ttest_ind, wilcoxon  # noqa: E402
+
+# The opening example: least squares on all ten inputs fitted to all 442 patients, training MSE.
+b_all = np.linalg.lstsq(A1, y, rcond=None)[0]
+train_all = float(np.mean((A1 @ b_all - y) ** 2))
+print(f'ten-input least squares on all 442: training MSE {train_all:.1f}')
+assert rnd(train_all, 0) == 2860
+
+# Section 1 again: the refitted model (354 patients) against the model fitted to 265, on the same 88 test patients.
+rs_one = np.random.default_rng(742)
+tr1, va1, te1 = split3(rs_one, n)
+assert (len(tr1), len(va1), len(te1)) == (265, 89, 88)
+
+
+def knn_sqerr(itr, ite, k):
+    mu, sd = Z[itr].mean(0), Z[itr].std(0)
+    a, b = (Z[itr] - mu) / sd, (Z[ite] - mu) / sd
+    d = ((b[:, None, :] - a[None, :, :]) ** 2).sum(2)
+    o = np.argsort(d, axis=1, kind='stable')[:, :k]
+    return (y[itr][o].mean(1) - y[ite]) ** 2
+
+
+e265 = knn_sqerr(tr1, te1, 20)
+e354 = knn_sqerr(np.concatenate([tr1, va1]), te1, 20)
+assert rnd(e265.mean(), 1) == 3219.7 and rnd(e354.mean(), 1) == 3431.2
+# The validation curve lies above the test curve at every k from 1 to 100; the gap's range; no tie at the minimum.
+gap1 = np.array(out['one']['val']) - np.array(out['one']['test'])
+vs1 = np.sort(out['one']['val'])
+print(f'validation minus test, k = 1..100: min {gap1.min():.1f} (k = {np.argmin(gap1) + 1}), max {gap1.max():.1f} '
+      f'(k = {np.argmax(gap1) + 1}); second-lowest validation MSE {vs1[1]:.1f}; test minimum at k = '
+      f'{np.argmin(out["one"]["test"]) + 1}, {min(out["one"]["test"]):.1f}')
+assert (gap1 > 0).all() and rnd(gap1.min(), 0) == 178 and np.argmin(gap1) + 1 == 4 and rnd(gap1.max(), 0) == 1736
+assert out['one']['k'] == 20 and vs1[1] > vs1[0] + 40
+assert np.argmin(out['one']['test']) + 1 == 19 and rnd(min(out['one']['test']), 1) == 3198.9
+t_ref = ttest_rel(e354, e265)
+w_ref = wilcoxon(e354, e265)
+print(f'refit 354 vs 265, same 88 test patients: mean difference {np.mean(e354 - e265):.1f}, '
+      f'paired t p = {t_ref.pvalue:.3f}, Wilcoxon p = {w_ref.pvalue:.3f}, patients whose error changed '
+      f'{int(np.sum(e354 != e265))}')
+
+# Section 2: optimism of choosing k, paired over the 1,000 splits (unit: split).
+t_opt = ttest_rel(tbest, vbest)
+assert rnd(np.mean(e354 - e265), 1) == 211.5 and rnd(t_ref.pvalue, 3) == 0.115
+print(f'choosing k: test minus validation of chosen k, mean {np.mean(tbest - vbest):.1f}, '
+      f'paired t = {t_opt.statistic:.2f}, p = {t_opt.pvalue:.2e}; share of splits with test > validation '
+      f'{np.mean(tbest > vbest):.3f}')
+assert rnd(np.mean(tbest > vbest) * 100, 1) == 61.9 and rnd(np.mean(sel_fresh > sel_test) * 100, 1) == 66.9
+assert rnd(tbest.mean() - vbest.mean(), 1) == 219.7 and rnd((tbest.mean() / vbest.mean() - 1) * 100, 1) == 6.9
+assert (np.median(kch), np.percentile(kch, 10), np.percentile(kch, 90)) == (21, 9, 67)
+
+# Section 3: the chosen subset against the full model on untouched data, and the gap of the chosen subset.
+t_sub = ttest_rel(sel_fresh, full_fresh)
+t_gap = ttest_rel(sel_fresh, sel_test)
+print(f'subset vs full on untouched data: mean difference {np.mean(sel_fresh - full_fresh):.1f}, '
+      f'paired t = {t_sub.statistic:.2f}, p = {t_sub.pvalue:.2e}')
+print(f'subset, untouched minus "test": paired t = {t_gap.statistic:.2f}, p = {t_gap.pvalue:.2e}; '
+      f'share of splits with untouched > "test" {np.mean(sel_fresh > sel_test):.3f}')
+print(f'subset looks {(1 - sel_test.mean() / full_test.mean()) * 100:.1f}% better on "test", is '
+      f'{(sel_fresh.mean() / full_fresh.mean() - 1) * 100:.1f}% worse untouched')
+assert rnd(sel_test.mean(), 1) == 2891.6 and rnd(sel_fresh.mean(), 1) == 3159.5
+assert rnd(full_test.mean(), 1) == 3058.1 and rnd(full_fresh.mean(), 1) == 3048.5
+assert rnd(sel_fresh.mean() - sel_test.mean(), 1) == 267.9 and rnd((sel_fresh.mean() / sel_test.mean() - 1) * 100, 1) == 9.3
+assert rnd(np.mean(sel_fresh < full_fresh) * 100, 1) == 38.9
+assert rnd((1 - sel_test.mean() / full_test.mean()) * 100, 1) == 5.4 and rnd((sel_fresh.mean() / full_fresh.mean() - 1) * 100, 1) == 3.6
+assert rnd(np.mean(sel_fresh - full_fresh), 1) == 110.9
+assert np.median(sizes) == 6 and (min(sizes), max(sizes)) == (2, 10)
+
+# Section 4: the spread table, the means at 10% and 50% (independent sets of splits), and the fall of the SD.
+v10, v50 = np.array(spread['0.100']['vals']), np.array(spread['0.500']['vals'])
+t_mean = ttest_ind(v50, v10, equal_var=False)
+print(f'mean test MSE, 50% vs 10% test fraction: difference {v50.mean() - v10.mean():.1f}, Welch t = '
+      f'{t_mean.statistic:.2f}, p = {t_mean.pvalue:.2e}')
+# holdout-spread.svg caption: with 44 test patients some splits fall below 2,000 and some above 4,500.
+assert v10.min() < 2000 and v10.max() > 4500 and v50.min() > 2000 and v50.max() < 4500
+sd_ratio = spread['0.100']['sd'] / spread['0.500']['sd']
+print(f'SD ratio 44 -> 221 test cases {sd_ratio:.2f}; sqrt(221/44) {math.sqrt(221 / 44):.2f}; '
+      f'sqrt(20000/88) {math.sqrt(20000 / 88):.2f}')
+assert rnd((spread['0.500']['mean'] / spread['0.100']['mean'] - 1) * 100, 1) == 2.5
+assert rnd(sd_ratio, 2) == 2.74 and rnd(math.sqrt(221 / 44), 2) == 2.24 and rnd(math.sqrt(20000 / 88), 0) == 15
+assert rnd(out['one_se']['se'] / out['one_se']['mse'] * 100, 0) == 13
+want = {'0.100': (44, 3006.2, 562.7, 2302, 3782), '0.200': (88, 3031.3, 382.1, 2554, 3526),
+        '0.333': (147, 3034.2, 277.8, 2683, 3396), '0.500': (221, 3080.8, 205.1, 2819, 3358)}
+for key, (m_, mu_, sd_, lo_, hi_) in want.items():
+    s_ = spread[key]
+    assert s_['m'] == m_ and rnd(s_['mean'], 1) == mu_ and rnd(s_['sd'], 1) == sd_
+    assert rnd(s_['p10'], 0) == lo_ and rnd(s_['p90'], 0) == hi_
+assert rnd(out['one_se']['mse'], 1) == 2745.3 and rnd(out['one_se']['sd'], 1) == 3460.8
+
+# Section 5: leakage, wrong against right way, paired over the 100 simulated datasets (unit: dataset).
+w_leak = wilcoxon(right, wrong)
+print(f'leakage: right minus wrong, mean {np.mean(right - wrong):.3f}; wrong below right in '
+      f'{int(np.sum(wrong < right))} of {len(wrong)} datasets; Wilcoxon p = {w_leak.pvalue:.1e}')
+assert rnd(wrong.mean(), 3) == 0.013 and rnd(right.mean(), 3) == 0.531
+assert rnd(np.mean(corr_wrong), 3) == 0.369 and abs(np.mean(corr_right)) < 0.0005
+
+# Problem 3: the leaky scaling against the training part's scaling, paired over 1,000 splits (unit: split).
+t_scale = ttest_rel(np.array(mse_leak), np.array(mse_right))
+print(f'Problem 3: leaky minus proper scaling, paired t = {t_scale.statistic:.2f}, p = {t_scale.pvalue:.3f}')
+assert rnd(t_scale.pvalue, 3) == 0.037
+
+# Section 6: the stratification numbers.
+assert (out['strat']['m'], rnd(out['strat']['pmin'] * 100, 1), rnd(out['strat']['pmax'] * 100, 1)) == (57, 17.5, 54.4)
+assert rnd(out['strat']['p10'] * 100, 1) == 29.8 and rnd(out['strat']['p90'] * 100, 1) == 43.9
+assert rnd(out['strat']['smin'] * 57, 0) == 21 == rnd(out['strat']['smax'] * 57, 0) and rnd(21 / 57 * 100, 1) == 36.8
+
+# Holm's correction over the family of comparisons the page tests.
+fam = {'refit vs 265': t_ref.pvalue, 'choosing k': t_opt.pvalue, 'subset vs full': t_sub.pvalue,
+       'subset gap': t_gap.pvalue, 'means 10% vs 50%': t_mean.pvalue, 'leakage': w_leak.pvalue,
+       'Problem 3 scaling': t_scale.pvalue}
+order_ = sorted(fam, key=fam.get)
+adj, run_ = {}, 0.0
+for i_, k_ in enumerate(order_):
+    run_ = max(run_, min(1.0, (len(fam) - i_) * fam[k_]))
+    adj[k_] = run_
+print('Holm-adjusted p-values: ' + '; '.join(f'{k_} {adj[k_]:.2e}' for k_ in order_))
+assert rnd(adj['Problem 3 scaling'], 3) == 0.073 and rnd(adj['refit vs 265'], 3) == 0.115
+assert rnd(v50.mean() - v10.mean(), 1) == 74.7 and rnd(t_mean.pvalue, 9) == 0.000000027
+assert adj['refit vs 265'] > 0.05 and adj['Problem 3 scaling'] > 0.05
+assert all(adj[k_] < 0.001 for k_ in ('choosing k', 'subset vs full', 'subset gap', 'means 10% vs 50%', 'leakage'))
+print('revision asserts passed')
+
+print('\n== Fix round (Dec 2026): asserts for the review')
+# p-values the page prints, to two significant figures (round half up on the mantissa).
+
+
+def sig2(v):
+    e = math.floor(math.log10(v))
+    return rnd(v / 10 ** e, 1), e
+
+
+assert sig2(t_opt.pvalue) == (4.5, -24) and sig2(t_sub.pvalue) == (7.9, -36) and sig2(t_gap.pvalue) == (9.4, -41)
+assert sig2(t_mean.pvalue) == (2.7, -8)
+# Leakage: the wrong way is lower on every one of the 100 datasets; Wilcoxon over the datasets.
+assert (wrong < right).all() and len(wrong) == 100 and sig2(w_leak.pvalue) == (3.8, -18)
+# The worked split's next-lowest validation MSE.
+vals1 = np.array(out['one']['val'])
+k2 = int(np.argsort(vals1, kind='stable')[1]) + 1
+print(f'next-lowest validation MSE {vals1[k2 - 1]:.1f} at k = {k2}; neighbors k = 19, 21: '
+      f'{vals1[18]:.1f}, {vals1[20]:.1f}')
+assert k2 == 14 and rnd(vals1[k2 - 1], 1) == 3804.1
+# Finite-population bracket for the SD ratio: sqrt(398/44).
+print(f'finite-population prediction of the SD ratio sqrt(398/44) = {math.sqrt(398 / 44):.3f}')
+assert rnd(math.sqrt(398 / 44), 1) == 3.0 and math.sqrt(221 / 44) < sd_ratio < math.sqrt(398 / 44)
+# Problem 4 shares.
+assert rnd(Fraction(212, 569) * 100, 1) == 37.3 and rnd(Fraction(11, 569) * 100, 1) == 1.9
+
+# In Python: the page's code block, run as printed (scikit-learn 1.6.1).
+import sklearn  # noqa: E402
+from sklearn.datasets import load_diabetes  # noqa: E402
+from sklearn.neighbors import KNeighborsRegressor  # noqa: E402
+from sklearn.pipeline import make_pipeline  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
+assert sklearn.__version__ == '1.6.1', sklearn.__version__
+Xp, yp = load_diabetes(return_X_y=True, scaled=False)
+Xp = Xp[:, [2, 8]]
+X_rest, X_test, y_rest, y_test = train_test_split(Xp, yp, test_size=0.2, random_state=0)
+X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0)
+val_mse = {}
+for k_ in range(1, 101):
+    model_ = make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=k_))
+    model_.fit(X_train, y_train)
+    val_mse[k_] = np.mean((model_.predict(X_val) - y_val) ** 2)
+k_best = min(val_mse, key=val_mse.get)
+final_ = make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=k_best))
+final_.fit(X_rest, y_rest)
+mse_py = float(np.mean((final_.predict(X_test) - y_test) ** 2))
+sv = sorted(val_mse.values())
+print(f'In Python: sizes {len(y_train)} {len(y_val)} {len(y_test)}; k = {k_best}; test MSE {mse_py:.1f}; '
+      f'validation minimum {sv[0]:.1f}, next {sv[1]:.1f}')
+assert (len(y_train), len(y_val), len(y_test)) == (264, 89, 89)
+assert k_best == 7 and sv[1] > sv[0] and rnd(mse_py, 1) == 3818.4
+print('fix-round asserts passed')
