@@ -22,8 +22,9 @@
    C = 1; the eight points without (1, 1) and the family of multipliers; Gram matrices of valid and
    invalid kernels on the eight points and the factored RBF series; linear SVM against logistic
    regression (default and tuned) on the 30 training sets, the lines each loss picks from 200,000
-   instances, and the best straight line, all scored by the exact line error. Every number is
-   asserted.
+   instances, and the best straight line, all scored by the exact line error. The review pass
+   asserts its own numbers; the fix round (Dec 2026) adds the six paired t-tests over the 30
+   training sets with Holm's correction and asserts the numbers of sections 1-6 that the page shows.
 Writes data/support-vector-machines.json for tools/figures/support-vector-machines.py.
 
 Run: python tools/experiments/data-science/support-vector-machines.py
@@ -410,3 +411,116 @@ expect_k = {'linear': (0.2648, 0.0093), 'poly2': (0.2398, 0.0059), 'poly3': (0.2
 for key, (md_, iq_) in expect_k.items():
     q1, md, q3 = np.percentile(np.asarray(reps[key], float), [25, 50, 75])
     assert rnd(md, 4) == md_ and rnd(q3 - q1, 4) == iq_, key
+
+# Fix round (Dec 2026): paired tests behind the page's kernel comparisons, and asserts for every number the
+# page shows that the blocks above print without asserting. New output lines only; none above changes.
+print('\n== Fix round (Dec 2026)')
+from scipy.stats import ttest_rel  # noqa: E402
+
+n_checked = 0
+
+
+def chk(cond, what):
+    global n_checked
+    assert cond, what
+    n_checked += 1
+
+
+# Paired t-tests over the 30 training sets (seeds 1000-1029), each scored on the one fixed test set of
+# 20,000 instances; Holm's step-down correction within the family of six (running maximum).
+per = {'linear': np.array(reps['linear'], float), 'poly2': np.array(reps['poly2'], float),
+       'poly3': np.array(reps['poly3'], float), 'rbf': np.array(reps['rbf'], float),
+       'logcv': np.array(p4['logistic, C by CV'], float), 'knn15': np.array(p4['15-NN'], float)}
+family = [('linear', 'logcv'), ('poly2', 'linear'), ('poly3', 'poly2'), ('rbf', 'poly3'),
+          ('knn15', 'rbf'), ('knn15', 'poly3')]
+tests = {}
+for lo_, hi_ in family:
+    d = per[lo_] - per[hi_]
+    tests[(lo_, hi_)] = {'lower': int(np.sum(d < 0)), 'higher': int(np.sum(d > 0)), 'mean': math.fsum(d) / len(d),
+                         'p': float(ttest_rel(per[lo_], per[hi_]).pvalue)}
+order = sorted(family, key=lambda k: tests[k]['p'])
+run = 0.0
+for i, k in enumerate(order):
+    run = max(run, min(1.0, (len(order) - i) * tests[k]['p']))
+    tests[k]['holm'] = run
+for k in family:
+    t = tests[k]
+    print(f'  paired {k[0]} - {k[1]}: {k[0]} lower on {t["lower"]} of 30, higher on {t["higher"]}, mean difference '
+          f'{t["mean"]:.6f}, p = {t["p"]:.3g}, Holm-adjusted p = {t["holm"]:.3g}')
+chk(tests[('linear', 'logcv')]['lower'] == 30 and tests[('linear', 'logcv')]['p'] < 0.001, 'linear vs logistic')
+chk(tests[('poly2', 'linear')]['lower'] == 29 and tests[('poly2', 'linear')]['p'] < 0.001, 'poly2 vs linear')
+chk(tests[('poly3', 'poly2')]['lower'] == 28 and tests[('poly3', 'poly2')]['p'] < 0.001, 'poly3 vs poly2')
+t = tests[('rbf', 'poly3')]
+chk(t['lower'] == 21 and rnd(-t['mean'], 4) == 0.0053 and rnd(t['p'], 3) == 0.018, 'rbf vs poly3')
+t = tests[('knn15', 'rbf')]
+chk(t['lower'] == 20 and rnd(t['p'], 3) == 0.003 and rnd(t['holm'], 3) == 0.006, '15-NN vs rbf')
+chk(tests[('knn15', 'poly3')]['lower'] == 26 and tests[('knn15', 'poly3')]['p'] < 0.001, '15-NN vs poly3')
+chk(all(t['holm'] < 0.05 for t in tests.values()) and rnd(max(t['holm'] for t in tests.values()), 3) == 0.018,
+    'Holm family of six')
+chk(tests[('rbf', 'poly3')]['holm'] == tests[('rbf', 'poly3')]['p'], 'largest adjusted equals raw')
+
+# Section 1: the eight points.
+chk(np.allclose(w, [2 / 3, 2 / 3], atol=1e-6) and abs(b + 7 / 3) < 1e-6, 'w, b')
+chk(np.allclose(yt * (Xt @ w + b), [1, 1, 3, 3, 1, 5 / 3, 5 / 3, 7 / 3], atol=1e-5), 'y f table')
+chk(np.allclose(a, [2 / 9, 2 / 9, 0, 0, 4 / 9, 0, 0, 0], atol=1e-6), 'dual alphas')
+chk(abs(-res.fun - 4 / 9) < 1e-6, 'dual objective 4/9')
+chk(rnd(1.5 / math.sqrt(2), 3) == 1.061 and rnd(3 / math.sqrt(2), 3) == 2.121, '1.061 and 2.121')
+
+# Section 2: the soft-margin table and the text around it.
+chk(int(np.sum(yb_tr == 1)) == 141 and len(yb_tr) == 379 and len(yb_te) == 190, 'split sizes')
+expect_soft = [(0.001, 0.202, 9.89, 282, 0, 0.628, 0.632), (0.01, 0.864, 2.31, 206, 2, 0.873, 0.847),
+               (0.1, 1.474, 1.36, 124, 3, 0.894, 0.858), (1, 2.174, 0.92, 102, 3, 0.902, 0.863),
+               (10, 2.192, 0.91, 99, 3, 0.900, 0.863), (100, 2.258, 0.89, 97, 3, 0.897, 0.858),
+               (1000, 2.258, 0.89, 97, 3, 0.897, 0.858)]
+for row, (C_, nm, wd, nsv_, mg, tr, te) in zip(soft, expect_soft):
+    chk(row['C'] == C_ and rnd(row['norm'], 3) == nm and rnd(row['width'], 2) == wd and row['nsv'] == nsv_
+        and row['margin'] == mg and rnd(row['train'], 3) == tr and rnd(row['test'], 3) == te, f'soft C = {C_}')
+chk(soft[0]['viol'] == 282 and soft[0]['wrong'] == 141, 'C = 0.001: 282 inside, 141 errors')
+chk(soft[5]['viol'] == soft[6]['viol'] == 95, '95 inside or beyond at C = 100 and 1000')
+chk(rnd(soft[5]['norm'], 4) == rnd(soft[6]['norm'], 4) == 2.2582, '2.2582')
+cvs = dict(zip(cvC.param_grid['C'], cvC.cv_results_['mean_test_score']))
+chk(all(0.889 <= rnd(cvs[c], 3) <= 0.892 for c in (0.1, 1, 10, 100, 1000)) and cvC.best_params_['C'] == 10, 'CV by C')
+chk(rnd(yf[free].min(), 4) == rnd(yf[free].max(), 4) == 1.0 and rnd(yf[bnd].max(), 4) == 0.9995, 'KKT 1.0000, 0.9995')
+chk(rnd(math.fsum(xi), 3) == 95.872 and rnd(soft[3]['norm'], 4) == 2.1736, 'slack 95.872, ||w|| 2.1736')
+
+# Section 3: the kernel numbers.
+chk((1 + x @ z) ** 2 == 36 and abs(phi(x) @ phi(z) - 36) < 1e-12, '36')
+chk(rnd(exact, 6) == 0.606531 and rnd(pre, 6) == 0.082085, '0.606531, 0.082085')
+chk([rnd(v, 4) for v in partial] == [0.0821, 0.2463, 0.4104, 0.5199, 0.5746, 0.5965, 0.6038, 0.6059, 0.6064],
+    'partial sums')
+chk(comb(30 + 3, 3) == 5456 and comb(30 + 5, 5) == 324632, '5,456 and 324,632')
+
+# Section 4: the simulated problem.
+expect_mix = {'linear': (0.2648, 0.0064), 'poly2': (0.2426, 0.0086), 'poly3': (0.2089, 0.0148), 'rbf': (0.2037, 0.0145)}
+for key, (mn, sd) in expect_mix.items():
+    v = np.array(reps[key], float)
+    chk(rnd(math.fsum(v) / len(v), 4) == mn and rnd(v.std(ddof=1), 4) == sd, f'mean and SD {key}')
+chk(one['rbf']['params'] == {'C': 100, 'gamma': 0.1} and one['rbf']['nsv'] == 101 and rnd(one['rbf']['test'], 4) == 0.1963,
+    'one-set RBF')
+chk(rnd(one['linear']['test'], 4) == 0.2705, 'one-set linear 0.2705')
+expect_gam = {0.1: (0.270, 0.2391, 132), 1: (0.175, 0.1929, 113), 10: (0.120, 0.2269, 163), 100: (0.005, 0.3459, 198)}
+for g_, (tr, te, ns) in expect_gam.items():
+    chk(rnd(gam_rows[g_][0], 3) == tr and rnd(gam_rows[g_][1], 4) == te and gam_rows[g_][2] == ns, f'gamma {g_}')
+
+# Section 5: breast cancer, 30 inputs.
+expect_bc = {'linear SVM': ({'svc__C': 1}, 0.974, 0.953, 9, 27),
+             'RBF SVM': ({'svc__C': 10, 'svc__gamma': 0.01}, 0.976, 0.958, 8, 40),
+             'RBF SVM, unscaled': ({'C': 1000, 'gamma': 1e-05}, 0.966, 0.916, 16, 36),
+             'logistic (L2)': ({'logisticregression__C': 1}, 0.979, 0.958, 8, None)}
+for name, (pp, cv_, te, er, ns) in expect_bc.items():
+    r_ = bcres[name]
+    chk(r_['params'] == pp and rnd(r_['cv'], 3) == cv_ and rnd(r_['test'], 3) == te and r_['errors'] == er
+        and r_['nsv'] == ns, name)
+chk(rnd(raw_default.score(Xb_te, yb_te), 3) == 0.868 and rnd(std_default.score(Xb_te, yb_te), 3) == 0.953, 'defaults')
+chk(rnd(nsv_frac, 3) == 0.071 and rnd(loo, 3) == 0.026, 'support vector fraction and leave-one-out')
+
+# Section 6: wine (recomputed here; the loop above keeps no scores).
+wine_acc = {name: cross_val_score(est, wn.data, wn.target, cv=cv10).mean() for name, est in
+            [('linear', make_pipeline(StandardScaler(), SVC(kernel='linear', C=1))),
+             ('RBF', make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1)))]}
+chk(rnd(wine_acc['linear'], 3) == 0.955 and rnd(wine_acc['RBF'], 3) == 0.983, 'wine')
+
+# Problem 2: the solver's end of the family, t = 0 (scikit-learn 1.6.1): multipliers 1/4 on (0, 1) and (2, 3) only.
+chk(sorted(map(tuple, m7.support_vectors_.tolist())) == [(0.0, 1.0), (2.0, 3.0)]
+    and np.allclose(np.sort(m7.dual_coef_[0]), [-0.25, 0.25], atol=1e-6), 'Problem 2: t = 0')
+print(f'  {n_checked} further checks passed')
