@@ -90,6 +90,7 @@ The text that governed the agents' work here is mostly formal: theorem statement
 - [[formalizing-fermats-last-theorem|Formalizing Fermat's Last Theorem]] reports machine-checked proof at a similar scale in mathematics, in Lean; both rely on a proof checker as the arbiter and both report verbose, machine-written proofs. The comparison is the note's own.
 - [[progress-on-provable-inference|Progress on provable inference for large language models]], a Frontier Red Team post from November 2026, also pairs AI-written code with formal proofs and distinguishes what is proved from what is trusted. The connection is the note's own.
 - [[discovering-cryptographic-weaknesses-with-claude|Discovering cryptographic weaknesses with Claude]] is another Frontier Red Team report of model-found security results with human validation. The connection is the note's own.
+- [[migrating-the-messages-api-to-rust|Migrating our Messages API to Rust]] (November 2026) links this post where it treats proofs as verifiers for agents; there the production Python service is the verifier for an agent-written port.
 
 ## References
 

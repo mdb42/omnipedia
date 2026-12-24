@@ -87,7 +87,8 @@ The authors list four explanations for why the J-lens misses intermediate variab
 ## How it connects
 
 - **Within this library.** The J++ lens revises the method of the paper summarized in [[a-global-workspace-in-language-models|A global workspace in language models]], adopting its tasks and swap protocol; that note records Neel Nanda's invited commentary, which replicated parts of the paper on Qwen 3.6 27B, the model the J++ post uses for most of its experiments. The post compares workspace lenses with sparse autoencoders ([[towards-monosemanticity|Towards Monosemanticity]], [[scaling-monosemanticity|Scaling Monosemanticity]]) and with [[natural-language-autoencoders|natural language autoencoders]], which it describes as more expressive but more prone to confabulation and more expensive (Appendix B).
-- **Within this batch of updates.** [[circuits-updates-june-2026|Circuits Updates – June 2026]] is also an Anthropic Fellows Program item, on turn-averaged sparse autoencoders; the two items do not cite each other.
+- **Within this batch of updates.** [[circuits-updates-june-2026|Circuits Updates – June 2026]] is also an Anthropic Fellows Program item, on turn-averaged sparse autoencoders; the two items do not cite each other. [[circuits-updates-december-2026|Circuits Updates – December 2026]] is a later single Fellows item, on improving natural language autoencoders.
+- **Later work.** [[neuron-basis-answering-three-objections|Returning to the Neuron Basis, Part 1]] (November 2026) reads neurons with the original J-lens and notes this update's revised lens, adding that better lenses could make more neurons readable.
 
 ## References
 

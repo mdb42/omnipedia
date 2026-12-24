@@ -78,6 +78,7 @@ Neither document prints a prompt. The post says the starting request asked Claud
 - [[claude-improves-a-lower-bound-for-riemann-zeta-zeros|Claude has improved on a longstanding lower bound for the fraction of zeros of the Riemann zeta function]] (August 2026) and [[formalizing-fermats-last-theorem|Formalizing Fermat's Last Theorem]] (September 2026) report AI-found mathematics checked by specialists and in Lean; the comparison is this note's.
 - [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]] and [[vibe-physics|Vibe physics: The AI grad student]] (March 2026) describe earlier agent setups for physics; the connection is this note's.
 - [[claude-fable-5-2-and-mythos-5-2-system-card|System Card: Claude Fable 5.2 & Claude Mythos 5.2]] documents the model the post names.
+- [[will-claude-discover-dark-matter|Will Claude discover dark matter? No, but it can help (a lot)]] (December 2026), a later Science guest post on axion detector design, links this post in its background on quantum gravity.
 
 ## References
 

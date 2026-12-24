@@ -125,6 +125,7 @@ This note adds, from the paper's own setup: the scaling and partial-labeling res
 - **Data filtering.** The paper cites [[enhancing-model-safety-through-pretraining-data-filtering|Enhancing Model Safety through Pretraining Data Filtering]] (Chen et al., 2025b) for filtering's effectiveness on CBRN content; GRAM is built to approximate filtered models.
 - **Behavioral defenses.** The post cites [[training-a-helpful-and-harmless-assistant-with-rlhf|Training a Helpful and Harmless Assistant with RLHF]] for refusal training and [[constitutional-classifiers|Constitutional Classifiers]] for classifiers, as the layers that leave knowledge in the weights.
 - **Gradient routing elsewhere.** This note connects the work to [[reducing-reward-hacking-by-localizing-bad-behavior|Reducing Reward Hacking by Localizing Bad Behavior Instead of Penalizing It]], which, with Alex Cloud also an author, routes flagged reinforcement-learning episodes into a deletable adapter.
+- **Filtering for behavior.** [[pretraining-data-can-play-a-large-role-in-misalignment|Pretraining Data Can Play a Large Role in Misalignment]] (December 2026) filters pretraining data for misaligned AI behavior rather than dual-use knowledge, and calls filtering "particularly sensitive to recall"; whether removable modules could serve that target is a question this note raises, and that post does not cite this one.
 
 ## References
 

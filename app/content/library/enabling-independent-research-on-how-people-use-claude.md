@@ -87,6 +87,7 @@ The pilot has no trained principles, but its results depend on written questions
 - This note adds that the same system links usage to survey answers in [[anthropic-economic-index-report-cadences]] (June 2026); the post does not cite that report.
 - METR's question overlaps with [[how-claude-code-is-used-in-practice]], which the post names, and with [[estimating-ai-productivity-gains-from-claude-conversations]], which also relies on Claude's time estimates; this note makes the second connection.
 - The post links its discussion of research speed-up to [[when-ai-builds-itself]].
+- [[wellbeing-and-ai-use]] (December 2026) mentions this researcher access program in its conclusion.
 
 ## References
 

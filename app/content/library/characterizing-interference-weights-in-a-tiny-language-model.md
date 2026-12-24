@@ -86,6 +86,7 @@ The Discussion says the authors "were unable to reach a highly sparse and interp
 - [[towards-monosemanticity|Towards Monosemanticity]] (2023) described features like the Chinese-text one here; the paper says weights are generally easier to interpret in a feature basis than in neurons.
 - [[toy-models-of-superposition|Toy Models of Superposition]] (2022) and [[circuits-updates-may-2023|Circuits Updates – May 2023]] supply superposition and weight superposition, which the Related Work section cites as background.
 - [[open-sourcing-circuit-tracing-tools|Open-sourcing circuit tracing tools]] describes released tools for attribution graphs, the per-prompt method that the authors say they adopted to avoid interference weights; this connection is the note's.
+- [[interpretability-team-priorities-update|Interpretability Team Priorities Update (December 2026)]] links this paper when it lists interference weights among the obstacles to comprehensive decomposition that moved the team toward behavior-specific localization.
 
 ## References
 

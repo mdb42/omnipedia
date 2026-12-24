@@ -109,6 +109,7 @@ Later Anthropic documents take up several of these threads. The 2026 constitutio
 - [[the-persona-selection-model]] and [[teaching-claude-why]] give later theory and evidence about training on descriptions of character.
 - [[abstractive-red-teaming-of-character]] tests how well models conform to a twelve-principle character specification derived from Claude's 2023 constitution, one way to measure what this post leaves unmeasured.
 - [[persona-vectors]] turns a trait name and description into a direction in a model's activations, which can be used to steer and monitor traits like those listed here.
+- [[measuring-political-bias-in-claude]] (November 2025) quotes later character-training traits for political even-handedness and releases an automated evaluation of it, continuing this post's discussion of when Claude should state views of its own.
 
 ## References
 

@@ -151,6 +151,7 @@ On the summary post, Elliott Thornley suggested Claude 3 Opus and Claude 3.5 Son
 - **Personas.** The base-model result, read by the authors as roleplay of AI scenarios learned in pretraining, bears on [[the-persona-selection-model|The persona selection model]], which reads the original alignment-faking result as persona behavior. This is a connection drawn by this note, not by the paper.
 - **Faithfulness.** The authors' caveat that scratchpads may not reflect motives is the subject of [[reasoning-models-dont-always-say-what-they-think|Reasoning models don't always say what they think]].
 - **Constitution.** The 2023 principles used in Appendix C.1 predate both versions of the document described in [[claudes-constitution|Claude's constitution]] (January and December 2026).
+- **Pretraining.** [[pretraining-data-can-play-a-large-role-in-misalignment|Pretraining Data Can Play a Large Role in Misalignment]] (December 2026) cites this paper in its caveats on situational awareness (Section 4), where it reports goal-guarding reasoning in Claude base and post-trained models and names the alignment-faking transcripts as one candidate source.
 
 ## References
 

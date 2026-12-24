@@ -85,6 +85,7 @@ The authors list limitations in "Conclusions and limitations": selection bias fr
 - **Public input.** The post calls the tool its latest step in centering human voices in AI development, a line it traces to [[collective-constitutional-ai|Collective Constitutional AI]] (2023), which gathered public input to write a constitution used to train a model.
 - **Later use of the tool.** [[announcing-the-anthropic-economic-index-survey|Announcing the Anthropic Economic Index Survey]] (April 2026) runs a recurring survey of Claude users through Anthropic Interviewer, and [[what-81-000-people-told-us-about-the-economics-of-ai|What 81,000 people told us about the economics of AI]] (April 2026) analyzes about 81,000 Claude users' interviews collected with it, coded by Claude-based classifiers. Those studies interview Claude users, as this post says the tool is intended to, rather than crowdworker-recruited professionals.
 - **Anthropic's own staff.** The post says Anthropic previewed findings from Anthropic Interviewer on how AI is transforming software engineering at Anthropic; [[how-ai-is-transforming-work-at-anthropic|How AI is transforming work at Anthropic]] (December 2025) reports the study of Anthropic staff.
+- **Interviews with companies.** [[working-with-ai-enterprise-interviews|Working with AI: interviews with 58 enterprise customers]] (November 2026) is a later Anthropic interview study, of 66 interviews at US companies that buy Claude; its note lists this post among the earlier interview studies.
 
 ## References
 

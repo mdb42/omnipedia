@@ -84,6 +84,7 @@ The post quotes the task only in summary and gives one verbatim instruction, the
 
 - [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]] describes another Science-blog project in which agents worked for days under a scientist's occasional supervision, there checked against a reference code. This connection is the note's own.
 - [[introducing-our-science-blog|Introducing our Science Blog]] set out the blog's aims, including accounts by researchers of how AI changes scientific practice. This connection is the note's own.
+- [[dwarf-planet-candidate-in-public-telescope-data|Using Claude to find a new dwarf planet candidate in public telescope data]] (December 2026) is a later Science guest post in which Claude searches public astronomical archives, there TESS images, and finds a trans-Neptunian object that remains a candidate. This connection is the note's own.
 
 ## References
 

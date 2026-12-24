@@ -82,6 +82,7 @@ The post quotes the only human instructions it reports, the two priority comment
 - [[progress-on-provable-inference|Progress on provable inference for large language models]] uses Lean proofs for the security properties of a cryptographic protocol. The connection is the note's own.
 - [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]] describes a single agent working for days against a test oracle; here the oracle is the Lean checker and the agents number in the dozens. The comparison is the note's own.
 - [[introducing-our-science-blog|Introducing our Science Blog]] sets out the blog's aims, including AI helping mathematicians with proofs.
+- [[tools-for-a-golden-library-of-mathematics|Tools for building a golden library for all of mathematics]] (December 2026) contrasts this proof, whose statement needed only definitions already in Mathlib, with a quantum-topology library that had to write its definitions first; its adversarial audits of eleven AI-generated Lean libraries, this proof among them, flagged suspected errors that the post says are not yet confirmed by human inspection, with no count given for any one library.
 
 ## References
 

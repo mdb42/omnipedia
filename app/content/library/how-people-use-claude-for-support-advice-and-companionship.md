@@ -88,6 +88,7 @@ The "Looking ahead" section adds open questions: how endless empathy with minima
 - It builds on [[values-in-the-wild|Values in the Wild]] (April 2025) to study pushback, and calls its findings consistent with that paper's values and with [[claudes-character|Claude's Character]].
 - It uses [[clio-privacy-preserving-insights|Clio]], cited for the earlier finding that content creation is a major use case, as do [[values-in-the-wild|Values in the Wild]] and the [[anthropic-economic-index-ais-impact-on-software-development|Economic Index report on software development]].
 - It points to the Economic Index for the work-related majority of Claude use ([[the-anthropic-economic-index|The Anthropic Economic Index]]).
+- This post measured sentiment within conversations and said it did not measure wellbeing; [[wellbeing-and-ai-use|Wellbeing and AI use: a study of 2,000 Claude users]] (December 2026) surveys and interviews Claude users on wellbeing directly (the connection is that note's).
 - Later Anthropic studies of Claude.ai usage take up questions this post leaves open. [[disempowerment-patterns-in-real-world-ai-usage|Disempowerment patterns in real-world AI usage]] (January 2026) cites it as related work and studies user empowerment rather than sentiment. [[how-people-ask-claude-for-personal-guidance|How people ask Claude for personal guidance]] (April 2026) measures sycophancy in advice conversations with a different sample, grader model and taxonomy, so its rates are not directly comparable with this post's (this note's comparison).
 
 ## References

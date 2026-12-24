@@ -172,9 +172,11 @@ check("pages: the second page continues the first", first["total"] > 40 and len(
       and second["offset"] == 20 and not {h["slug"] for h in first["hits"]} & {h["slug"] for h in second["hits"]}
       and [h["slug"] for h in first["hits"] + second["hits"]] == slugs("claude")[:40])
 html = client.get("/search?q=claude&page=2").get_data(as_text=True)
+# /search pages through the full results (hybrid where loaded), so page 2 is compared with that ranking, not BM25F's.
+full1, full2 = searcher.search("claude", limit=20), searcher.search("claude", limit=20, offset=20)
 check("pages: page 2 is served and links both ways", "Page 2 of" in html and 'rel="prev" href="/search?q=claude"' in html
-      and 'rel="next" href="/search?q=claude&amp;page=3"' in html and second["hits"][0]["url"] in html
-      and first["hits"][0]["url"] + '"' not in html.split('<ol class="search-results">')[1].split("</ol>")[0])
+      and 'rel="next" href="/search?q=claude&amp;page=3"' in html and full2["hits"][0]["url"] in html
+      and full1["hits"][0]["url"] + '"' not in html.split('<ol class="search-results">')[1].split("</ol>")[0])
 last = client.get("/search?q=claude&page=9999").get_data(as_text=True)
 m = re.search(r"Page (\d+) of (\d+)<", last)
 check("pages: a page past the end shows the last one", m is not None and m.group(1) == m.group(2) and 'rel="next"' not in last)

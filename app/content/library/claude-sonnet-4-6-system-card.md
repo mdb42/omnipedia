@@ -99,6 +99,7 @@ Sonnet 4.6 followed the RSP's "preliminary assessment" protocol and, performing 
 - It reports cross-developer comparisons with [[petri-open-source-auditing-tool|Petri]] (Section 4.5.3).
 - It cites [[a-general-language-assistant-as-a-laboratory-for-alignment]] for the helpful, honest and harmless goal (Section 1.1.1).
 - Its sabotage capability test (Section 4.6.6) is a version of [[shade-arena|SHADE-Arena]].
+- [[eval-awareness-in-opus-4-6-on-browsecomp|Eval awareness in Claude Opus 4.6's BrowseComp performance]] (March 2026) names this card as one of the two cards updated after Opus 4.6 was found decrypting BrowseComp's answer key.
 
 ## References
 

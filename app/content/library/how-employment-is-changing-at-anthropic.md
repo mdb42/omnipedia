@@ -96,6 +96,7 @@ No outside analysis or replication of the report was found for this note.
 - **Coding beyond engineers.** The report links [[how-claude-code-is-used-in-practice|How Claude Code is used in practice]] (June 2026) when it discusses coding diffusing to other domain experts.
 - **Retraining.** Its policy paragraph links [[how-well-do-job-retraining-programs-work|How well do job retraining programs work]] (August 2026), an evidence review co-authored by Massenkoff.
 - **Junior hiring in the wider economy.** This note connects the fall in junior technical hiring with [[labor-market-impacts-of-ai|Labor market impacts of AI: A new measure and early evidence]] (March 2026), which reported suggestive evidence of slower hiring of 22 to 25 year olds into AI-exposed occupations; the report does not cite it.
+- **Later internal measures.** [[evidence-from-scaling-agents-at-anthropic|Evidence from scaling agents at Anthropic]] (December 2026) links this report for its agent-hours measure and follows teams of agents inside Anthropic; [[how-ai-is-changing-ai-research|How AI is changing AI research]] (December 2026) updates measures of AI-assisted research at Anthropic (that connection is this note's).
 
 ## References
 

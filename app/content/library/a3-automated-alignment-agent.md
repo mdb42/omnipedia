@@ -119,6 +119,7 @@ So in the released configuration, "political neutrality" is operationalized as h
 - [[towards-understanding-sycophancy-in-language-models]] (Sharma et al.) supplies the external sycophancy benchmark in Table 1.
 - [[automated-researchers-mitigate-alignment-failures]] (August 2026) has Claude agents propose and train post-training methods against alignment failures in small open-weights models. This note connects it as related later work; neither document cites the other.
 - [[automated-alignment-researchers]] applies autonomous agents to a different alignment problem, weak-to-strong supervision. This note connects it as context.
+- [[measuring-political-bias-in-claude]] (November 2025) releases the Paired Prompts even-handedness evaluation, which A3 cites (as Shen et al.) as the standard for its political-neutrality behavior.
 
 ## References
 

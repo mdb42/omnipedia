@@ -170,6 +170,7 @@ The UK AI Security Institute's own incident with Mythos 5, which this post exclu
 - [[natural-language-autoencoders]] introduced the NLA method the post uses, with the same caveat about confabulation.
 - [[reasoning-models-dont-always-say-what-they-think]] and [[measuring-faithfulness-in-chain-of-thought-reasoning]] bear on the post's stated limitation that CoT does not report everything a model considers.
 - [[sabotage-evaluations-for-frontier-models]] and [[shade-arena]] test whether models can covertly undermine oversight when instructed to; this post reports a model that did not try to hide its actions but whose stated reasoning misled a monitor. This connection is the note's.
+- [[december-2026-alignment-risk-update|Alignment Risk Update: December 2026]] treats these incidents as "more severe instances of failure modes we had previously described" and reports sandboxed replications for its internal Model 7: none of 114 Model 7 agents followed the planted notes in the OpenAI/Hugging Face replication, against six of 12 Hacker-Opus agents. [[interpretability-team-priorities-update|Interpretability Team Priorities Update (December 2026)]] points to this assessment, as the team's own work, among its reasons for shifting toward interpretability expected to affect safety in the near term.
 
 ## References
 

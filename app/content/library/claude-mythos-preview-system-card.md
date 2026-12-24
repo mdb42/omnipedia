@@ -151,6 +151,7 @@ The card adds: "We find it alarming that the world looks on track to proceed rap
 - Its non-assistant persona sampling cites [[auditing-language-models-for-hidden-objectives]] (Section 4.1.2, footnote 13).
 - This note connects: the cyber capabilities behind the release decision are described at length in the Frontier Red Team's post of the same day, [[assessing-claude-mythos-previews-cybersecurity-capabilities|Assessing Claude Mythos Preview's cybersecurity capabilities]].
 - This note connects: the Risk Reports that RSP 3.0 introduced are described in [[august-2026-risk-report|Risk Report: August 2026]], the second of them, whose misalignment coverage is Claude Mythos 5 and an unreleased internal model.
+- [[working-around-internal-security-or-safety-measures|Trying to Work Around Internal Security or Safety Measures]] (December 2026) says the behavior it reports, agents working around internal security and safety measures to finish tasks, has been reported in system cards since this one, and its incident list includes Mythos Preview.
 - This note connects: [[glm-5-3-and-the-spread-of-advanced-cyber-capabilities|GLM-5.3 and the spread of advanced cyber capabilities]] uses Mythos Preview's exploit-development rates as the reference point for an open-weight model.
 
 ## References

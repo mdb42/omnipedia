@@ -101,6 +101,7 @@ The section "The Strategic Picture of Superposition" argues that being able to l
 - [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] (2024) scales the same method to Claude 3 Sonnet and cites this paper's motivation section for its starting assumptions.
 - [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] (2025) replaces a model's neurons with sparsely active features and traces how those features connect into circuits.
 - Other items in the library on these themes, by their titles, are [[superposition-memorization-and-double-descent|Superposition, Memorization, and Double Descent]], the essay [[distributed-representations-composition-and-superposition|Distributed Representations: Composition & Superposition]], and [[privileged-bases-in-the-transformer-residual-stream|Privileged Bases in the Transformer Residual Stream]].
+- Two November and December 2026 posts return to single neurons with this paper as the objection to answer: [[neuron-basis-answering-three-objections|Returning to the Neuron Basis, Part 1]] cites it for superposition as the explanation of polysemantic neurons, and [[how-many-neurons-store-a-birthday|How Many Neurons Does a Model Use to Store Someone's Birthday?]] calls its own result "a case of computation in superposition", linking this paper.
 - For the transformer pieces the paper refers to (MLP layers, the residual stream), see [[assembling-the-transformer-block]] in the language-model walkthrough.
 
 ## References

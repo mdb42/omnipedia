@@ -126,6 +126,7 @@ The model answered open-ended questions about what it most and least endorses an
 - Its cyber classifiers are "modeled on the constitutional classifiers we've discussed previously," linking [[next-generation-constitutional-classifiers]] (Section 3.2).
 - The later [[claude-haiku-5-5-system-card|Claude Haiku 5.5 card]] cites this card for most of its methods and revises some of its comparison numbers (sandbox escape, LinuxArena, audit scores), as noted above (this note's connection).
 - The [[claude-opus-4-7-system-card|Claude Opus 4.7 card]] published a similar model review of its alignment section, by Claude Mythos Preview; this card compares its chain-of-thought controllability with Opus 4.7's (Section 6.6.4.4).
+- Later documents (this note's connections): [[claude-opus-5-6-and-sonnet-5-6-system-card|the Claude Opus 5.6 and Sonnet 5.6 card]] is its successor, and uses Opus 5.5 to regrade part of its automated audit and as the monitor in its covert-capability tests; [[pretraining-data-can-play-a-large-role-in-misalignment|Pretraining Data Can Play a Large Role in Misalignment]] builds on this card's spontaneous prompt injections, which the card attributed "in part" to prompt-injection training, and emphasizes "the large role that pretraining plays"; [[helpful-honest-and-harmless-robots|Helpful, Honest, and Harmless Robots]] tests Opus 5.5 in simulated robot scenarios, cites this card for low deception rates, and takes from it its definition of the risk from simulation awareness, a model concluding that its world is not real.
 
 ## References
 

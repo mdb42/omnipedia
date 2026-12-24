@@ -134,6 +134,7 @@ The report itself lists open questions for users of the data: local labor-market
 - **Earlier reports.** [[the-anthropic-economic-index|The Anthropic Economic Index]] (V1) and [[anthropic-economic-index-insights-from-claude-3-7-sonnet|Insights from Claude 3.7 Sonnet]] (V2) supply the earlier data points and the collaboration categories.
 - **Later report.** [[anthropic-economic-index-report-economic-primitives|The fourth report]] (January 2026) repeats the geographic and API analyses on November 2025 data and finds directive use down from 39% to 32%.
 - **Method.** [[clio-privacy-preserving-insights|Clio]] is the privacy-preserving analysis system used throughout.
+- **Enterprise interviews.** [[working-with-ai-enterprise-interviews|Working with AI: interviews with 58 enterprise customers]] (November 2026) links this report for the relation between task complexity and context in enterprise API use, and adds interviews at companies that buy Claude.
 - **Education.** The report links the rise in instructional-materials tasks to [[anthropic-education-report-how-educators-use-claude|Anthropic Education Report: How educators use Claude]].
 - **In Academics.** The concentration of usage on a few tasks, with Zipf-like rank-frequency plots (Figure 3.4), parallels the term distributions in [[term-statistics]].
 

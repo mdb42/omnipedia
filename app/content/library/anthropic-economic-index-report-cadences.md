@@ -127,6 +127,7 @@ The measurements come from prompted Claude classifiers, not from an assistant wh
 - Observed exposure is defined in [[labor-market-impacts-of-ai]]. Linking survey answers to usage uses the system described in [[clio-privacy-preserving-insights]].
 - For Claude Code, the report points to a companion report (footnote 4 of Chapter 2), [[how-claude-code-is-used-in-practice]].
 - This note connects the report to a country brief published after it, [[how-canada-uses-claude]] (July 2026), which still uses the February 2026 sample.
+- The next report in the series, [[anthropic-economic-index-report-undercurrents|Anthropic Economic Index report: Undercurrents]] (December 2026), follows this one and compares productivity, unemployment and pay across industries grouped by observed exposure, with Economic Index Survey answers from April to October 2026.
 
 ## References
 

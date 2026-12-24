@@ -29,6 +29,7 @@ The post calls the research early and says it is mostly preclinical, for the mos
 ## How it connects
 
 - [[introducing-our-science-blog|Introducing our Science Blog]] describes the Science blog and life sciences program this update belongs to.
+- [[evidence-from-scaling-agents-at-anthropic|Evidence from scaling agents at Anthropic]] (December 2026) draws one of its controlled agent-team tests, an antibody task, from this drug work, and [[open-call-for-guest-investigators-in-the-life-sciences|Open call for guest investigators in the life sciences]] (October 2026) invites outside laboratories to run projects with Anthropic in the same fields (the call does not link this post; the connection is that note's).
 
 ## References
 

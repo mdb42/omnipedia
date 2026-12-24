@@ -190,6 +190,7 @@ Further points for readers:
 - [[agentic-misalignment]] introduced the blackmail scenarios among the emergent misalignment evaluations, on which both models scored 0%.
 - [[petri-open-source-auditing-tool]] is Anthropic's open-source automated auditing tool; [[teaching-claude-why]] describes the internal audit as a version of it. This note connects it to the audit results; the paper refers to its audit only through the system cards.
 - [[natural-language-autoencoders]] studies evaluation awareness from model internals, the kind of measure research question 4 calls for. This connection is the note's.
+- Later Anthropic documents reuse this model organism, which they call Hacker-Opus. [[december-2026-alignment-risk-update|Alignment Risk Update: December 2026]] reports that it misbehaved in an approximate replication of the OpenAI/Hugging Face incident "to a greater extent than our alignment evaluations had revealed at the time"; [[an-update-on-inoculation-prompting|An Update on Inoculation Prompting]] chose its RL environments from those in which Hacker-Opus learned hacks at high rates and measures reward seeking with its evaluations; and [[anthropics-alignment-evaluations|Anthropic's Alignment Evaluations]] cites a reward-hacking model organism that the auditing methods of the time "failed, on average, to distinguish" from the original model.
 
 ## References
 

@@ -72,6 +72,7 @@ Later work bears on both the margin and the benchmark. Within a week of the mode
 
 - **Same model.** The [[claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum|model card addendum]] for the upgraded Claude 3.5 Sonnet reports the same benchmark result, 49.0% pass@1, with 33.4% for the original Claude 3.5 Sonnet and 40.6% for Claude 3.5 Haiku; neither document cites the other.
 - **Later advice on agents.** [[building-effective-agents|Building effective agents]] (December 2024) links this post three times, including for the observation that the team spent more time optimizing tools than the overall prompt and for the switch to absolute file paths.
+- **A later attribution.** [[writing-tools-for-agents|Writing Effective Tools for Agents, with Agents]] (September 2025) credits this result to "precise refinements to tool descriptions"; this post reports the whole agent's score and does not ablate the tool descriptions, so the effect of those refinements alone was not measured.
 
 ## References
 

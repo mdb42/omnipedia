@@ -135,6 +135,7 @@ On cyber, Sonnet 5.5 is "a significant step up" from Sonnet 5 but below Opus 5.5
 - Its sabotage capability test is a version of [[shade-arena|SHADE-Arena]] (Section 6.4.2.1).
 - Deployment affect was analyzed with Anthropic Insights, formerly [[clio-privacy-preserving-insights|Clio]] (Section 7.2.2); models in interviews mention the [[commitments-on-model-deprecation-and-preservation]] (Section 7.3.1).
 - The card cites "recent incident disclosures related to model behavior in cybersecurity evaluations" without naming them (Section 2.4.2); this note adds that Anthropic analyzes such incidents in [[alignment-assessment-of-recent-cybersecurity-incidents]].
+- Its political measures (Section 4.4.1) use the even-handedness evaluation released in [[measuring-political-bias-in-claude|Measuring political bias in Claude]] (November 2025), as that note records; the link is this note's. [[helpful-honest-and-harmless-robots|Helpful, Honest, and Harmless Robots]] (December 2026) cites this card for low deception rates and tests Sonnet 5.5 in simulated household and workplace scenarios.
 
 ## References
 

@@ -76,6 +76,7 @@ The arXiv paper changed after the version the post cites. Version 3 (16 May 2025
 - **Follow-up post.** [[ai-models-on-realistic-cyber-ranges|AI models on realistic cyber ranges]] (January 2026) reports that Claude Sonnet 4.5 succeeded on some of these networks with only a shell, and cites this post as the earlier stage.
 - **System cards.** The Incalmo ranges are part of Anthropic's own cyber evaluations from Claude 4 on: the [[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4 system card]] runs Opus 4 on three ranges with the Incalmo harness (Section 7.4.6), and the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 system card]] drops the harness (Section 5.3.2).
 - **Other cyber evaluations.** [[building-ai-for-cyber-defenders|Building AI for cyber defenders]] (September 2025) refers to the Equifax simulation as evidence that models had become useful for security work. This note adds [[detailed-cyber-evaluations-of-claude-4|Detailed cyber evaluations of Claude 4]] (July 2025), which reports a partner's CTF and network challenges for the same period; the post does not link it.
+- **Earlier summary.** [[progress-from-our-frontier-red-team|Progress from our Frontier Red Team]] (March 2025) first described this collaboration with Carnegie Mellon: models could not succeed autonomously on ranges of about 50 hosts, but with Incalmo they replicated an attack similar to a known theft of data from a credit agency.
 
 ## References
 

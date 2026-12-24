@@ -120,6 +120,7 @@ Further points:
 - [[insights-on-crosscoder-model-diffing]] and [[a-diff-tool-for-ai]] are other approaches to comparing a model with its fine-tuned version. This note connects them as context.
 - [[evaluating-honesty-and-lie-detection-techniques|Evaluating honesty and lie detection techniques]] compares prompting, steering, fine-tuning and probing for detecting a model's lies without labels from the test settings, another comparison of white-box and black-box methods on hidden model states. This note connects them.
 - [[towards-monosemanticity]] is the sparse-autoencoder work the paper contrasts with its non-mechanistic approach.
+- Later work reuses this paper's model organisms: [[circuits-updates-december-2026]] evaluates improved natural language autoencoders on its Taboo organisms, and [[neuron-basis-safety-applications]] cites it for the user-gender organisms among the adapters its auditors examine.
 
 ## References
 

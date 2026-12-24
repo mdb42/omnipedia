@@ -122,6 +122,7 @@ Beyond the authors' list:
 - **Project Fetch.** The post links [[project-fetch-phase-two|Project Fetch: Phase two]] (June 2026) for the Go2 robot, the quadruped of [[project-fetch|Project Fetch: Can Claude train a robot dog?]] (November 2025). Phase two measured Claude working alone on the Fetch tasks with a physical robot; this post moves to many bodies in simulation.
 - **Drones.** Andon Labs' Drone-Bench paper, released with [[project-pilot-can-ai-models-fly-drones|Project Pilot: Can AI models fly drones?]] (July 2026), cites this post as finding that "capability depends heavily on interface abstraction" and says it took that lesson into its design. The Project Pilot post itself does not link this one.
 - **Weapons and targeting.** This note connects: [[measuring-ai-capabilities-in-intelligence-targeting-and-conventional-weapons|Measuring AI capabilities in intelligence targeting and conventional weapons]] (September 2026), also from the Frontier Red Team, evaluates models writing guidance code for simulated drones.
+- **Safety and honesty in simulated robots.** [[helpful-honest-and-harmless-robots|Helpful, Honest, and Harmless Robots]] (December 2026), Anthropic Fellows work, tests five Claude models in household and workplace scenarios with a simulated robot and reports that safety and honesty outcomes, like the capability scores here, depended on the harness; its note draws the parallel.
 
 ## References
 

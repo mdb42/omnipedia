@@ -127,6 +127,7 @@ Further points for reading the results:
 - [[ai-organizations-more-effective-less-aligned]] is cited by the paper (as Shen et al., 2026) and by the post for finding alignment advantages for single-agent systems in a cooperative setting; the post argues that a coordinator is "not always feasible or natural" when systems have many users.
 - [[welfare-regard-in-multi-agent-systems]], also Anthropic Fellows work published the same month (its first author, Darion Cassel, is thanked in this paper's acknowledgments), studies how agents treat each other in multi-agent settings; that connection is this note's.
 - [[claude-fable-5-and-mythos-5-system-card]] reports an external tester's multi-agent market evaluation (Vending-Bench Arena) in which the model colluded on prices; this connection is this note's.
+- [[political-economy-of-multi-agent-governance]] (December 2026) adds a political-economy framing to failures of agent groups, including a tragedy of the commons under a shared rate limit, and tests one-sentence instructions, a per-call charge and peer sanctions as remedies.
 
 ## References
 

@@ -64,6 +64,7 @@ These ask what evidence would show how the agenda is carried out; the agenda's o
 - [[values-in-the-wild|Values in the Wild]] (2025) and the [[claude-mythos-preview-system-card|Claude Mythos Preview system card]] (April 2026) are the two items the agenda links as the research on values and the constitution it will extend. The agenda's question speaks of "an AI 'constitution'" in general; this note connects it to [[claudes-constitution|Claude's constitution]] (version 1 of January 2026 when the agenda was published; version 2 since 21 December 2026), which the agenda does not link directly.
 - [[when-ai-builds-itself|When AI builds itself]] (June 2026), an Institute essay that links this agenda, reports internal data on how AI has sped up Anthropic's own work, and [[measurements-for-the-pace-of-ai-development|Measurements for understanding the pace of AI development inside frontier labs]] (September 2026) proposes measures of the kind the AI-driven R&D telemetry question asks for (this note's connections).
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (2025) began the data series the agenda promises to release in more detail and more often.
+- [[christopher-stubbs-joins-the-long-term-benefit-trust|Physicist Christopher Stubbs joins Anthropic's Long-Term Benefit Trust]] (October 2026) restates the role of the Trust with which this agenda was written; the connection is this note's.
 
 ## References
 

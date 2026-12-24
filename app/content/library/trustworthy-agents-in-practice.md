@@ -51,7 +51,7 @@ The section "What the broader ecosystem can do" proposes three contributions fro
 
 - **Benchmarks.** There is no rigorous, standardized way to compare agents on prompt-injection resistance or on how reliably they surface uncertainty; companies test with their own unverified methods. The post suggests standards bodies such as NIST maintain shared benchmarks and encourage third-party evaluation.
 - **Evidence sharing.** Anthropic hopes publishing evidence on how agents are used and where they struggle becomes common practice.
-- **Open standards.** Anthropic created the Model Context Protocol (MCP) as an open standard for connecting models to data and tools and has donated it to the Linux Foundation's Agentic AI Foundation. The post argues that open protocols let security be designed into infrastructure once and keep competition focused on the quality and safety of agents.
+- **Open standards.** Anthropic created the Model Context Protocol (MCP) as an open standard for connecting models to data and tools and has donated it to the Linux Foundation's Agentic AI Foundation. The post argues that open protocols let security be designed into infrastructure once and keep competition focused on the quality and safety of agents. In October 2026 Anthropic donated a second standard, Agent Skills, to the same foundation ([[donating-agent-skills-to-the-agentic-ai-foundation|Donating Agent Skills to the Agentic AI Foundation]]).
 
 ## The companion NIST submission
 

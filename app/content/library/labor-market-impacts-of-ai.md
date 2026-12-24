@@ -110,6 +110,7 @@ Most of these limits are stated by the authors in the text, discussion or append
 - [[anthropic-economic-index-report-learning-curves|Anthropic Economic Index report: Learning curves]], published three weeks later, cites this report when it notes that coding tasks are moving from Claude.ai to the API and suggests that this migration may signal "more imminent transformation of work" for the associated jobs.
 - The usage data come from the Anthropic Economic Index series; the report cites the January 2026 report by Appel et al. ([[anthropic-economic-index-report-economic-primitives|Anthropic Economic Index report: Economic primitives]]) and Handa et al. (2025), which introduced the index ([[the-anthropic-economic-index|The Anthropic Economic Index]]). It also cites Tamkin and McCrory (2025) ([[estimating-ai-productivity-gains-from-claude-conversations|Estimating AI productivity gains from Claude conversations]]), the source of the task time shares.
 - [[what-81-000-people-told-us-about-the-economics-of-ai|What 81,000 people told us about the economics of AI]] (April 2026) uses observed exposure as the measure it sets survey respondents' economic concern against.
+- [[anthropic-economic-index-report-undercurrents|Anthropic Economic Index report: Undercurrents]] (December 2026) updates observed exposure to count tasks that O\*NET reworded between versions and updates this report's unemployment analysis, finding no visible change in unemployment or pay by exposure.
 
 ## References
 
