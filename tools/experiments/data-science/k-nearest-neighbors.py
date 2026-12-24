@@ -23,7 +23,11 @@
 7. Review pass (Nov 2026), after the JSON is written: the pair-sum identity behind equal shares
    after standardizing; worked problems on the median nearest distance d(p, N), on inverting the
    Cover-Hart bound (with Var r*(X) on the mixture), and on the 101-neighborhoods of cultivar 3
-   wines in the cross-validation folds. Every number is asserted.
+   wines in the cross-validation folds.
+8. Fix round (Dec 2026): tie-aware comparison of raw and proline-only nearest neighbors; paired tests of
+   equal against distance-weighted votes over the 100 training sets (Holm over six k); the stored curve's
+   ranges; and asserts for the page's remaining printed values. Every number on the page that this script
+   computes is asserted in sections 7 and 8; site arithmetic on printed values is not.
 Writes data/k-nearest-neighbors.json for tools/figures/k-nearest-neighbors.py.
 
 Run: python tools/experiments/data-science/k-nearest-neighbors.py
@@ -407,3 +411,100 @@ for n_, (md_, iq_) in expect_ch.items():
     assert rnd(md, 4) == md_ and rnd(q3 - q1, 4) == iq_, n_
 # the toy weighted votes, computed with math.fsum
 assert [rnd(v, 3) for v in votes[3][2:]] == [1.000, 0.948] and rnd(wavg, 3) == 11.325
+
+
+# ---------------------------------------------------------------- fix round (Dec 2026)
+print('\n== Fix round (Dec 2026)')
+from scipy import stats  # noqa: E402
+
+# 1. Raw nearest neighbor against nearest by proline alone, counting ties in proline (an integer column).
+nn_raw = Draw.argmin(1)
+pmin = Dpro.min(1)
+tied = (Dpro == pmin[:, None]).sum(1) >= 2
+is_pnn = Dpro[np.arange(len(Xw)), nn_raw] == pmin
+excess = Dpro[np.arange(len(Xw)), nn_raw] - pmin
+nearer = (Dpro < Dpro[np.arange(len(Xw)), nn_raw][:, None]).sum(1)
+print(f'  wines with two or more equally near by proline: {tied.mean():.3f}; raw nearest neighbor is one of the '
+      f'nearest by proline for {is_pnn.mean():.3f}; largest proline excess {excess.max():g} '
+      f'(median {np.median(excess[~is_pnn]):g} where it is not); at most two wines strictly nearer by proline for '
+      f'{np.mean(nearer <= 2):.3f}')
+assert rnd(tied.mean(), 3) == 0.444 and rnd(is_pnn.mean(), 3) == 0.607 and excess.max() == 31
+assert rnd(same, 3) == 0.427 and rnd(samez, 3) == 0.056
+
+# 2. Paired tests, equal against 1/d-weighted votes: unit = training set (seeds 1000-1099), all scored on the
+#    one test set of 20,000 (seed 743); two-sided paired t-tests, Holm over the six k.
+Kp = [5, 15, 21, 29, 51, 101]
+pe = {k: [] for k in Kp}
+pwt = {k: [] for k in Kp}
+for r in range(R):
+    Xr, yr = mixture_sample(100, np.random.default_rng(1000 + r))
+    e, ew = errors_all_k(Xr, yr, Xte, yte)
+    for k in Kp:
+        pe[k].append(e[ks.index(k)])
+        pwt[k].append(ew[ks.index(k)])
+praw = []
+for k in Kp:
+    a_, b_ = np.array(pe[k]), np.array(pwt[k])
+    assert abs(a_.mean() - mean_te[ks.index(k)]) < 1e-12 and abs(b_.mean() - mean_wt[ks.index(k)]) < 1e-12
+    praw.append(stats.ttest_rel(b_, a_).pvalue)
+order_ = np.argsort(praw)
+holm = np.empty(len(Kp))
+run_ = 0.0
+for i, j in enumerate(order_):
+    run_ = max(run_, min(1.0, (len(Kp) - i) * praw[j]))
+    holm[j] = run_
+better = {}
+for i, k in enumerate(Kp):
+    d_ = np.array(pwt[k]) - np.array(pe[k])
+    better[k] = (int(np.sum(d_ < 0)), int(np.sum(d_ > 0)))
+    print(f'  k = {k:3d}: equal {np.mean(pe[k]):.4f}, weighted {np.mean(pwt[k]):.4f}, weighted better in {better[k][0]}, '
+          f'worse in {better[k][1]} of {R}; Holm-adjusted p = {holm[i]:.2g}')
+assert [better[k] for k in Kp] == [(0, 100), (5, 95), (12, 87), (29, 70), (91, 9), (100, 0)]
+assert [float(f'{v:.2g}') for v in holm] == [4.2e-42, 9.7e-28, 6.8e-16, 0.0056, 3.5e-24, 2.1e-33]
+e21 = np.array(pe[21])
+print(f'  equal votes, k = 21: SD over training sets {e21.std(ddof=1):.4f}, median {np.median(e21):.4f}')
+assert rnd(e21.std(ddof=1), 4) == 0.0095 and rnd(np.median(e21), 4) == 0.1964
+
+# 3. The stored curve: where weighted means are higher or lower, and the flat stretch near the minimum.
+hi = [k for k, a_, b_ in zip(ks, mean_te, mean_wt) if b_ > a_]
+lo = [k for k, a_, b_ in zip(ks, mean_te, mean_wt) if b_ < a_]
+eqk = [k for k, a_, b_ in zip(ks, mean_te, mean_wt) if b_ == a_]
+flat = [mean_te[ks.index(k)] for k in range(15, 26, 2)]
+print(f'  weighted mean higher for k = {hi[0]} to {hi[-1]} ({len(hi)} values), lower for k = {lo[0]} to {lo[-1]} '
+      f'({len(lo)} values), equal for {eqk}; mean test error for odd k from 15 to 25: {min(flat):.4f} to {max(flat):.4f}')
+assert hi == list(range(3, 34, 2)) and lo == list(range(35, 152, 2)) and eqk == [1]
+assert rnd(min(flat), 4) == 0.1987 and rnd(max(flat), 4) == 0.1997
+
+# 4. Asserts for the page's remaining printed values.
+assert [r['i'] for r in rows] == [1, 2, 3, 4, 5, 6, 8, 7]
+assert [rnd(r['euc'], 3) for r in rows] == [1.0, 2.1, 2.121, 2.4, 2.5, 3.202, 3.606, 3.774]
+assert [rnd(r['man'], 1) for r in rows] == [1.0, 2.1, 3.0, 2.4, 3.5, 4.5, 5.0, 5.2]
+assert [r['i'] for r in sorted(rows, key=lambda r: r['man'])] == [1, 2, 4, 3, 5, 6, 8, 7]
+assert {k: v[:2] for k, v in votes.items()} == {1: [1, 0], 3: [1, 2], 5: [2, 3], 7: [3, 4]}
+assert [rnd(v, 3) for v in votes[5][2:] + votes[7][2:]] == [1.400, 1.364, 1.712, 1.642] and rnd(avg, 3) == 10.333
+assert [rnd(sds[names.index(n)], 3) for n in ('nonflavanoid_phenols', 'magnesium', 'proline')] == [0.124, 14.282, 314.907]
+assert Xw[:, jp].min() == 278 and Xw[:, jp].max() == 1680
+assert rnd(share[jm], 4) == 0.0021 and rnd(1 - share[jp] - share[jm], 4) == 0.0002
+assert rnd(sc['proline only'], 3) == 0.670 and rnd(sc['min-max'], 3) == 0.955
+assert [(rnd(one_tr[ks.index(k)], 3), rnd(one_te[ks.index(k)], 4)) for k in (1, 3, 7, 15, 31, 51, 101, 151)] == [
+    (0.0, 0.2505), (0.135, 0.2303), (0.195, 0.2117), (0.19, 0.2006), (0.19, 0.1911), (0.235, 0.1971), (0.3, 0.2787),
+    (0.32, 0.3068)]
+assert rnd(mean_te[0], 4) == 0.2555 and rnd(mean_te[-1], 4) == 0.2837 and rnd(mean_tr[0], 4) == 0.0
+assert [(rnd(mean_te[ks.index(k)], 4), rnd(mean_wt[ks.index(k)], 4)) for k in (5, 15, 51, 101)] == [
+    (0.2142, 0.2240), (0.1997, 0.2060), (0.2204, 0.2056), (0.2657, 0.2267)]
+assert ks[bestw] == 29 and rnd(mean_wt[bestw], 4) == 0.2020
+assert [(rnd(ch[n][0], 4), rnd(ch[n][1], 4)) for n in (100, 1000, 10_000, 100_000)] == [
+    (0.2643, 0.0125), (0.2497, 0.0042), (0.2514, 0.0026), (0.2516, 0.0027)]
+assert [(rnd(0.01 ** (1 / p), 3), rnd(0.1 ** (1 / p), 3)) for p in (1, 2, 3, 10, 100)] == [
+    (0.01, 0.1), (0.1, 0.316), (0.215, 0.464), (0.631, 0.794), (0.955, 0.977)]
+assert [(rnd(contrast[p][2], 3), rnd(contrast[p][3], 3), rnd(contrast[p][1], 2)) for p in (2, 10, 100, 1000)] == [
+    (0.014, 1.07, 78.97), (0.506, 1.873, 3.66), (3.334, 4.764, 1.43), (12.176, 13.607, 1.12)]
+assert [(rnd(noise[m][0], 3), rnd(noise[m][1], 3)) for m in (0, 2, 5, 10, 20, 50, 100)] == [
+    (0.961, 0.983), (0.959, 0.983), (0.955, 0.982), (0.949, 0.979), (0.930, 0.967), (0.890, 0.962), (0.813, 0.943)]
+wtd = out['weighted']
+assert [tuple(rnd(wtd[d][w][wtd[d]['k'].index(k)], 3) for d in ('wine', 'breast cancer') for w in ('uniform', 'distance'))
+        for k in (1, 5, 15, 25, 51, 101)] == [
+    (0.955, 0.955, 0.953, 0.953), (0.961, 0.961, 0.965, 0.965), (0.978, 0.972, 0.960, 0.961),
+    (0.977, 0.977, 0.953, 0.954), (0.956, 0.972, 0.949, 0.949), (0.860, 0.972, 0.933, 0.940)]
+assert np.bincount(yw).tolist() == [59, 71, 48] and C_[~mis, 2].max() == 44
+print('fix-round asserts pass')

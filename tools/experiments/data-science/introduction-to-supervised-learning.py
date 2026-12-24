@@ -16,7 +16,10 @@
    scores and boundary coefficients for the test wine, and the same classifier with pooled
    variances; QDA, LDA and a three-component spherical mixture per class on the 100 training sets;
    the exact error of the best straight line, against logistic regression fitted to 200,000
-   instances and the exact error of the 100 fitted logistic lines. Every number is asserted.
+   instances and the exact error of the 100 fitted logistic lines. The review pass asserts the numbers it adds.
+5. Fix round (Dec 2026), appended: paired t-tests over the 100 training sets with Holm's step-down correction,
+   and asserts for the page's other numbers (wine estimates, densities, correlations, accuracies, the
+   cross-validation, the one-set errors and the page's arithmetic on printed values).
 Writes data/introduction-to-supervised-learning.json for tools/figures/introduction-to-supervised-learning.py.
 
 Run: python tools/experiments/data-science/introduction-to-supervised-learning.py
@@ -351,3 +354,93 @@ expect = {'15-NN': (0.1973, 0.0090), 'naive Bayes': (0.2809, 0.0103), 'logistic'
           'QDA': (0.2752, 0.0110), 'LDA': (0.2893, 0.0093), 'mixture': (0.1890, 0.0053)}
 for k, (md, iq) in expect.items():
     assert rnd(mi[k][0], 4) == md and rnd(mi[k][1], 4) == iq, k
+
+# ---------------------------------------------------------------- fix round (Dec 2026)
+# Appended: paired tests over the 100 training sets with Holm's step-down correction, and asserts for numbers the
+# page shows that were printed above but not yet asserted, or computed on the page from printed values. New output
+# lines only; nothing above changes.
+print('\n== Fix round (Dec 2026): paired tests and further checks')
+from scipy.stats import ttest_rel  # noqa: E402
+
+nchk = 0
+
+
+def chk(cond, what):
+    global nchk
+    assert cond, what
+    nchk += 1
+
+
+# Paired t-tests over the 100 training sets (unit: training set, seeds 1000-1099); every set is scored on the same
+# 20,000 test instances (seed 743), so the tests measure variation over training sets only.
+E = {'15-NN': np.array(reps['15-NN']), 'naive Bayes': np.array(reps['naive Bayes']),
+     'logistic': np.array(reps['logistic']), 'QDA': np.array(p2['QDA']), 'LDA': np.array(p2['LDA'])}
+family = [('15-NN', 'naive Bayes'), ('naive Bayes', 'logistic'), ('QDA', 'naive Bayes'), ('LDA', 'logistic')]
+raw = []
+for a_, b_ in family:
+    raw.append(ttest_rel(E[a_], E[b_]).pvalue)
+order = np.argsort(raw)
+holm = [0.0] * len(raw)
+running = 0.0
+for i, j in enumerate(order):                       # Holm step-down: running maximum of (m - i) p_(i)
+    running = max(running, min(1.0, (len(raw) - i) * raw[j]))
+    holm[j] = running
+for (a_, b_), pr, ph in zip(family, raw, holm):
+    d = E[a_] - E[b_]
+    print(f'  {a_} - {b_}: mean {d.mean():.4f}, lower {int((d < 0).sum())}, higher {int((d > 0).sum())}, '
+          f'tied {int((d == 0).sum())}; paired t p = {pr:.2e}, Holm p = {ph:.2e}')
+D = {k: E[a_] - E[b_] for k, (a_, b_) in zip(['knn_nb', 'nb_lr', 'qda_nb', 'lda_lr'], family)}
+chk(int((D['knn_nb'] < 0).sum()) == 100 and holm[0] < 1e-40, '15-NN below NB on all 100')
+chk(int((D['nb_lr'] < 0).sum()) == 100 and holm[1] < 1e-40, 'NB below logistic on all 100')
+chk(rnd(-D['nb_lr'].mean(), 4) == 0.0109, 'NB - logistic 0.0109')
+chk([int((D['qda_nb'] < 0).sum()), int((D['qda_nb'] > 0).sum()), int((D['qda_nb'] == 0).sum())] == [86, 13, 1]
+    and holm[2] < 1e-13, 'QDA vs NB 86/13/1')
+chk(int((D['lda_lr'] < 0).sum()) == 98 and rnd(-D['lda_lr'].mean(), 4) == 0.0033 and holm[3] < 1e-33,
+    'LDA vs logistic 98 of 100, 0.0033')
+
+# Page arithmetic on the test wine.
+chk(rnd(score.sum(), 5) == 0.00801, 'products sum 0.00801')
+chk(rnd(dens[1, 1] / dens[0, 1], 0) == 40, 'flavanoid density ratio about 40')
+chk(rnd(dens[0, 0] / dens[1, 0], 0) == 35, 'alcohol density ratio about 1/35')
+chk(rnd(prior[1] / prior[0], 2) == 1.22, 'prior ratio 1.22')
+chk(rnd(prior[1] / prior[0] * dens[1].prod() / dens[0].prod(), 4) == 1.3767, 'ratios multiply to 1.3767')
+chk([rnd(post[1], 3), rnd(post[0], 3)] == [0.557, 0.405], '0.557 to 0.405')
+chk([rnd(v, 2) for v in zsep[0]] == [-0.57, -2.96], 'z for cultivar 1')
+chk(nb.epsilon_ < 2e-9 and rnd(nb.epsilon_ * 1e9, 4) == 1.0083, 'GaussianNB epsilon about 1e-9')
+
+# Wine table, densities and products.
+chk([rnd(v, 4) for v in prior] == [0.3306, 0.4032, 0.2661], 'priors')
+chk([[rnd(v, 3) for v in row] for row in mu] == [[13.743, 2.990], [12.166, 2.089], [13.201, 0.783]], 'means')
+chk([[rnd(v, 3) for v in row] for row in sd] == [[0.445, 0.389], [0.491, 0.733], [0.494, 0.289]], 'SDs')
+chk([[rnd(v, 4) for v in row] for row in dens] == [[0.7631, 0.0128], [0.0215, 0.5139], [0.6809, 0.0017]], 'densities')
+chk([rnd(v, 5) for v in score] == [0.00324, 0.00446, 0.00031], 'products')
+chk(list(np.bincount(ya_tr)) == [41, 50, 33] and len(ya_te) == 54, 'split 124 (41/50/33) and 54')
+chk(list(np.bincount(y)) == [59, 71, 48], 'wine classes 59/71/48')
+chk(list(x) == [13.49, 1.84] and int(ya_te[pick]) == 1, 'test wine 13.49, 1.84, cultivar 2')
+
+# Correlations, accuracies and cross-validation.
+cors = [np.corrcoef(Xtr2[ya_tr == k].T)[0, 1] for k in range(3)]
+chk([rnd(v, 3) for v in cors] == [0.489, -0.118, -0.131], 'within-cultivar correlations')
+chk(rnd(np.median(absr), 3) == 0.184 and rnd(absr.max(), 3) == 0.790, 'median |r| 0.184, max 0.790')
+chk(int(np.sum(nb.predict(Xte2) == ya_te)) == 50 and rnd(nb.score(Xte2, ya_te), 3) == 0.926, '0.926, 50 of 54')
+chk(int(np.sum(nb13.predict(Xa_te) == ya_te)) == 52 and rnd(nb13.score(Xa_te, ya_te), 3) == 0.963, '0.963, 52 of 54')
+chk([rnd(cvres[k][0], 3) for k in ('naive Bayes', 'logistic', '15-NN')] == [0.972, 0.983, 0.978], 'CV means')
+chk(sorted(rnd(cvres[k][1], 3) for k in ('naive Bayes', 'logistic', '15-NN')) == [0.027, 0.029, 0.030], 'fold SDs')
+
+# Simulated problem: Monte Carlo, one-set errors, gaps, standard error, differences from the Bayes rate.
+chk(rnd(np.mean((pmc > 0.5) != ymc), 4) == 0.1810, 'Monte Carlo 0.1810')
+chk(rnd(np.sum(0.5 * f0 + 0.5 * f1) * h * h, 6) == 1.0 and rnd(h, 4) == 0.01, 'grid mass and spacing')
+chk([rnd(one['Bayes'][0], 3), rnd(one['Bayes'][1], 4)] == [0.185, 0.1832], 'Bayes one-set errors')
+chk([rnd(one['15-NN'][0], 3), rnd(one['15-NN'][1], 4)] == [0.190, 0.2006], '15-NN one-set errors')
+chk([rnd(one['naive Bayes'][0], 3), rnd(one['naive Bayes'][1], 4)] == [0.290, 0.2941], 'NB one-set errors')
+chk([rnd(one['logistic'][0], 3), rnd(one['logistic'][1], 4)] == [0.290, 0.2992], 'logistic one-set errors')
+chk(max(abs(a_ - b_) for a_, b_ in one.values()) < 0.02, 'training and test agree within 0.02')
+chk([rnd(np.std(reps[k], ddof=1), 4) for k in ('15-NN', 'naive Bayes', 'logistic')] == [0.0090, 0.0093, 0.0094],
+    'SDs over 100 sets')
+chk([rnd(p0 * (1 - c) ** 2 + (1 - p0) * c ** 2, 4) for c in (0.5, 1, 0)] == [0.2500, 0.1874, 0.8126],
+    'squared error at c = 0.5, 1, 0')
+chk(rnd(math.sqrt(0.29 * 0.71 / 20_000), 4) == 0.0032, 'test-set sampling error 0.0032')
+chk(p2s['mixture'][0] - bayes_err < 0.009, 'mixture within 0.009 of Bayes')
+chk(rnd(out['reps']['15-NN'][0] - bayes_err, 3) == 0.018, '15-NN about 0.018 above Bayes')
+chk(rnd(opt.x[1], 3) == -0.720, 'offset -0.720 at three decimals')
+print(f'  fix round: {nchk} further checks passed')
