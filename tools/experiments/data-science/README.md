@@ -1,7 +1,7 @@
 # Data Science experiments
 
 Scripts behind the numbers in the library's Data Science collection (`app/content/library/`, the
-fourteen units under `data-science`). One script per article, named after it; each prints its
+the collections that grew out of it, Databases among them). One script per article, named after it; each prints its
 results, asserts every number the article shows, and writes its results to `data/<article>.json`.
 Local only; `tools/` is not deployed.
 
@@ -21,7 +21,7 @@ Shared loaders (those that download public files keep them in the system tempora
 - `dsdata.py`: shared datasets such as the diabetes study (Efron et al., 2004, via scikit-learn) and Anscombe's quartet.
 - `exploredata.py`: the table of 5,533 examined adults joined from ten NHANES files (Data Exploration).
 - `psdata.py`: survey design variables and weights (Probability and Statistics in Practice).
-- `sqldata.py`: the SQLite database of eleven NHANES 2017–2018 tables used by the SQL for Data Science unit.
+- `sqldata.py`: the SQLite database of eleven NHANES 2017–2018 tables used by the Databases collection.
 
 NHANES transport files are read through the Applied Statistics helper `statdata.read_xpt()`, which
 restores exact zeros that `pandas.read_sas` returns as numbers near 5e-79.

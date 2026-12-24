@@ -360,23 +360,187 @@ for s_ in (10**8, 10**9, 10**10):
     compensated = (fsq - fs * fs / n_) / (n_ - 1)
     assert compensated == res[s_][0], (s_, compensated, res[s_][0])
     print(f'    shift {s_}: Python naive loop {naive!r}, math.fsum {compensated!r} (= SQLite {sqlite3.sqlite_version})')
-old_venv = r'C:/Dropbox/omniverse-web/.venv/Scripts/python.exe'
+# The project venv (Python 3.11.0, SQLite 3.38.4): OLD_SQLITE_PYTHON if set, else .venv at the root of this checkout.
+_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+old_venv = os.environ.get('OLD_SQLITE_PYTHON') or os.path.join(_root, '.venv', 'Scripts', 'python.exe')
+old_out = None
 if os.path.exists(old_venv):
     code = ('import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); print(sqlite3.sqlite_version); '
             '[print(repr(c.execute("SELECT (SUM((chol + %d) * (chol + %d)) - SUM(chol + %d) * SUM(chol + %d) / COUNT(chol))'
             ' / (COUNT(chol) - 1) FROM lab" % (s, s, s, s)).fetchone()[0])) for s in (0, 10**6, 10**8, 10**9, 10**10)]')
     r = subprocess.run([old_venv, '-I', '-c', code, str(S.DEFAULT)], capture_output=True, text=True)
     lines = r.stdout.split()
-    old_version, old_vals = lines[0], [float(v) for v in lines[1:]]
+    if r.returncode == 0 and len(lines) == 6 and lines[0] == '3.38.4':
+        old_out = lines
+    else:
+        print(f'    project venv at {old_venv} did not give SQLite 3.38.4 results; the comparison is skipped')
+else:
+    print('    project venv not found; the SQLite 3.38.4 comparison is skipped')
+if old_out:
+    old_version, old_vals = old_out[0], [float(v) for v in old_out[1:]]
     print(f'    one-pass variance on SQLite {old_version} (project venv): {old_vals}')
-    assert old_version == '3.38.4'
     assert [rq(v) for v in old_vals] == ['1648.54', '1648.54', '1645.21', '778.22', '-79689.91']
     assert old_vals[4] < 0
     assert old_vals[2:] == [naives[10**8], naives[10**9], naives[10**10]]   # 3.38.4 sums like a plain loop
-else:
-    print('    project venv not found; the SQLite 3.38.4 comparison is skipped')
 assert one('SELECT ROUND(2.675, 2)') == 2.67 and round(2.675, 2) == 2.67   # not an exact half in binary
 assert one("SELECT string_agg(name, ',') FROM (SELECT name FROM drug ORDER BY name LIMIT 2)") is not None
+
+# == Fix round (Dec 2026): asserts for every page number the script prints or the page states
+print('\n== Fix round (Dec 2026)')
+nchk = 0
+def chk(cond, label):
+    global nchk
+    assert cond, label
+    nchk += 1
+rows_ = lambda sql: con.execute(sql).fetchall()  # noqa: E731
+# Scalar functions
+sc = rows_("SELECT ROUND(0.125, 2), ABS(-5), LENGTH('ATORVASTATIN'), LOWER('ATORVASTATIN'), SUBSTR('E78.0', 1, 3), "
+           "log(100), ln(100), sqrt(-1), julianday('2018-12-31') - julianday('2017-01-01'), strftime('%Y', '2018-06-30')")[0]
+chk(sc[:5] == (0.13, 5, 12, 'atorvastatin', 'E78') and sc[5] == 2.0 and rq(sc[6], '0.001') == '4.605', 'scalar')
+chk(sc[7] is None and sc[8] == 729.0 and sc[9] == '2018', 'scalar 2')
+# ICD-10-CM first letters and the codes that dominate them
+letters = dict(rows_("SELECT SUBSTR(icd10, 1, 1), COUNT(*) FROM rx_reason GROUP BY 1"))
+chk(one('SELECT COUNT(*) FROM rx_reason') == 15565, 'reasons')
+chk((letters['I'], letters['E'], letters['F'], letters['R']) == (3273, 3027, 1479, 1475), 'letters')
+codes3 = dict(rows_("SELECT SUBSTR(icd10, 1, 3), COUNT(*) FROM rx_reason GROUP BY 1"))
+chk(codes3['I10'] == 2492 and 2 * codes3['I10'] > letters['I'], 'I10 most of I')
+chk((codes3['E11'], codes3['E78']) == (1158, 1263) and 2 * (codes3['E11'] + codes3['E78']) > letters['E'], 'E11+E78 most of E')
+print(f"  reasons 15565; I {letters['I']} (I10 {codes3['I10']}), E {letters['E']} (E11 {codes3['E11']}, E78 {codes3['E78']})")
+# COUNT, AVG and the denominator
+c = rows_('SELECT COUNT(*), COUNT(chol), COUNT(hba1c), COUNT(DISTINCT chol) FROM lab')[0]
+chk(c == (7435, 6738, 6045, 253) and c[0] - c[1] == 697, 'counts')
+chk(one('SELECT COUNT(*) FROM lab WHERE chol IS NOT NULL AND chol <> CAST(chol AS INTEGER)') == 0, 'whole numbers')
+a = rows_('SELECT AVG(chol), SUM(chol) * 1.0 / COUNT(chol), SUM(chol) * 1.0 / COUNT(*), AVG(COALESCE(chol, 0)) FROM lab')[0]
+chk(rq(a[0]) == rq(a[1]) == '179.89' and rq(a[2]) == rq(a[3]) == '163.03' and rq(a[0] - a[2], '1') == '17', 'means')
+d = rows_('SELECT COUNT(dbp), SUM(dbp = 0), AVG(dbp), AVG(NULLIF(dbp, 0)) FROM bp_reading')[0]
+chk(d[:2] == (19959, 394) and (rq(d[2]), rq(d[3])) == ('68.31', '69.68'), 'dbp zeros')
+sm = rows_("""SELECT SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END), COUNT(*),
+       SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) / COUNT(*),
+       SUM(CASE WHEN smq040 IN (1, 2) THEN 1 ELSE 0 END) * 1.0 / COUNT(*),
+       AVG(CASE WHEN smq040 IN (1, 2) THEN 1.0 ELSE 0.0 END) FROM smoking WHERE smq020 IN (1, 2)""")[0]
+chk(sm[:3] == (1021, 5856, 0) and rq(sm[3], '0.0001') == rq(sm[4], '0.0001') == '0.1744', 'smoking')
+chk(rows_('SELECT COUNT(*), COUNT(chol), SUM(chol), TOTAL(chol), AVG(chol), MAX(chol) FROM lab WHERE chol > 1000')[0]
+    == (0, 0, None, 0.0, None, None), 'empty input')
+# GROUP BY
+g = rows_("""SELECT p.sex, COUNT(*), AVG(b.sbp) FROM person AS p JOIN person_bp AS b USING (seqn)
+WHERE p.age >= 18 AND b.sbp IS NOT NULL GROUP BY p.sex""")
+chk([(s, n, rq(m)) for s, n, m in g] == [('female', 2700, '125.37'), ('male', 2547, '127.41')], 'by sex')
+chk(rq(one("""SELECT AVG(b.sbp) FROM person AS p JOIN person_bp AS b USING (seqn)
+WHERE p.age >= 18 AND b.sbp IS NOT NULL""")) == '126.36', 'all adults')
+g2 = rows_("""SELECT p.sex, CASE WHEN p.age < 40 THEN '18-39' WHEN p.age < 60 THEN '40-59' ELSE '60+' END AS age_group,
+COUNT(*), AVG(b.sbp) FROM person AS p JOIN person_bp AS b USING (seqn)
+WHERE p.age >= 18 AND b.sbp IS NOT NULL GROUP BY p.sex, age_group ORDER BY p.sex, age_group""")
+chk([(n, rq(m)) for _, _, n, m in g2] == [(921, '110.83'), (836, '126.18'), (943, '138.85'),
+                                         (824, '119.31'), (743, '126.49'), (980, '134.93')], 'sex by age')
+# A NULL group, and pandas' default
+ed = dict(rows_('SELECT education, COUNT(*) FROM person GROUP BY education'))
+chk(len(ed) == 8 and ed[None] == 3685 and (ed[7], ed[9]) == (2, 11), 'education groups')
+chk(rows_('SELECT MIN(age), MAX(age) FROM person WHERE education IS NULL')[0] == (0, 19)
+    and one('SELECT COUNT(*) FROM person WHERE education IS NULL AND age >= 20') == 0, 'NULL education ages')
+import pandas as pd  # noqa: E402
+edu = pd.read_sql('SELECT education FROM person', con)
+n_default, n_all = edu.groupby('education').size().shape[0], edu.groupby('education', dropna=False).size().shape[0]
+print(f'  pandas {pd.__version__}: groupby education {n_default} groups, dropna=False {n_all}')
+if pd.__version__ == '2.2.3':
+    chk((n_default, n_all) == (7, 8), 'pandas groups')
+# HAVING
+HV = [('ATORVASTATIN', 593), ('METFORMIN', 570), ('LISINOPRIL', 498), ('AMLODIPINE', 451), ('METOPROLOL', 433),
+      ('LEVOTHYROXINE', 404), ('OMEPRAZOLE', 324), ('LOSARTAN', 318), ('SIMVASTATIN', 305)]
+chk(rows_("""SELECT d.name, COUNT(DISTINCT p.seqn) AS people FROM prescription AS p JOIN drug AS d USING (drug_id)
+GROUP BY d.name HAVING COUNT(DISTINCT p.seqn) >= 300 ORDER BY people DESC""") == HV, 'HAVING table')
+chk([r[0] for r in rows_("""SELECT d.name FROM prescription AS p JOIN drug AS d USING (drug_id)
+GROUP BY d.name HAVING COUNT(DISTINCT p.seqn) >= 300 ORDER BY COUNT(DISTINCT p.seqn) DESC""")] == [n for n, _ in HV],
+    'HAVING without the aggregate in SELECT')
+chk(one("""SELECT COUNT(*) FROM prescription AS p JOIN drug AS d USING (drug_id) WHERE d.name = 'ATORVASTATIN'""") == 594,
+    'atorvastatin prescriptions')
+top = dict((n, c3) for n, c3, rn in rows_("""SELECT name, c, ROW_NUMBER() OVER (PARTITION BY name ORDER BY k DESC) FROM (
+  SELECT d.name, SUBSTR(x.icd10, 1, 3) AS c, COUNT(*) AS k
+  FROM prescription AS p JOIN drug AS d USING (drug_id) JOIN rx_reason AS x USING (rx_id)
+  GROUP BY d.name, c)""") if rn == 1)
+reasons = {'ATORVASTATIN': 'E78', 'SIMVASTATIN': 'E78', 'METFORMIN': 'E11', 'LISINOPRIL': 'I10', 'AMLODIPINE': 'I10',
+           'METOPROLOL': 'I10', 'LOSARTAN': 'I10', 'LEVOTHYROXINE': 'E03', 'OMEPRAZOLE': 'K21'}
+chk({n: top[n] for n in reasons} == reasons, 'most common reason per drug')
+print('  most common reason per drug:', {n: top[n] for n in reasons})
+chk(one("""SELECT COUNT(*) FROM (SELECT drug_id FROM prescription WHERE drug_id IS NOT NULL
+GROUP BY drug_id HAVING COUNT(DISTINCT seqn) = 1)""") == 166
+    and one('SELECT COUNT(DISTINCT drug_id) FROM prescription WHERE drug_id IS NOT NULL') == 666, '166 of 666')
+chk(rows_("""SELECT p.sex, COUNT(*) FROM person AS p JOIN lab AS l USING (seqn) WHERE p.age >= 20 AND l.chol >= 240
+GROUP BY p.sex""") == [('female', 292), ('male', 226)], 'high cholesterol by sex')
+chk(rows_('SELECT COUNT(*) FROM lab WHERE chol > 1000 HAVING COUNT(*) > 0') == [], 'HAVING without GROUP BY')
+misuse = []
+for q in ('SELECT COUNT(*) FROM lab WHERE AVG(chol) > 0',
+          'SELECT seqn FROM person WHERE ROW_NUMBER() OVER (ORDER BY age) <= 3',
+          'SELECT seqn, age FROM person GROUP BY seqn HAVING RANK() OVER (ORDER BY age) = 1'):
+    try:
+        con.execute(q).fetchall()
+        misuse.append(None)
+    except sqlite3.OperationalError as e:
+        misuse.append(str(e))
+print('  errors:', misuse)
+chk(misuse == ['misuse of aggregate: AVG()', 'misuse of window function ROW_NUMBER()',
+               'misuse of window function RANK()'], 'misuse errors')
+# Bare columns
+chk([r[1] for r in rows_('SELECT race, age, COUNT(*) AS people FROM person GROUP BY race ORDER BY race')]
+    == [18, 57, 2, 66, 2, 13], 'bare ages')
+chk(rows_('SELECT seqn, MAX(bmi) FROM exam') == [(97938, 86.2)], 'max bmi row')
+chk({r[1] for r in rows_('SELECT race, MAX(age) FROM person GROUP BY race')} == {80}, 'oldest 80')
+at80 = [n for _, n in rows_('SELECT race, COUNT(*) FROM person WHERE age = 80 GROUP BY race ORDER BY race')]
+print('  people aged 80 by race:', at80)
+chk(at80 == [19, 16, 291, 67, 23, 11] and (min(at80), max(at80)) == (11, 291), 'aged 80 per race')
+# Missing built-ins
+for fn in ('median', 'stddev'):
+    try:
+        con.execute(f'SELECT {fn}(chol) FROM lab').fetchall()
+        ok = False
+    except sqlite3.OperationalError as e:
+        ok = str(e) == f'no such function: {fn}'
+    chk(ok, fn)
+# Window functions
+rk = rows_("""SELECT d.name, COUNT(DISTINCT p.seqn) AS people,
+       ROW_NUMBER() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC),
+       RANK()       OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC),
+       DENSE_RANK() OVER (ORDER BY COUNT(DISTINCT p.seqn) DESC)
+FROM prescription AS p JOIN drug AS d USING (drug_id) GROUP BY d.name ORDER BY people DESC, d.name LIMIT 26""")
+chk(rk[21:] == [('TAMSULOSIN', 129, 22, 22, 22), ('SERTRALINE', 127, 23, 23, 23), ('AMOXICILLIN', 126, 25, 24, 24),
+                ('RANITIDINE', 126, 24, 24, 24), ('IBUPROFEN', 120, 26, 26, 25)], 'rank rows')
+shares = [r[0] for r in rows_("""SELECT SUM(n) OVER (ORDER BY n DESC, name ROWS UNBOUNDED PRECEDING) * 1.0 / SUM(n) OVER ()
+FROM (SELECT d.name, COUNT(*) AS n FROM prescription AS p JOIN drug AS d USING (drug_id) GROUP BY d.name)
+ORDER BY n DESC, name""")]
+chk(rq(100 * shares[0], '0.1') == '4.2' and rq(100 * shares[9], '0.1') == '29.5'
+    and sum(s < 0.5 for s in shares) + 1 == 31 and len(shares) == 666, 'running shares')
+chk(one('SELECT COUNT(*) FROM prescription WHERE drug_id IS NOT NULL') == 14300, 'identified prescriptions')
+fr = rows_("""SELECT seqn, age, COUNT(*) OVER (ORDER BY age), COUNT(*) OVER (ORDER BY age ROWS UNBOUNDED PRECEDING)
+FROM person WHERE age >= 18 ORDER BY age, seqn LIMIT 4""")
+chk(fr == [(93706, 18, 144, 1), (93712, 18, 144, 2), (93938, 18, 144, 3), (94001, 18, 144, 4)], 'frame rows')
+pt = rows_("""SELECT age_group, name, people FROM (
+  SELECT CASE WHEN pe.age < 18 THEN '0-17' WHEN pe.age < 40 THEN '18-39'
+              WHEN pe.age < 60 THEN '40-59' ELSE '60+' END AS age_group,
+         d.name, COUNT(DISTINCT p.seqn) AS people,
+         ROW_NUMBER() OVER (PARTITION BY CASE WHEN pe.age < 18 THEN '0-17' WHEN pe.age < 40 THEN '18-39'
+                                             WHEN pe.age < 60 THEN '40-59' ELSE '60+' END
+                            ORDER BY COUNT(DISTINCT p.seqn) DESC, d.name) AS rn
+  FROM prescription AS p JOIN drug AS d USING (drug_id) JOIN person AS pe USING (seqn)
+  GROUP BY age_group, d.name)
+WHERE rn <= 2 ORDER BY age_group, rn""")
+chk([(a_, n) for a_, _, n in pt] == [('0-17', 115), ('0-17', 88), ('18-39', 36), ('18-39', 36), ('40-59', 159),
+                                     ('40-59', 140), ('60+', 449), ('60+', 380)]
+    and [r[1] for r in pt] == ['ALBUTEROL', 'AMOXICILLIN', 'ETHINYL ESTRADIOL; NORETHINDRONE',
+                               'ETHINYL ESTRADIOL; NORGESTIMATE', 'METFORMIN', 'LISINOPRIL', 'ATORVASTATIN', 'METFORMIN'],
+    'top two per age group')
+gm = rows_("""SELECT p.seqn, p.sex, p.age, b.sbp, AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10)
+FROM person AS p JOIN person_bp AS b USING (seqn) WHERE p.age >= 18 AND b.sbp IS NOT NULL ORDER BY p.seqn LIMIT 1""")[0]
+chk(gm[:4] == (93705, 'female', 66, 202.0) and rq(gm[4]) == '134.88' and rq(gm[3] - gm[4]) == '67.12', 'group mean')
+chk(one("""SELECT SUM(diff >= 20) FROM (SELECT b.sbp - AVG(b.sbp) OVER (PARTITION BY p.sex, p.age / 10) AS diff
+  FROM person AS p JOIN person_bp AS b USING (seqn) WHERE p.age >= 18 AND b.sbp IS NOT NULL)""") == 558, '558')
+chk(steps == {'from': 14300, 'where': 8848, 'group': 523, 'having': 19, 'limit': 5}, 'figure steps')
+# Problem 3: "about ten times larger" at 10^8 and 10^9 (3.38.4 against 3.49.1, both against the exact variance)
+if not old_out:
+    print('  error ratio 3.38.4 / 3.49.1: skipped (no SQLite 3.38.4 results)')
+else:
+    ratios = [abs(old_vals[i] - float(var_exact)) / abs(res[s_][0] - float(var_exact)) for i, s_ in ((2, 10**8), (3, 10**9))]
+    print('  error ratio 3.38.4 / 3.49.1 at 1e8, 1e9:', [rq(r_, '0.01') for r_ in ratios])
+    chk(all(9 < r_ < 11 for r_ in ratios), 'ten times larger')
+print(f'  fix-round checks passed: {nchk}')
 
 import dsdata as ds  # noqa: E402
 ds.save('sql-aggregate-functions', dict(steps=steps, query=QUERY.strip()))
