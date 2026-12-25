@@ -68,7 +68,7 @@ The site's main readers are AI agents, through a JSON API and an MCP server, as 
   onnxruntime), with an evaluation set of about 2,400 relevance judgments.
 - **Content analysis** (`tools/analysis/`): a link graph, an inventory, term statistics and lint, including
   links to pages not yet written (the site's list of known gaps).
-- **Course and collection plans** (`docs/course-plans/`): planned article slugs that do not exist yet.
+- **Course and collection plans** (`vault-library/course-plans/`, outside the repository since 2026-12-25): planned article slugs that do not exist yet.
 - **Hardware**: a local RTX 5060 Ti (16 GB) and the owner's workstation.
 
 ### 1.3 What intake already has

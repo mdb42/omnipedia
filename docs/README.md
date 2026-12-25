@@ -23,7 +23,6 @@ disagree.
 | `guides/wiki-style-guide.md` | The earlier guide, kept for links and older records | superseded by `style-guide.md` |
 | `guides/citation-audit.md` | How a topic's citations are audited before it ships | in force |
 | `guides/anthropic-library-review.md` | How the Anthropic research notes are reviewed | in force |
-| **course-plans/** | One plan per collection or course; each opens with a status line | see each file |
 | **reviews/** | Records: outside and internal reviews, site passes, audits, dated | archive; never rewritten |
 | `review-ledger.tsv`, `review-passes.tsv` | The review ledger and its pass registry (read by the app and the warehouse; changing them deploys) | records |
 

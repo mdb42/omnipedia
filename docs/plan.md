@@ -2,7 +2,7 @@
 
 The one plan for omnipedia.tech: direction, publication rules, the order of work and the decisions still open.
 Replaces `site-roadmap.md` (Nov 15) and `content-plan.md` (Nov 23), consolidated 2026-12-14; both are in git
-history. Designs live in `docs/design/`, area plans in `docs/course-plans/`, guides in `docs/guides/`, review
+history. Designs live in `docs/design/`, area plans in `vault-library/course-plans/` (outside the repository since 2026-12-25), guides in `docs/guides/`, review
 records in `docs/reviews/`, and counts in `docs/facts.md` (generated; this file copies no numbers that can
 go stale). The index of every document is `docs/README.md`.
 
@@ -137,7 +137,7 @@ ledger). Fast-moving material carries the date it was written and the documentat
 | Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); routing between language models (`routing-between-language-models`, choosing a cheaper or stronger model per query as a decision under cost, beside `deciding-whether-to-retrieve` in Queries and Conversations; added 2026-12-17; speculative decoding was already planned in Neural LMs unit 4); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `vault-library/linguistics-compendium/`) | planned |
 
 Also queued: intake's "write it" items (3.4) land in this table, so it stays the one writing queue; the open
-leftovers in `course-plans/academics-remaining-work.md` (section 4); `memory-for-language-model-agents` was written
+leftovers in `academics-remaining-work.md` (in the course plans) (section 4); `memory-for-language-model-agents` was written
 on 2026-12-23 at the owner's request (their own design work is not pursued formally), after a wide literature
 search, with an experiment registered before it ran (`reviews/2026-12-23-memory-for-language-model-agents.md`).
 

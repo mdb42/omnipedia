@@ -491,7 +491,7 @@ may get only the opening, applies to the scope paragraph of a collection page to
 | Terms | 219 glossary candidates are defined on more than one page. For example, "feature" is defined on 17 Anthropic notes and "residual stream" on 10 |
 | Overlap | 2,390 parallel pairs and 95 near-duplicates |
 
-**Recommendation.** Assign homes per collection, in the collection's plan in `docs/course-plans/`, by this
+**Recommendation.** Assign homes per collection, in the collection's plan (now in `vault-library/course-plans/`), by this
 order:
 
 1. the page titled with the concept;
