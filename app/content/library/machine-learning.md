@@ -43,7 +43,6 @@ Trees predict by asking a sequence of yes-or-no questions about the inputs. They
 - [[introduction-to-decision-trees|Introduction to Decision Trees]]
 - [[regression-trees|Regression Trees]]
 - [[classification-trees|Classification Trees]]
-- [[random-forests|Random Forests]]
 
 ## [[ensemble-techniques|Ensemble Techniques]]
 
@@ -51,6 +50,7 @@ Combining many models often beats the best single one, provided the members are 
 
 - [[introduction-to-ensemble-models|Introduction to Ensemble Models]]
 - [[bagging|Bagging]]
+- [[random-forests|Random Forests]]
 - [[boosting|Boosting]]
 - [[stacking|Stacking]]
 
