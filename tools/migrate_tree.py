@@ -248,8 +248,8 @@ def predecessors_between(before, after, root=None):
 # (the landing-page summaries; the map entries for it follow in the next commit). Every page whose text differs between the two must reach its hash at the base through the map
 # (`verify_predecessors`, run in CI). Fixed ids (they survive a merge commit): a later edit of the map or of a page
 # never widens the range.
-MIGRATION_BASE = '65cd3650b167b0c63692a744cfa50084dedefcff'
-MIGRATION_MAP_COMPLETE = '29ad6094581c32691fc84b6ac29321e30435a142'
+MIGRATION_BASE = '3fc22e85e2e0f929f8c7241c57fcfe626c358299'
+MIGRATION_MAP_COMPLETE = '7bb48bf150f4ea85fa128de940d75e3740d7021b'
 
 
 def verify_predecessors(before=MIGRATION_BASE, after=MIGRATION_MAP_COMPLETE, root=None):

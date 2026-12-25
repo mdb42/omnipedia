@@ -83,8 +83,8 @@ DATA = HERE / 'data'
 CACHE = Path(tempfile.gettempdir()) / 'dense-retrieval-cache'
 SNAPSHOT = DATA / 'site_snapshot.json'
 PASSAGE_VERSION = 'title. heading. plain_text 1'   # change when the encoded text's recipe changes
-SNAPSHOT_COMMIT = '643484d'   # the commit this part's articles were branched from
-EVAL_COMMIT = 'b5416d8'       # the search judgments these pages report (before the 2026-11-17 re-pool)
+SNAPSHOT_COMMIT = 'eb7e969'   # the commit this part's articles were branched from
+EVAL_COMMIT = 'cd774ee'       # the search judgments these pages report (before the 2026-11-17 re-pool)
 _FILES = ['config.json', 'config_sentence_transformers.json', 'modules.json', 'sentence_bert_config.json',
           'model.safetensors', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json',
           'vocab.txt', '1_Pooling/config.json', '2_Normalize/*']
