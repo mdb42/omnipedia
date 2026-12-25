@@ -86,14 +86,14 @@ for the owner's own work. Commits before this date have no trailers; history bui
     belongs on the owner's Coursework page and GitHub; owner, 2026-12-20). Show the path to an answer,
     not only the result: the approach, what was tried and why the method works. Write the solution in
     our own words, and verify every step.
-    Their unit plans (topic slugs and planned articles) are in `docs/course-plans/`; course texts:
+    Their unit plans (topic slugs and planned articles) are in `vault-library/course-plans/` (moved out of the repository 2026-12-25); course texts:
     Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and Hungerford,
     *Abstract Algebra: An Introduction* (3rd ed., 2014).
     Experiments for the CS courses live in `tools/experiments/` (seeded; 30 runs, median and IQR);
     the math courses' scripts are in `tools/experiments/applied-statistics/` and `abstract-algebra/`.
   - Library: landing page `/library` (the listed collections, ordered by `order:`). Course material lives in the
     collections `information-retrieval` (CSC 790), `statistics` (MTH 645), `abstract-algebra` (MTH 532) and
-    `evolutionary-computation` (CSC 742); unit plans are in `docs/course-plans/`. Slugs are
+    `evolutionary-computation` (CSC 742); unit plans are in `vault-library/course-plans/`. Slugs are
     unique and `[[links]]` cross between collections. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers
@@ -300,7 +300,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
     not `localhost`. Experiments needing probabilities or exact timing keep transformers. See its README.
 - `docs/` — plans and records; index in `docs/README.md`. `docs/plan.md` is the one plan (direction,
   publication rules, order of work, open decisions); keep its statuses current in the PR that ships an item.
-  Designs in `docs/design/`, guides in `docs/guides/`, area plans in `docs/course-plans/`, dated records in
+  Designs in `docs/design/`, guides in `docs/guides/`, dated records in
   `docs/reviews/`. Counts go in the generated `docs/facts.md` (`python tools/facts.py`), never copied into plans.
 - Three local Obsidian vaults (gitignored, in Dropbox; split from the old `wiki-vault/` on 2026-12-20). Nothing in
   them is published directly, and the owner reorganizes them freely. Outside reviewers and other model CLIs never
