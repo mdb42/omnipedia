@@ -70,9 +70,9 @@ def diagonal():
     Xtr, ytr = np.array(d['Xtr']), np.array(d['ytr'])
     cmap = ListedColormap([C.surface2, '#1b2c45'])
     fig, axes = new(9.6, 3.5, ncols=3, sharey=True)
-    titles = [f'one stump (test error {d["stump_test"]:.3f})',
-              f'400 bagged stumps ({d["bag_test"]:.3f})',
-              f'AdaBoost, 400 stumps ({d["test_err"][-1]:.3f})']
+    titles = [f'one stump (test error {d["stump_test"]:.4f})',
+              f'400 bagged stumps ({d["bag_test"]:.4f})',
+              f'AdaBoost, 400 stumps ({d["test_err"][-1]:.4f})']
     for ax, key, title in zip(axes, ('stump', 'bag', 'ada'), titles):
         Z = np.array(d[key]).reshape(len(g), len(g))
         ax.pcolormesh(g, g, Z, cmap=cmap, shading='auto')

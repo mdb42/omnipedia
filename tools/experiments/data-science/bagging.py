@@ -250,3 +250,137 @@ q512, t512 = probs[512]
 assert rnd(q512, 4) == 0.6325 and rnd(t512, 4) == 0.0046 and rnd(569 * t512, 2) == 2.62
 assert probs[512][1] > 0 and abs(float(probs[513][1] - t512)) < 1e-5
 print('Review pass checks passed.')
+
+
+print('\n== Revision pass (Dec 2026): asserts for every page number, and paired tests')
+from scipy import stats  # noqa: E402
+
+# Section 1, the one-input example (200 training sets of 60 points, B = 200)
+assert tree.get_n_leaves() == 60
+assert (rnd(od['tree']['mse'], 4), rnd(od['bagged']['mse'], 4)) == (0.1836, 0.1348)
+assert (rnd(od['tree']['var'], 4), rnd(od['bagged']['var'], 4)) == (0.0931, 0.0441)
+assert (rnd(od['tree']['bias2'], 4), rnd(od['bagged']['bias2'], 4)) == (0.0005, 0.0007)
+
+# Section 2, Friedman's problem: the table, the least-squares comparison and the curve in B
+table = {'least squares': ((5.03, 0.43, 6.46), (5.02, 0.44, 6.46), 0.0),
+         '10-nearest neighbors': ((7.21, 1.59, 9.80), (7.30, 1.33, 9.63), -1.8),
+         'depth-2 tree': ((9.21, 5.20, 15.41), (8.90, 1.52, 11.43), -25.8),
+         'full tree': ((3.32, 9.07, 13.39), (3.76, 1.44, 6.20), -53.7)}
+for k, (s_, b_, ch) in table.items():
+    for kind, vals in (('single', s_), ('bagged', b_)):
+        r_ = res[k][kind]
+        assert (rnd(r_['bias2'], 2), rnd(r_['var'], 2), rnd(r_['mse'], 2)) == vals, (k, kind)
+    chg = 100 * (res[k]['bagged']['mse'] - res[k]['single']['mse']) / res[k]['single']['mse']
+    assert rnd(chg, 1) == ch or (ch == 0.0 and abs(chg) < 0.05), (k, chg)
+assert rnd(np.mean(np.abs(Pb - Ps)), 3) == 0.072 and rnd(np.corrcoef(Pb.ravel(), Ps.ravel())[0, 1], 4) == 0.9998
+assert rnd(Ps.std(), 2) == 4.13
+assert [rnd(v, 2) for v in run] == [15.45, 10.81, 7.93, 7.01, 6.40, 6.20]
+assert [rnd(v, 3) for v in run] == [15.449, 10.808, 7.927, 7.006, 6.402, 6.199]
+assert [rnd(v, 3) for v in pred] == [15.475, 10.758, 7.927, 6.984, 6.418, 6.229]
+# shares quoted in words
+knn_drop = 1 - res['10-nearest neighbors']['bagged']['var'] / res['10-nearest neighbors']['single']['var']
+d2_drop = 1 - res['depth-2 tree']['bagged']['var'] / res['depth-2 tree']['single']['var']
+ft_drop = 1 - res['full tree']['bagged']['var'] / res['full tree']['single']['var']
+d2_vs_full = res['depth-2 tree']['bagged']['mse'] / res['full tree']['bagged']['mse']
+print(f'  variance removed by bagging: 10-NN {knn_drop:.3f}, depth-2 tree {d2_drop:.3f}, full tree {ft_drop:.3f}; '
+      f'bagged depth-2 MSE / bagged full-tree MSE {d2_vs_full:.3f}')
+assert 0.15 < knn_drop < 0.18 and d2_drop > 2 / 3 and 1.8 < d2_vs_full < 2
+assert rnd(V_fit / 10, 2) == 0.94
+b1_vs_single = run[0] - res['full tree']['single']['mse']
+assert b1_vs_single > 0 and run[1] < res['full tree']['single']['mse']
+
+# Section 3, breast cancer: the table
+bc_table = {'logistic regression': (0.977, 0.974, 565), '5-nearest neighbors': (0.965, 0.967, 568),
+            '1-nearest neighbor': (0.953, 0.956, 567)}
+for k, (a1, a2, ag) in bc_table.items():
+    assert (rnd(bc_res[k]['single'], 3), rnd(bc_res[k]['bagged'], 3), bc_res[k]['agree']) == (a1, a2, ag), k
+assert 569 - bc_res['1-nearest neighbor']['agree'] == 2
+
+# Section 4, the randomized classifier
+errs = {Bv: 1 - sum(comb(Bv, k) * 0.4 ** k * 0.6 ** (Bv - k) for k in range(Bv // 2 + 1, Bv + 1)) for Bv in (11, 101)}
+assert rnd(errs[11], 4) == 0.7535 and rnd(errs[101], 4) == 0.9791
+
+# Paired tests, alone against bagged. Family of eight, declared here (after the table above was known):
+# the one-input tree (unit: training set, 200), the four Friedman methods (unit: training set, 100),
+# and the three breast cancer classifiers (unit: tumor, 569; exact McNemar on discordant tumors).
+fam = {}
+mse_t = np.mean((np.array(P_t) - f1(g2)) ** 2, 1) + s1 ** 2
+mse_b = np.mean((np.array(P_b) - f1(g2)) ** 2, 1) + s1 ** 2
+assert abs(mse_t.mean() - od['tree']['mse']) < 1e-12 and abs(mse_b.mean() - od['bagged']['mse']) < 1e-12
+t_, p_ = stats.ttest_rel(mse_t, mse_b)
+fam['one-input tree'] = p_
+print(f'  one input, 200 training sets: mean difference tree - bagged {np.mean(mse_t - mse_b):.4f}, '
+      f'bagged lower on {np.sum(mse_b < mse_t)} of 200, paired t = {t_:.2f}, p = {p_:.2e}')
+fr_diff = {}
+for k in methods:
+    ms = np.mean((np.array(preds[k]['single']) - ftest) ** 2, 1) + 1
+    mb = np.mean((np.array(preds[k]['bagged']) - ftest) ** 2, 1) + 1
+    assert abs(ms.mean() - res[k]['single']['mse']) < 1e-9 and abs(mb.mean() - res[k]['bagged']['mse']) < 1e-9
+    t_, p_ = stats.ttest_rel(ms, mb)
+    fam[k] = p_
+    fr_diff[k] = (np.mean(ms - mb), int(np.sum(mb < ms)), t_, p_)
+    print(f'  Friedman {k}: mean difference alone - bagged {np.mean(ms - mb):.3f} (sd {np.std(ms - mb, ddof=1):.3f}), '
+          f'bagged lower on {np.sum(mb < ms)} of 100, paired t = {t_:.2f}, p = {p_:.2e}')
+bc_disc = {}
+for k, m in cls.items():
+    ok_s = np.zeros(len(y), bool)
+    ok_b = np.zeros(len(y), bool)
+    same = 0
+    for i, (tr, te) in enumerate(skf.split(X, y)):
+        ps = clone(m).fit(X[tr], y[tr]).predict(X[te])
+        pb = BaggingClassifier(clone(m), n_estimators=100, random_state=i).fit(X[tr], y[tr]).predict(X[te])
+        ok_s[te] = ps == y[te]
+        ok_b[te] = pb == y[te]
+        same += int(np.sum(ps == pb))
+    assert same == bc_res[k]['agree']
+    only_s, only_b = int(np.sum(ok_s & ~ok_b)), int(np.sum(ok_b & ~ok_s))
+    p_ = stats.binomtest(only_s, only_s + only_b, 0.5).pvalue if only_s + only_b else 1.0
+    fam[k] = p_
+    bc_disc[k] = (only_s, only_b, p_)
+    print(f'  breast cancer {k}: right alone only {only_s}, right bagged only {only_b}; exact McNemar p = {p_:.3f}')
+names = list(fam)
+order = np.argsort([fam[n] for n in names])
+holm, run_max = {}, 0.0
+for rank, j in enumerate(order):
+    adj = min(1.0, (len(names) - rank) * fam[names[j]])
+    run_max = max(run_max, adj)
+    holm[names[j]] = run_max
+for n in names:
+    print(f'    Holm-adjusted p, {n}: {holm[n]:.3g}')
+assert holm['one-input tree'] < 1e-3 and holm['depth-2 tree'] < 1e-3 and holm['full tree'] < 1e-3
+assert all(holm[k] > 0.05 for k in cls)
+assert holm['least squares'] > 0.05
+print('Revision pass checks passed.')
+
+# The ideal aggregate f_ag keeps the single model's bias and has no variance: its expected error is
+# noise + squared bias of the single model. Compare with what bagging reached.
+ideal_1d = s1 ** 2 + od['tree']['bias2']
+ideal_full = 1 + res['full tree']['single']['bias2']
+ideal_d2 = 1 + res['depth-2 tree']['single']['bias2']
+print(f'  ideal aggregate: one input {ideal_1d:.4f} (bagged {od["bagged"]["mse"]:.4f}); Friedman full tree '
+      f'{ideal_full:.2f} (bagged {res["full tree"]["bagged"]["mse"]:.2f}); depth-2 tree {ideal_d2:.2f} '
+      f'(bagged {res["depth-2 tree"]["bagged"]["mse"]:.2f})')
+assert rnd(ideal_1d, 4) == 0.0905 and rnd(ideal_full, 2) == 4.32 and rnd(ideal_d2, 2) == 10.21
+# the paired tests as the page reports them
+assert rnd(np.mean(mse_t - mse_b), 4) == 0.0488 and int(np.sum(mse_b < mse_t)) == 200
+assert fr_diff['10-nearest neighbors'][1] == 92 and rnd(fr_diff['10-nearest neighbors'][0], 3) == 0.177
+assert fr_diff['least squares'][1] == 46 and rnd(fr_diff['least squares'][3], 2) == 0.44
+assert fr_diff['depth-2 tree'][1] == 100 and fr_diff['full tree'][1] == 100
+assert holm['10-nearest neighbors'] < 1e-3
+assert bc_disc['logistic regression'][:2] == (3, 1) and bc_disc['5-nearest neighbors'][:2] == (0, 1)
+assert bc_disc['1-nearest neighbor'][:2] == (0, 2)
+assert all(holm[k] == 1.0 for k in ('least squares', *cls))
+print('Ideal-aggregate checks passed.')
+
+# shares quoted in words on the page
+half_1d = 1 - od['bagged']['var'] / od['tree']['var']
+print(f'  one input: share of the tree variance removed by bagging {half_1d:.3f}')
+assert 0.45 < half_1d < 0.55                      # "about half"
+assert rnd(d2_vs_full, 2) == 1.84                 # "1.84 times"
+assert res['full tree']['bagged']['mse'] / res['full tree']['single']['mse'] < 0.5   # "more than halving"
+assert rnd(V2, 3) == 9.439 and rnd(A2, 3) == 6.010
+print('Word checks passed.')
+
+# Fix round: A printed to three places on the page
+assert rnd(A_fit, 3) == 6.040 and rnd(V_fit, 3) == 9.435
+print('Fix-round checks passed.')
