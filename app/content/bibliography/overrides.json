@@ -444,6 +444,14 @@
     "airola-2011-experimental-comparison-cross-validation-techniques-estimating": {
       "reason": "Cited only by Cross-Validation until its revision of December 2026. Every route to the paper refused automated access, so it could not be reread, and the sentence on leave-pair-out cross-validation for AUC that it supported was dropped; it may return once the paper is read in a browser.",
       "date": "2026-12-24"
+    },
+    "bertsimas-2017-optimal-classification-trees": {
+      "reason": "Cited only by Introduction to Decision Trees until its revision of December 2026. Springer refused automated access, so the paper could not be reread, and the sentence and open question it supported were dropped; it may return once the paper is read in a browser.",
+      "date": "2026-12-24"
+    },
+    "coppersmith-1999-partitioning-nominal-attributes-decision-trees": {
+      "reason": "Cited only by Classification Trees until its revision of December 2026. Springer refused automated access and no readable copy was found, so the paper could not be reread; the claim it supported now rests on Hastie, Tibshirani and Friedman (2009). It may return once the paper is read in a browser.",
+      "date": "2026-12-24"
     }
   }
 }

@@ -436,3 +436,201 @@ assert rhu(PR['depth 4'][2], 4) == 0.0539 and PR['depth 4'][4] == 16 and rhu(PR[
 assert rhu(PR['depth 2'][2], 4) == 0.0739 and PR['depth 2'][4] == 0 and rhu(PR['depth 2'][3], 3) == 0.281
 assert rhu(PR['depth 2'][1], 3) == 0.910
 P3 = prob_rows
+
+# ---- Review pass (Dec 2026) ----
+# Every number on the page that the blocks above print without asserting, asserted here as printed (rounded half
+# up from the unrounded value), and the numbers added in the December revision: the unweighted child average, the
+# tests of Gini against entropy on the wines and of pruning on the tumors, the tie at the best pruning size, the
+# pure leaves of the depth-2 trees in Problem 3, the bound behind Problem 2, and the likelihood identity checked on
+# the warm branch.
+print('\n== Review pass (Dec 2026)')
+from scipy.stats import binomtest  # noqa: E402
+from sklearn.model_selection import cross_val_predict  # noqa: E402
+
+
+def mcnemar_exact(a_right, b_right):
+    """Exact two-sided McNemar test on paired right/wrong outcomes: (a only, b only, p)."""
+    a_only = int((a_right & ~b_right).sum())
+    b_only = int((~a_right & b_right).sum())
+    p = binomtest(a_only, a_only + b_only, 0.5).pvalue if a_only + b_only else 1.0
+    return a_only, b_only, float(p)
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj, run = np.empty(len(ps)), 0.0
+    for i, j in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - i) * ps[j]))
+        adj[j] = run
+    return adj
+
+
+# Challenger table, every row and the root
+assert rhu(Fraction(7, 23), 4) == 0.3043 and rhu(float(entropy(c0)), 4) == 0.8865
+page_rows = {55.0: ((0, 1), (16, 6), 0.2609, 0.3794, 0.8086), 57.5: ((0, 2), (16, 5), 0.2174, 0.3313, 0.7230),
+             60.5: ((0, 3), (16, 4), 0.1739, 0.2783, 0.6278), 64.5: ((0, 4), (16, 3), 0.1304, 0.2197, 0.5198),
+             66.5: ((1, 4), (15, 3), 0.1739, 0.2870, 0.6657), 67.5: ((4, 4), (12, 3), 0.3043, 0.3826, 0.8186),
+             68.5: ((5, 4), (11, 3), 0.3043, 0.3982, 0.8441), 69.5: ((6, 4), (10, 3), 0.3043, 0.4094, 0.8627),
+             71.0: ((8, 6), (8, 1), 0.3043, 0.3754, 0.7966), 72.5: ((9, 6), (7, 1), 0.3043, 0.3891, 0.8223),
+             74.0: ((10, 6), (6, 1), 0.3043, 0.4006, 0.8440), 75.5: ((11, 7), (5, 0), 0.3043, 0.3720, 0.7545),
+             77.0: ((13, 7), (3, 0), 0.3043, 0.3957, 0.8122), 78.5: ((14, 7), (2, 0), 0.3043, 0.4058, 0.8384),
+             80.0: ((15, 7), (1, 0), 0.3043, 0.4150, 0.8632)}
+assert sorted(page_rows) == [r['t'] for r in rows]
+for r in rows:
+    lft, rgt, e_, g_, h_ = page_rows[r['t']]
+    assert tuple(r['left']) == lft and tuple(r['right']) == rgt, r['t']
+    assert (rhu(r['err'], 4), rhu(r['gini'], 4), rhu(r['ent'], 4)) == (e_, g_, h_), r['t']
+assert all(abs(r['err'] - 7 / 23) < 1e-12 for r in rows if r['t'] > 67)  # flat at 7/23 above 67 degrees
+assert rhu(entropy(best_t['right']), 4) == 0.6292 and rhu(entropy(c0) - best_t['ent'], 4) == 0.3667
+assert rhu(min(r['gini'] for r in rp), 4) == 0.3891 and len(rp) == 2
+assert rhu(tot, 4) == 5.0526 and abs(tot - 23 * best_t['gini']) < 1e-9 and rhu(float(1 - p_same), 4) == 0.4234
+# the one-split tree: every temperature at or below 64.5, the 31 degree forecast included, lands in the pure leaf
+assert 31 <= best_t['t'] and best_t['left'] == [0, 4] and temp.min() - 31 == 22
+# warm branch: every split keeps 3 errors; the best by Gini (and by entropy) is 69.5
+for r in rows_w + rows_wp:
+    assert min(r['left']) + min(r['right']) == 3
+assert bw['t'] == 69.5 and rhu(bw['gini'], 4) == 0.2429 and rhu(bw['ent'], 4) == 0.5332
+assert min(rows_w + rows_wp, key=lambda r: r['ent'])['t'] == 69.5
+assert sum(abs(r['gini'] - bw['gini']) < 1e-12 for r in rows_w + rows_wp) == 1
+assert rhu(gini(cw), 4) == 0.2659 and rhu(entropy(cw), 4) == 0.6292
+# entropy as a log-likelihood, on the warm branch (16 without distress, 3 with)
+ll_w = sum(c * np.log(c / cw.sum()) for c in cw if c)
+assert abs(cw.sum() * entropy(cw, np.e) + ll_w) < 1e-12 and rhu(float(-ll_w), 4) == 8.2871
+print(f'warm branch: 19 x entropy in nats = {cw.sum() * entropy(cw, np.e):.4f} = minus the maximized '
+      f'log-likelihood {-ll_w:.4f}')
+
+# Without the size weights: the plain average of the two children's Gini indices
+unw = {r['t']: (gini(r['left']) + gini(r['right'])) / 2 for r in rows}
+rank_unw = sorted(unw, key=unw.get)
+print(f'unweighted average of the children\'s Gini: 80.0 -> {unw[80.0]:.4f} (rank {rank_unw.index(80.0) + 1} of 15; '
+      f'weighted {page_rows[80.0][3]}, rank 15); 64.5 -> {unw[64.5]:.4f}; best unweighted {rank_unw[0]}')
+assert rhu(unw[80.0], 4) == 0.2169 and rank_unw.index(80.0) == 4 and rank_unw[0] == 64.5
+assert max(rows, key=lambda r: r['gini'])['t'] == 80.0
+assert all(unw[80.0] < unw[t] for t in (66.5, 67.5, 68.5, 69.5, 71.0, 72.5, 74.0, 75.5, 77.0, 78.5))
+
+# Wine: root, the five best root splits, the depth-2 tree, CV by depth, the entropy tree, the two-input tree
+assert cw0.tolist() == [59, 71, 48] and rhu(entropy(cw0), 4) == 1.5668 and rhu(float(np.log2(3)), 4) == 1.5850
+assert rhu(Fraction(71, 178), 3) == 0.399 and rhu(Fraction(2, 3), 4) == 0.6667 and rhu(Fraction(2, 3), 3) == 0.667
+page_wine = [('proline', 755, 0.4065, [2, 67, 42], [57, 4, 6]), ('color intensity', 3.82, 0.4140, [4, 60, 0], [55, 11, 48]),
+             ('alcohol', 12.78, 0.4310, [0, 62, 11], [59, 9, 37]), ('OD280/OD315', 2.115, 0.4377, [0, 7, 45], [59, 64, 3]),
+             ('flavanoids', 1.4, 0.4380, [0, 10, 47], [59, 61, 1])]
+for (nm, t, g, lft, rgt), (pn, pt, pg_, pl, pr_) in zip(best_rows[:5], page_wine):
+    assert nm == pn and abs(t - pt) < 1e-9 and rhu(g, 4) == pg_ and lft == pl and rgt == pr_, nm
+tw_counts = [np.round(T.value[k][0] * T.n_node_samples[k]).astype(int).tolist() for k in range(T.node_count)]
+assert tw_counts == [[59, 71, 48], [2, 67, 42], [0, 6, 40], [2, 61, 2], [57, 4, 6], [0, 2, 6], [57, 2, 0]]
+assert [NW[f] if f >= 0 else None for f in T.feature] == ['proline', 'OD280/OD315', None, None, 'flavanoids', None, None]
+assert [rhu(float(T.threshold[k]), 3) for k in (0, 1, 4)] == [755.0, 2.115, 2.165]  # stored as float32 midpoints
+assert [rhu(float(a), 3) for a in wine_cv['gini']] == [0.635, 0.814, 0.888, 0.888, 0.888, 0.882]
+assert [rhu(float(a), 3) for a in wine_cv['entropy']] == [0.566, 0.852, 0.909, 0.909, 0.909, 0.909]
+assert [(NW[te.feature[k]], rhu(float(te.threshold[k]), 3)) for k in range(te.node_count) if te.children_left[k] != -1] \
+    == [('flavanoids', 1.575), ('color intensity', 3.825), ('proline', 724.5)]
+assert rhu(t2f.score(Xw[:, [12, 11]], yw), 3) == 0.921
+assert rhu(float(cross_val_score(DecisionTreeClassifier(max_depth=3, random_state=0), Xw[:, [12, 11]], yw, cv=skf).mean()), 3) == 0.859
+
+# Gini against entropy on the wines: the same ten folds, each wine's held-out prediction under each criterion,
+# an exact McNemar test per depth (unit: the wine; wines in one fold share a fitted tree, so they are not fully
+# independent), Holm's correction over the six depths. The tests were added after the comparison was first read.
+print('-- Gini against entropy on the wines, wine by wine --')
+wine_ps, wine_counts = [], []
+for d in (1, 2, 3, 4, 5, None):
+    rg_ = cross_val_predict(DecisionTreeClassifier(criterion='gini', max_depth=d, random_state=0), Xw, yw, cv=skf) == yw
+    re_ = cross_val_predict(DecisionTreeClassifier(criterion='entropy', max_depth=d, random_state=0), Xw, yw, cv=skf) == yw
+    g_only, e_only, p_ = mcnemar_exact(rg_, re_)
+    wine_ps.append(p_)
+    wine_counts.append((int(rg_.sum()), int(re_.sum()), g_only, e_only))
+    print(f'  depth {d}: Gini right on {rg_.sum()}, entropy on {re_.sum()} of 178; only Gini {g_only}, only entropy '
+          f'{e_only}; exact McNemar p {p_:.4f}')
+wine_holm = holm(np.array(wine_ps))
+print(f'  Holm-adjusted p over the six depths: {np.round(wine_holm, 4).tolist()}')
+assert wine_counts == [(113, 101, 50, 38), (145, 152, 6, 13), (158, 162, 6, 10), (158, 162, 7, 11),
+                       (158, 162, 6, 10), (157, 162, 6, 11)]
+assert rhu(min(wine_ps), 3) == 0.167 and min(wine_ps) == wine_ps[1] and all(wine_holm == 1.0)
+assert rhu(wine_ps[0], 2) == 0.24
+
+# Breast cancer: the fully grown tree, the pruning path, the tie at the best size, and the tested gain of pruning
+assert full.get_n_leaves() == 22 and full.get_depth() == 7 and full.score(Xb, yb) == 1.0
+assert rhu(float(cv_acc[0]), 3) == 0.923 and leaves[-1] == 2 and rhu(float(cv_acc[-1]), 3) == 0.893
+best_tied = [leaves[i] for i in range(len(alphas)) if abs(cv_acc[i] - cv_acc[ib]) < 1e-12]
+print(f'leaves at the best same-fold CV accuracy (exact ties): {best_tied}; the first is taken')
+assert best_tied == [13, 12]
+rn_ = cross_val_predict(gs, Xb, yb, cv=skf) == yb
+rf_ = cross_val_predict(DecisionTreeClassifier(random_state=0), Xb, yb, cv=skf) == yb
+n_only, f_only, p_prune = mcnemar_exact(rn_, rf_)
+print(f'grow-then-prune (nested) right on {rn_.sum()} of 569, fully grown on {rf_.sum()}; only pruned {n_only}, '
+      f'only fully grown {f_only}; exact McNemar p {p_prune:.4f} (unit: the tumor)')
+assert (int(rn_.sum()), int(rf_.sum()), n_only, f_only) == (531, 525, 11, 5) and rhu(p_prune, 2) == 0.21
+
+# Categorical counts and the check of the article
+assert [2 ** (q - 1) - 1 for q in (3, 6, 10, 20)] == [3, 31, 511, 524287] and agree == 1000
+
+# Problem 2: entropy in bits never falls below 4p(1-p) on the grid, so it lies between 4p(1-p) and 4p(1-p) + 0.109
+# for every child, hence for every weighted split; entropy can reverse a Gini ordering only when twice the two
+# weighted Gini indices differ by less than the largest gap.
+low = float((hb - 4 * pg * (1 - pg)).min())
+d2g = max(abs(2 * (byt[a]['gini'] - byt[c]['gini'])) for a, c in disc)
+print(f'  smallest value of entropy (bits) - 4p(1-p) on the grid: {low:.2e}; largest twice-Gini gap among the '
+      f'5 reversed pairs {d2g:.4f} (bound {gap.max():.4f})')
+assert low > -1e-12 and d2g < gap.max() and rhu(d2g, 4) == 0.0261
+assert rhu(float(np.log2(0.9 / 0.1)), 2) == 3.17 and rhu(float(np.log2(0.99 / 0.01)), 2) == 6.63
+# Problem 3: the depth-2 trees have pure leaves too; every certainty they state is right
+pr2 = np.zeros(len(yb))
+pure2, leaves2 = 0, 0
+for tr_i, te_i in skf.split(Xb, yb):
+    m2 = DecisionTreeClassifier(random_state=0, max_depth=2).fit(Xb[tr_i], yb[tr_i])
+    pr2[te_i] = m2.predict_proba(Xb[te_i])[:, 1]
+    leaf_mask = m2.tree_.children_left == -1
+    leaves2 += int(leaf_mask.sum())
+    pure2 += int((m2.tree_.impurity[leaf_mask] == 0).sum())
+cert2 = (pr2 == 0) | (pr2 == 1)
+print(f'depth-2 trees over the ten folds: {pure2} pure leaves of {leaves2}; {cert2.sum()} tumors given probability '
+      f'exactly 0 or 1 of benign, all {int((pr2 == 0).sum())} at 0, and all malignant: {bool((yb[pr2 == 0] == 0).all())}')
+assert (pure2, leaves2, int(cert2.sum()), int((pr2 == 0).sum())) == (3, 40, 42, 42) and (yb[pr2 == 0] == 0).all()
+assert rhu(PR['fully grown'][1], 3) == 0.923 and rhu(PR['pruned, alpha at the CV optimum'][1], 3) == 0.937
+assert 569 - 44 == int(rf_.sum())
+# smaller numbers on the page
+assert rhu(best_rows[1][2] - best_rows[0][2], 4) == 0.0075  # proline ahead of color intensity in weighted Gini
+assert wine_counts[3 - 1][0] - wine_counts[0][0] == 45 and wine_counts[3 - 1][1] - wine_counts[0][1] == 61
+assert max(abs(g_ - e_) for g_, e_, _, _ in wine_counts) == 12
+assert rhu(float(gap.max()), 4) == 0.1091 and len(pg) == 99999
+assert sorted(np.unique(press).tolist()) == [50.0, 100.0, 200.0]
+assert int(tw.apply(Xw[:1])[0]) == 6 and rhu(Fraction(2, 59), 3) == 0.034  # wine 1's leaf: 0.966, 0.034, 0
+assert int(round(tw.score(Xw, yw) * 178)) == 164
+# ---- Fix round (Dec 2026) ----
+# Problem 2 bound in Gini units, and the reversed pairs' largest Gini gap
+print(f'  Problem 2 in Gini units: bound {gap.max() / 2:.4f}; reversed pairs within {d2g / 2:.4f}')
+assert rhu(float(gap.max()) / 2, 3) == 0.055 and rhu(d2g / 2, 3) == 0.013
+# the series proof of entropy >= 4p(1-p): with p = (1 - x)/2, h = 1 - sum x^(2n) / (2n(2n-1)) / ln 2, coefficients sum to ln 2
+xs_ = np.array([0.1, 0.5, 0.9, 0.999])
+nn_ = np.arange(1, 200001)
+ser = np.array([1 - (x_ ** (2 * nn_) / (2 * nn_ * (2 * nn_ - 1))).sum() / np.log(2) for x_ in xs_])
+pp2 = (1 - xs_) / 2
+hh2 = -(pp2 * np.log2(pp2) + (1 - pp2) * np.log2(1 - pp2))
+assert np.allclose(ser, hh2, atol=1e-9) and abs((1 / (2 * nn_ * (2 * nn_ - 1))).sum() - np.log(2)) < 1e-5
+# three classes: entropy in bits minus twice the Gini index over a lattice of the simplex, largest at the uniform point
+L3 = 600
+vals3 = []
+for i_ in range(L3 + 1):
+    for j_ in range(L3 + 1 - i_):
+        q_ = np.array([i_, j_, L3 - i_ - j_], float) / L3
+        qq = q_[q_ > 0]
+        vals3.append((float(-(qq * np.log2(qq)).sum() - 2 * (1 - (q_ ** 2).sum())), i_, j_))
+best3 = max(v_[0] for v_ in vals3)
+arg3 = sorted((i_, j_, L3 - i_ - j_) for v_, i_, j_ in vals3 if v_ > best3 - 1e-12)
+print(f'  three classes: largest gap between entropy (bits) and twice the Gini index on a {L3}-step lattice '
+      f'{best3:.4f} (log2 3 - 4/3 = {np.log2(3) - 4 / 3:.4f}), reached at {arg3} (in 600ths)')
+assert arg3 == [(100, 100, 400), (100, 400, 100), (200, 200, 200), (400, 100, 100)] and rhu(best3, 4) == 0.2516
+assert abs(best3 - (np.log2(3) - 4 / 3)) < 1e-12
+# depth against criterion on the wines: depth 1 against depth 3, same folds, exact McNemar (unit: the wine)
+for crit_ in ('gini', 'entropy'):
+    r1 = cross_val_predict(DecisionTreeClassifier(criterion=crit_, max_depth=1, random_state=0), Xw, yw, cv=skf) == yw
+    r3 = cross_val_predict(DecisionTreeClassifier(criterion=crit_, max_depth=3, random_state=0), Xw, yw, cv=skf) == yw
+    o1, o3, pd_ = mcnemar_exact(r1, r3)
+    print(f'  {crit_}: depth 1 right on {r1.sum()}, depth 3 on {r3.sum()}; only depth 1 {o1}, only depth 3 {o3}; '
+          f'exact McNemar p {pd_:.2e} (unit: the wine)')
+    assert pd_ < 0.001
+    if crit_ == 'gini':
+        D13 = (o1, o3, pd_)
+    else:
+        D13e = (o1, o3, pd_)
+assert D13[:2] == (7, 52) and D13e[:2] == (2, 63) and D13[2] < 1e-8 and D13e[2] < 1e-15
+print('review pass (Dec 2026): all asserts passed')

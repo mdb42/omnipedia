@@ -455,3 +455,76 @@ assert leaves_at[[i for i in range(len(alphas)) if leaves_at[i] == 7][0]] == 7 a
 assert rhu(float(cv_mse[ib]), 0) == 3868 and rhu(float(1 - cv_mse[ib] / (rss(y) / n)), 3) == 0.348
 assert rhu(float(fold_r2.min()), 3) == 0.062 and rhu(float(fold_r2.max()), 3) == 0.604
 P3 = {'chosen': chosen, 'r2': fold_r2.tolist()}
+
+# ---- Revision (Dec 2026): numbers added to the page, and page numbers not asserted above ----
+print('\n== Revision (Dec 2026)')
+# eight patients
+assert rhu(best[0], 2) == 6435.50 and rhu((r0 - best[0]) / r0, 3) == 0.568 and rhu(r0 - 11942.0, 2) == 2943.50
+assert [rhu(hand['children'][s]['rss'], 2) for s in ('left', 'right')] == [3264.75, 3170.75]
+assert [rhu(hand['children'][s]['rss2'], 2) for s in ('left', 'right')] == [2044.67, 130.67] and rhu(total2, 2) == 2175.33
+# all 442: root shares, depths, BMI alone
+assert [(nm, rhu(r2, 3)) for nm, _, _, r2, *_ in root_rows][:2] == [('S5', 0.292), ('BMI', 0.278)]
+depth_r2 = {d: DecisionTreeRegressor(max_depth=d, random_state=0).fit(X, y) for d in (1, 3, 4, 6, 10)}
+assert [rhu(depth_r2[d].score(X, y), 3) for d in (1, 3, 4, 6, 10)] == [0.292, 0.501, 0.576, 0.745, 0.965]
+assert [depth_r2[d].get_n_leaves() for d in (3, 4, 6, 10)] == [8, 16, 55, 278]
+full = DecisionTreeRegressor(random_state=0).fit(X, y)
+assert full.get_n_leaves() == 432 and float(np.abs(y - full.predict(X)).max()) == 0.0
+print('fully grown tree: 432 leaves, every training residual exactly 0')
+assert [rhu(steps[d]['r2'], 3) for d in (1, 2, 4)] == [0.278, 0.366, 0.408] and rhu(lin.score(xb, y), 3) == 0.344
+t4b = DecisionTreeRegressor(max_depth=4, random_state=0).fit(xb, y)
+T4 = t4b.tree_
+th4 = sorted(T4.threshold[T4.children_left != -1])
+k_sp, k_lo, k_hi, k_end = (t4b.apply([[v]])[0] for v in (24.6, 24.5, 24.7, 60.0))
+print(f'depth-4 tree on BMI: leaf for 24.55 < BMI <= 24.65 holds {T4.n_node_samples[k_sp]} patients, mean '
+      f'{T4.value[k_sp][0][0]:.1f}; neighbors {T4.value[k_lo][0][0]:.1f} and {T4.value[k_hi][0][0]:.1f}; '
+      f'leaf above BMI 41.75 holds {T4.n_node_samples[k_end]} patient(s), mean {T4.value[k_end][0][0]:.1f}')
+assert 24.55 in [round(v, 2) for v in th4] and 24.65 in [round(v, 2) for v in th4]
+assert T4.n_node_samples[k_sp] == 2 and rhu(float(T4.value[k_sp][0][0]), 1) == 216.5
+assert rhu(float(T4.value[k_lo][0][0]), 1) == 155.1 and rhu(float(T4.value[k_hi][0][0]), 1) == 114.4
+assert T4.n_node_samples[k_end] == 1 and rhu(float(T4.value[k_end][0][0]), 1) == 242.0 and X[:, 2].max() == 42.2
+assert rhu(float(t1.predict([[60.0]])[0]), 1) == 204.8 and rhu(float(lin.predict([[60.0]])[0]), 1) == 496.2
+# weakest links on the depth-2 tree
+assert {k: round(v) for k, v in g.items()} == {0: 378622, 1: 148351, 4: 223382}
+assert [round(v, 2) for v in path.ccp_alphas[1:]] == [335.64, 505.39, 1728.81]
+# pruning by cross-validation: the table and the one-standard-error margin
+assert big.get_depth() == 11 and rhu(big.score(X, y), 3) == 0.762
+tab = {lv: (rhu(tr_mse[i], 0), rhu(float(cv_mse[i]), 0), rhu(float(cv_se[i]), 0)) for i, lv in enumerate(leaves_at)}
+assert tab[69] == (1413, 4833, 280) and tab[12] == (2601, 4185, 162) and tab[6] == (3058, 3932, 201)
+assert tab[5] == (3178, 3889, 225) and tab[4] == (3360, 3868, 237) and tab[3] == (3696, 4103, 235)
+assert tab[2] == (4201, 4461, 273) and 8 not in tab
+assert [tab[k][2] for k in (7, 6, 5, 4)] == [181, 201, 225, 237]
+print(f'one-standard-error threshold {one_se:.1f}; three-leaf CV MSE {cv_mse[leaves_at.index(3)]:.1f}')
+assert rhu(float(one_se), 0) == 4105 and rhu(float(cv_mse[leaves_at.index(3)]), 0) == 4103
+assert rhu(float(alphas[ib]), 2) == 181.82
+# nested estimates and the optimism of the unnested minimum
+assert [rhu(float(v.mean()), 3) for v in (cv_d2, cv_big, cv_full)] == [0.322, 0.173, -0.211]
+opt = float(1 - cv_mse[ib] / (rss(y) / n) - cv_tree.mean())
+print(f'unnested minimum minus nested estimate: {opt:.4f} = {opt / (sd_f / np.sqrt(10)):.2f} fold standard errors')
+# the page before Dec 2026 gave 0.016, from the rounded 0.348 and 0.332
+assert rhu(opt, 3) == 0.015 and rhu(opt / (sd_f / np.sqrt(10)), 2) == 0.32
+print(f"full-data alpha grid minus nested: {old['test_score'].mean() - fold_r2.mean():.4f}")
+# the page before Dec 2026 gave 0.010, from the rounded 0.342 and 0.332
+assert rhu(float(old['test_score'].mean() - fold_r2.mean()), 3) == 0.009
+# checkerboard
+assert rhu(1 - best1[7] / tc, 3) == 0.011 and rhu(25 / 26, 3) == 0.962
+assert [(d, lv, rhu(a, 3)) for d, lv, a, _ in ck[:4]] == [(1, 2, 0.011), (2, 3, 0.018), (3, 5, 0.351), (4, 9, 0.816)]
+assert rhu(ck[3][3], 3) == 0.815
+assert bigc.get_n_leaves() == 64 and bc.get_n_leaves() == 9 and rhu(float(bc.score(Zt, yt)), 3) == 0.910
+print('revision asserts passed')
+gap_train = float(r2_d2 - cv_tree.mean())
+print(f'four-leaf training R^2 minus nested estimate: {gap_train:.4f}')
+assert rhu(gap_train, 3) == 0.101
+
+# ---- Fix round (Dec 2026) ----
+margin = root_rows[0][3] - root_rows[1][3]
+lm = [float(tr.value[k][0][0]) for k in (2, 3, 5, 6)]
+print(f'root margin S5 over BMI {margin:.4f}; pruned minus depth-2 CV R^2 {cv_tree.mean() - cv_d2.mean():.4f}; '
+      f'depth-2 training minus CV R^2 {r2_d2 - cv_d2.mean():.4f}; BMI steps {lm[1] - lm[0]:.2f} and {lm[3] - lm[2]:.2f}')
+assert rhu(float(margin), 3) == 0.013
+assert rhu(float(cv_tree.mean() - cv_d2.mean()), 3) == 0.011
+assert rhu(float(r2_d2 - cv_d2.mean()), 3) == 0.112
+assert n_probe == 114 and worst < 1e-15
+assert [rhu(v, 1) for v in lm] == [96.3, 159.7, 162.7, 225.9]
+assert [int(tr.n_node_samples[k]) for k in (1, 2, 3, 4, 5, 6)] == [218, 171, 47, 224, 116, 108]
+assert rhu(lm[1] - lm[0], 1) == 63.4 and rhu(lm[3] - lm[2], 1) == 63.2 and round(lm[3] - lm[0]) == 130
+print('fix-round asserts passed')
