@@ -366,3 +366,159 @@ assert [rhu(grp[k][0], 4) for k in ('worst radius', 'worst perimeter', 'worst ar
     [0.0234, 0.0146, 0.0211, 0.1749]
 assert rhu(grp['all three'][0] / grp['worst radius'][0], 1) == 7.5
 P3 = grp
+
+# ---- Comparisons (Ensembles rewrite, Dec 2026) ----
+# The family of tests, declared before any was computed: every comparison the article states.
+#   A1, A2  10-fold CV on the 569 tumors: forest against one tree, forest against bagging (exact McNemar; unit: the
+#           tumor; tumors in one fold share a fitted model, so they are not fully independent)
+#   B1, B2  the 171 held-out tumors: forest against bagging, forest against one tree (exact McNemar; unit: the tumor)
+#   C1-C3   Friedman #1, B = 100: m = 7 against m = 10, 5 and 1 (paired t-test over the 200 training sets; unit: the
+#           training set; per-set error = mean over the test points of (forest - truth)^2, plus the noise variance 1)
+#   D1      Friedman #1, infinitely many trees: m = 5 minus m = 7 (normal approximation from the bootstrap standard
+#           error of Problem 2; unit: the training set)
+#   E1, E2  diabetes, the same 10 folds: forest m = 3 against linear regression and against bagging m = 10 (paired
+#           t-test on per-patient squared errors; unit: the patient; patients in one fold share a fitted model)
+# Holm's correction over the ten.
+print('-- Comparisons (Dec 2026) --')
+from scipy.stats import binomtest, norm, ttest_rel  # noqa: E402
+from sklearn.linear_model import LinearRegression  # noqa: E402
+from sklearn.model_selection import cross_val_predict  # noqa: E402
+
+
+def mcnemar_exact(a_right, b_right):
+    """Exact two-sided McNemar test on paired right/wrong outcomes: (a only, b only, p)."""
+    a_only = int((a_right & ~b_right).sum())
+    b_only = int((~a_right & b_right).sum())
+    p = binomtest(a_only, a_only + b_only, 0.5).pvalue if a_only + b_only else 1.0
+    return a_only, b_only, float(p)
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj, run = np.empty(len(ps)), 0.0
+    for i, j in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - i) * ps[j]))
+        adj[j] = run
+    return adj
+
+
+fam = {}
+# A: cross-validated predictions on the same folds as the accuracies above
+cv_right = {}
+for lab, est in (('tree', DecisionTreeClassifier(random_state=0)),
+                 ('bag', RandomForestClassifier(500, max_features=None, random_state=0, n_jobs=-1)),
+                 ('rf', RandomForestClassifier(500, max_features='sqrt', random_state=0, n_jobs=-1))):
+    cv_right[lab] = cross_val_predict(est, X, y, cv=skf) == y
+    print(f'  CV pooled: {lab} right on {int(cv_right[lab].sum())} of {n} ({cv_right[lab].mean():.4f})')
+for key, other in (('A1 forest v tree (CV)', 'tree'), ('A2 forest v bagging (CV)', 'bag')):
+    a_, b_, p_ = mcnemar_exact(cv_right['rf'], cv_right[other])
+    fam[key] = p_
+    print(f'  {key}: forest only {a_}, {other} only {b_}, exact McNemar p {p_:.4g}')
+# B: the held-out tumors
+te_right = {'tree': tree.predict(Xte) == yte,
+            'bag': RandomForestClassifier(500, max_features=None, random_state=0).fit(Xtr, ytr).predict(Xte) == yte,
+            'rf': rf_tr.predict(Xte) == yte}
+print(f'  test errors: tree {int((~te_right["tree"]).sum())}, bagging {int((~te_right["bag"]).sum())}, '
+      f'forest {int((~te_right["rf"]).sum())} of {len(yte)}')
+assert [int((~te_right[k]).sum()) for k in ('tree', 'bag', 'rf')] == [16, 12, 8]
+for key, other in (('B1 forest v bagging (test)', 'bag'), ('B2 forest v tree (test)', 'tree')):
+    a_, b_, p_ = mcnemar_exact(te_right['rf'], te_right[other])
+    fam[key] = p_
+    print(f'  {key}: forest only {a_}, {other} only {b_}, exact McNemar p {p_:.4g}')
+# C: per-training-set errors on Friedman #1
+err_r = {m: ((np.array(res[m]['avg']) - ft) ** 2).mean(axis=1) + 1.0 for m in mlist}
+for m in mlist:
+    print(f'  Friedman m = {m:2d}: per-set error mean {err_r[m].mean():.3f}, median {np.median(err_r[m]):.3f}, '
+          f'IQR {np.percentile(err_r[m], 25):.3f} to {np.percentile(err_r[m], 75):.3f}')
+for key, mo in (('C1 m7 v m10', 10), ('C2 m7 v m5', 5), ('C3 m7 v m1', 1)):
+    d_ = err_r[7] - err_r[mo]
+    t_ = ttest_rel(err_r[7], err_r[mo])
+    fam[key] = float(t_.pvalue)
+    print(f'  {key}: mean difference {d_.mean():.4f} (sd {d_.std(ddof=1):.4f}), m = 7 lower on {int((d_ < 0).sum())} '
+          f'of {R} sets; paired t {t_.statistic:.3f}, p {t_.pvalue:.4g}')
+# D: the infinite-forest difference of Problem 2
+z57 = d57 / float(diffs.std(ddof=1))
+fam['D1 m5 v m7 (infinite trees)'] = float(2 * norm.sf(abs(z57)))
+print(f'  D1 m5 v m7 (infinite trees): z {z57:.3f}, p {2 * norm.sf(abs(z57)):.4g}')
+# E: per-patient squared errors on the diabetes folds
+pr = {'rf3': cross_val_predict(RandomForestRegressor(500, max_features=3, random_state=0, n_jobs=-1), Xd, yd, cv=kf),
+      'bag': cross_val_predict(RandomForestRegressor(500, max_features=10, random_state=0, n_jobs=-1), Xd, yd, cv=kf),
+      'lr': cross_val_predict(LinearRegression(), Xd, yd, cv=kf)}
+cv_lr = cross_val_score(LinearRegression(), Xd, yd, cv=kf, scoring='r2').mean()
+print(f'  diabetes, linear regression 10-fold CV R^2 {cv_lr:.3f}')
+assert rhu(float(cv_lr), 3) == 0.484
+se_ = {k: (yd - v) ** 2 for k, v in pr.items()}
+for k in se_:
+    print(f'  diabetes {k}: pooled MSE {se_[k].mean():.1f}')
+for key, other in (('E1 forest m3 v linear', 'lr'), ('E2 forest m3 v bagging', 'bag')):
+    d_ = se_['rf3'] - se_[other]
+    t_ = ttest_rel(se_['rf3'], se_[other])
+    fam[key] = float(t_.pvalue)
+    print(f'  {key}: mean difference in squared error {d_.mean():.1f} (sd {d_.std(ddof=1):.1f}); paired t '
+          f'{t_.statistic:.3f}, p {t_.pvalue:.4g}')
+assert len(fam) == 10
+adj = holm(np.array(list(fam.values())))
+print('  family of ten, Holm-adjusted:')
+for (k, p_), a_ in zip(fam.items(), adj):
+    print(f'    {k:32s} p {p_:.4g}  Holm {a_:.4g}')
+FAM = {'p': fam, 'holm': dict(zip(fam, adj.tolist()))}
+# the error-vs-trees figure: ranges of test and out-of-bag error from 100 trees on (curves above)
+i100 = Bs.index(100)
+for lab in ('bagging', 'forest'):
+    te_, oo_ = np.array(curves[lab]['test'][i100:]), np.array(curves[lab]['oob'][i100:])
+    print(f'  figure, {lab}, B = 100 to 500: test {te_.min():.3f} to {te_.max():.3f} '
+          f'({int(round(te_.min() * len(yte)))} to {int(round(te_.max() * len(yte)))} errors); '
+          f'out-of-bag {oo_.min():.3f} to {oo_.max():.3f}; out-of-bag below test at every B: {bool((oo_ < te_).all())}')
+    assert bool((oo_ < te_).all())
+cb, cf = curves['bagging'], curves['forest']
+assert [rhu(float(min(cb['test'][i100:])), 3), rhu(float(max(cb['test'][i100:])), 3)] == [0.070, 0.076]
+assert [rhu(float(min(cb['oob'][i100:])), 3), rhu(float(max(cb['oob'][i100:])), 3)] == [0.038, 0.048]
+assert [rhu(float(min(cf['test'][i100:])), 3), rhu(float(max(cf['test'][i100:])), 3)] == [0.047, 0.053]
+assert [rhu(float(min(cf['oob'][i100:])), 3), rhu(float(max(cf['oob'][i100:])), 3)] == [0.028, 0.038]
+assert [rhu(cb['test'][-1], 3), rhu(cb['oob'][-1], 3), rhu(cf['test'][-1], 3), rhu(cf['oob'][-1], 3)] == \
+    [0.070, 0.040, 0.047, 0.035]
+# the comparisons as the article prints them
+assert [int(cv_right[k].sum()) for k in ('tree', 'bag', 'rf')] == [525, 547, 547]
+assert mcnemar_exact(cv_right['rf'], cv_right['tree'])[:2] == (30, 8) and rhu(fam['A1 forest v tree (CV)'], 4) == 0.0005
+assert mcnemar_exact(cv_right['rf'], cv_right['bag'])[:2] == (5, 5) and fam['A2 forest v bagging (CV)'] == 1.0
+assert mcnemar_exact(te_right['rf'], te_right['bag'])[:2] == (5, 1) and rhu(fam['B1 forest v bagging (test)'], 2) == 0.22
+assert mcnemar_exact(te_right['rf'], te_right['tree'])[:2] == (10, 2) and rhu(fam['B2 forest v tree (test)'], 3) == 0.039
+d710, d75 = err_r[10] - err_r[7], err_r[5] - err_r[7]
+assert rhu(float(d710.mean()), 2) == 0.11 and int((d710 > 0).sum()) == 144 and fam['C1 m7 v m10'] < 1e-12
+assert rhu(float(d75.mean()), 2) == 0.05 and int((d75 > 0).sum()) == 117 and rhu(fam['C2 m7 v m5'], 4) == 0.0005
+assert int((err_r[1] - err_r[7] > 0).sum()) == 200 and fam['C3 m7 v m1'] < 1e-100
+assert [rhu(float(np.median(err_r[m])), 2) for m in (5, 7, 10)] == [6.00, 5.99, 6.08]
+assert [rhu(float(np.percentile(err_r[m], q)), 2) for m in (5, 7, 10) for q in (25, 75)] == \
+    [5.69, 6.29, 5.64, 6.25, 5.74, 6.45]
+assert rhu(z57, 2) == 2.45 and rhu(fam['D1 m5 v m7 (infinite trees)'], 3) == 0.014
+assert rhu(float((se_['rf3'] - se_['lr']).mean()), 0) == 249 and rhu(fam['E1 forest m3 v linear'], 3) == 0.040
+assert rhu(float((se_['rf3'] - se_['bag']).mean()), 0) == -143 and rhu(fam['E2 forest m3 v bagging'], 3) == 0.011
+H = FAM['holm']
+assert rhu(H['A1 forest v tree (CV)'], 4) == 0.0038 and rhu(H['C2 m7 v m5'], 4) == 0.0038
+assert H['C1 m7 v m10'] < 0.001 and H['C3 m7 v m1'] < 0.001 and H['A2 forest v bagging (CV)'] == 1.0
+assert [rhu(H[k], 2) for k in ('B1 forest v bagging (test)', 'B2 forest v tree (test)', 'D1 m5 v m7 (infinite trees)',
+                               'E1 forest m3 v linear', 'E2 forest m3 v bagging')] == [0.44, 0.15, 0.07, 0.15, 0.07]
+assert sorted(k for k, v in H.items() if v < 0.05) == ['A1 forest v tree (CV)', 'C1 m7 v m10', 'C2 m7 v m5', 'C3 m7 v m1']
+# other numbers the article prints from this script
+assert rhu(float(np.median(depths)), 0) == 8 and (min(depths), max(depths)) == (5, 11) and rhu(float(np.median(leaves)), 0) == 21
+assert rhu(float(rf_all.oob_score_), 3) == 0.965 and rhu(1 - float(rf_all.oob_score_), 3) == 0.035
+assert [rhu(reg[m][0], 3) for m in (10, 3, 1)] == [0.419, 0.443, 0.435]
+assert [rhu(reg[m][1], 3) for m in (10, 3, 1)] == [0.425, 0.453, 0.445]
+assert rhu(min(oob_m), 3) == 0.034 and rhu(max(oob_m), 3) == 0.041
+assert sorted(roots.values(), reverse=True)[:5] == [72, 62, 59, 58, 55]
+assert sorted(broots.values(), reverse=True) == [207, 132, 63, 50, 48]
+assert rhu(float(oob_count.mean() / 500), 3) == 0.367 and rhu(tree_err, 3) == 0.094
+gi, pm = dict(zip(F, imp)), dict(zip(F, pi.importances_mean))
+assert rhu(gi['worst perimeter'], 3) == 0.151 and rhu(pm['worst radius'], 4) == 0.0205
+assert rhu(pm['worst texture'], 4) == 0.0164 and rhu(pm['worst perimeter'], 4) == 0.0117
+assert [F[k] for k in order[:5]] == ['worst perimeter', 'worst radius', 'worst concave points', 'worst area',
+                                     'mean concave points']
+assert [F[k] for k in po[:5]] == ['worst radius', 'worst area', 'worst concave points', 'worst texture', 'worst perimeter']
+assert int((imp > gi['worst texture']).sum()) + 1 == 13
+# fix round: the shuffle standard deviations the article prints
+ps_ = dict(zip(F, pi.importances_std))
+assert rhu(ps_['worst radius'], 4) == 0.0047
+assert [rhu(float(pi.importances_std[k]), 4) for k in po[:4]] == [0.0047, 0.0061, 0.0092, 0.0044]
+assert rhu(float(min(pi.importances_std[k] for k in po[:4])), 4) == 0.0044
+assert rhu(float(max(pi.importances_std[k] for k in po[:4])), 4) == 0.0092
+print('Comparisons and article checks passed.')

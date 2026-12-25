@@ -301,3 +301,162 @@ assert rnd(wp3[(0, 1)][3], 3) == 0.590 and rnd(wp3[(0, 1)][4], 1) == 3004.1
 assert rnd(wp3[(0, 2)][0], 1) == 1436.9 and rnd(wp3[(0, 2)][2], 1) == 2402.7 and rnd(wp3[(0, 2)][1], 1) == 3327.6
 assert rnd(wp3[(0, 2)][3], 3) == 0.918 and rnd(wp3[(0, 2)][4], 1) == 3076.5
 print('Review pass checks passed.')
+
+# ---- Review pass (Dec 2026): values the revised page states, and tests of each combination ----
+# Appended in the Machine Learning part 4 revision. The tests were chosen after the numbers had been
+# seen. Family (declared on the page): the six comparisons the page draws between a combination and
+# its best member or between the two votes; Holm's correction within it.
+print('\n== Review pass (Dec 2026)')
+from scipy.stats import binomtest, ttest_rel  # noqa: E402
+
+
+def mcnemar_exact(right_a, right_b):
+    """Exact two-sided McNemar test on paired correct/incorrect indicators: (a only, b only, p)."""
+    a_only = int((right_a & ~right_b).sum())
+    b_only = int((right_b & ~right_a).sum())
+    p = binomtest(a_only, a_only + b_only, 0.5).pvalue if a_only + b_only else 1.0
+    return a_only, b_only, float(p)
+
+
+def holm(ps):
+    """Holm-adjusted p-values, in the input order."""
+    order = np.argsort(ps)
+    adj, run = [0.0] * len(ps), 0.0
+    for r, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - r) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+# Section 1 and 2 values on the page (table, worked sums, simulation)
+assert [rnd(table[str(p)][Bs.index(B)], 4) for p in ps for B in (5, 11, 21, 101)] == [
+    0.4069, 0.3669, 0.3210, 0.1562, 0.5931, 0.6331, 0.6790, 0.8438,
+    0.6826, 0.7535, 0.8256, 0.9791, 0.8369, 0.9218, 0.9736, 1.0000]
+assert rnd(p_major(3, 0.7), 3) == 0.784 and rnd(0.7 ** 3, 3) == 0.343 and rnd(3 * 0.49 * 0.3, 3) == 0.441
+assert rnd(comb(11, 8) * 0.7 ** 8 * 0.3 ** 3, 4) == 0.2568
+assert rnd(acc_sim, 4) == 0.8917 and rnd(c01, 3) == 0.302
+
+# Section 3: the five stumps on the 171 test tumors (breast cancer split again)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+right = P == yte
+assert [round(float(r[1]), 4) for r in rules] == [0.1423, 874.85, 19.365, 0.1364, 0.0976]
+assert [rnd(a, 3) for a in accs] == [0.901, 0.906, 0.725, 0.702, 0.749]
+assert [int((~r).sum()) for r in right] == [17, 16, 47, 51, 43]
+assert rnd(acc_vote, 3) == 0.889 and int((vote != yte).sum()) == 19 and len(yte) == 171
+assert rnd(pbar, 3) == 0.796 and rnd(p_major(5, pbar), 3) == 0.939 and rnd(dist[3:].sum(), 3) == 0.945
+Cs = np.corrcoef(right.astype(float))
+assert rnd(Cs[iu].mean(), 3) == 0.115 and rnd(Cs[iu].min(), 3) == -0.144 and rnd(Cs[iu].max(), 3) == 0.438
+assert int((nc <= 2).sum()) == 19 and rnd(sum(exp_counts[:3]), 1) == 10.4 and rnd(len(yte) * dist[:3].sum(), 1) == 9.4
+assert [rnd(v, 2) for v in wts] == [2.54, 2.54, 1.03, 0.95, 1.41]
+assert rnd(wts[:2].sum(), 2) == 5.09 and rnd(wts[2:].sum(), 2) == 3.39
+assert int((wvote != yte).sum()) == 14 and rnd((wvote == yte).mean(), 3) == 0.918
+# The two votes differ only where the two strong stumps agree and all three weak stumps vote the other
+# way; on the test tumors that happens 5 times, the strong stumps are right each time, and the
+# weighted vote is right on exactly those 5 tumors and wrong on none the plain vote gets right.
+outvoted = (P[0] == P[1]) & (P[2:] != P[0]).all(0)
+assert int(outvoted.sum()) == 5 and bool((right[0] & right[1])[outvoted].all())
+assert np.array_equal((wvote != vote), outvoted)
+print(f'tumors on which the three weak stumps outvote the two strong ones: {int(outvoted.sum())}, '
+      f'all with both strong stumps right')
+t_vote = mcnemar_exact(vote == yte, right[1])      # plain vote against the best stump (worst area)
+t_wvote = mcnemar_exact(wvote == yte, right[1])    # weighted vote against the best stump
+t_wv_v = mcnemar_exact(wvote == yte, vote == yte)  # weighted against plain vote
+print(f'McNemar (unit: tumor): vote vs worst area {t_vote}; weighted vs worst area {t_wvote}; '
+      f'weighted vs vote {t_wv_v}')
+assert t_vote[:2] == (11, 14) and t_wvote[:2] == (11, 9) and t_wv_v[:2] == (5, 0)
+
+# Section 4: the diabetes averages against least squares, the best member (paired t, unit: patient)
+yte = yte_d
+se = (fs - yte) ** 2
+avg_pair = ((fs[0] + fs[1]) / 2 - yte) ** 2
+avg_three = (fs.mean(0) - yte) ** 2
+avg_lt = ((fs[0] + fs[2]) / 2 - yte) ** 2
+assert [rnd(v, 1) for v in mse_members] == [3086.1, 3173.6, 4287.5] and rnd(e_ens, 1) == 3136.5
+assert [rnd(v, 3) for v in 1 - mse_members / np.var(yte)] == [0.420, 0.404, 0.195]
+assert rnd(1 - e_ens / np.var(yte), 3) == 0.411 and rnd(1 - avg_pair.mean() / np.var(yte), 3) == 0.435
+assert rnd(mse_members.mean(), 1) == 3515.8 and rnd(amb.mean(), 1) == 379.3
+assert abs(e_ens - (mse_members.mean() - amb.mean())) < 1e-9
+assert rnd(pm.mean(), 1) == 3129.9 and rnd(pa.mean(), 1) == 121.9
+assert rnd(np.corrcoef(fs[0] - yte, fs[1] - yte)[0, 1], 3) == 0.927
+# beats the best member exactly when the ambiguity exceeds the members' mean excess error over the best
+ex3, ex2 = mse_members.mean() - mse_members.min(), pm.mean() - pm.min()
+print(f'mean excess over the best member: three models {ex3:.1f} (ambiguity {amb.mean():.1f}); '
+      f'least squares and nearest neighbors {ex2:.1f} (ambiguity {pa.mean():.1f})')
+assert rnd(ex3, 1) == 429.6 and rnd(ex2, 1) == 43.7 and ex3 > amb.mean() and ex2 < pa.mean()
+t_pair = (float((avg_pair - se[0]).mean()), float(ttest_rel(avg_pair, se[0]).pvalue), int((avg_pair < se[0]).sum()))
+t_three = (float((avg_three - se[0]).mean()), float(ttest_rel(avg_three, se[0]).pvalue), int((avg_three < se[0]).sum()))
+t_lt = (float((avg_lt - se[0]).mean()), float(ttest_rel(avg_lt, se[0]).pvalue), int((avg_lt < se[0]).sum()))
+print(f'paired t on squared errors against least squares (mean difference, p, patients lower of 142): '
+      f'pair {t_pair}; three {t_three}; least squares and tree {t_lt}')
+assert [rnd(t_pair[0], 1), rnd(t_three[0], 1), rnd(t_lt[0], 1)] == [-78.2, 50.3, 241.5]
+assert (t_pair[2], t_three[2], t_lt[2]) == (74, 76, 70)
+fam = ['vote vs best stump', 'weighted vote vs best stump', 'weighted vote vs vote',
+       'least squares + neighbors vs least squares', 'three vs least squares', 'least squares + tree vs least squares']
+raw = [t_vote[2], t_wvote[2], t_wv_v[2], t_pair[1], t_three[1], t_lt[1]]
+adj = holm(raw)
+for nm, r_, a_ in zip(fam, raw, adj):
+    print(f'  {nm}: p = {r_:.4f}, Holm {a_:.3f}')
+assert [rnd(v, 2) for v in raw] == [0.69, 0.82, 0.06, 0.43, 0.71, 0.16] and rnd(raw[2], 4) == 0.0625
+assert rnd(adj[2], 3) == 0.375 and rnd(adj[5], 2) == 0.79 and min(adj) > 0.3
+assert all(a == 1.0 for a in (adj[0], adj[1], adj[3], adj[4]))
+print('Review pass (Dec 2026) checks passed.')
+# Worked problem 1 ratios and the threshold stated on the page
+assert round(wp1[21][1] / float(wp1[21][0])) == 7 and round(wp1[101][1] / float(wp1[101][0])) == 24
+assert rnd(math.log(100) / 0.08, 1) == 57.6
+# the shared-vote vote at 21 voters against its ceiling, p = 0.7, rho = 0.3
+assert rnd(Fraction(91, 100) - acc21, 4) == 0.0185
+print('Review pass (Dec 2026) ratio checks passed.')
+
+# ---- Fix round (Dec 2026) ----
+# (a) A deterministic example (the site's construction): ten equally likely cases, three voters each
+# right on six. A: cases 1-6; B: 1-4 and 7-8; C: 1-4 and 9-10. Each is accurate (0.6), their error sets
+# differ (each pair shares two errors), the majority is right on 4 of 10, and no weighted vote of the
+# three with positive weights beats the best member.
+cases = np.arange(1, 11)
+A_ = np.isin(cases, [1, 2, 3, 4, 5, 6]); B_ = np.isin(cases, [1, 2, 3, 4, 7, 8]); C_ = np.isin(cases, [1, 2, 3, 4, 9, 10])
+three = np.array([A_, B_, C_])
+assert [float(v.mean()) for v in three] == [0.6, 0.6, 0.6]
+assert float((three.sum(0) >= 2).mean()) == 0.4
+errs = [set(cases[~v]) for v in three]
+assert len({frozenset(e) for e in errs}) == 3 and all(len(errs[i] & errs[j]) == 2 for i, j in ((0, 1), (0, 2), (1, 2)))
+# two classes: a voter right on a case votes the true class, a wrong voter the other; weighted vote right
+# when the weight of right voters exceeds half the total. Exhaustive over a grid and random weights.
+rng_w = np.random.default_rng(0)
+grid = [np.array(w, float) for w in np.ndindex(9, 9, 9) if min(w) > 0]
+best_w = 0.0
+for w in grid + [rng_w.random(3) + 1e-9 for _ in range(20000)]:
+    acc_w = float(((w[:, None] * three).sum(0) > w.sum() / 2).mean())
+    best_w = max(best_w, acc_w)
+assert best_w == 0.6
+print(f'three-voter example: members 0.6 each, majority {float((three.sum(0) >= 2).mean())}, '
+      f'best weighted vote over {len(grid) + 20000} weightings {best_w}')
+
+# (b) Family of seven: add the class-dependent vote without the prior (Problem 2) against the best stump.
+yte_bc = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)[3]
+nb_noprior = ((score_nb > 0).astype(int) == yte_bc)
+nb_prior = ((score_nb + prior > 0).astype(int) == yte_bc)
+sym_right = ((score_sym > 0).astype(int) == yte_bc)
+t_nb = mcnemar_exact(nb_noprior, right[1])
+assert t_nb[:2] == (10, 6) and rnd(t_nb[2], 2) == 0.45
+raw7 = raw + [t_nb[2]]
+adj7 = holm(raw7)
+print('family of seven, Holm: ' + ', '.join(f'{nm}: {r_:.4f} -> {a_:.4f}'
+      for nm, r_, a_ in zip(fam + ['class-dependent vote vs best stump'], raw7, adj7)))
+assert [rnd(a, 4) for a in adj7] == [1.0, 1.0, 0.4375, 1.0, 1.0, rnd(adj7[5], 4), 1.0]
+assert rnd(adj7[5], 2) == 0.95
+# (c) Problem 2 rules among themselves (outside the family, chosen after the counts were seen)
+p2a = mcnemar_exact(nb_noprior, nb_prior)
+p2b = mcnemar_exact(sym_right, nb_prior)
+p2c = mcnemar_exact(nb_noprior, sym_right)
+print(f'Problem 2 McNemar: no prior vs prior {p2a}; symmetric vs class-dependent with prior {p2b}; '
+      f'class-dependent no prior vs symmetric {p2c}')
+assert p2a[:2] == (4, 1) and rnd(p2a[2], 3) == 0.375
+assert p2b[:2] == (2, 1) and p2b[2] == 1.0
+assert p2c[:2] == (5, 3) and rnd(p2c[2], 2) == 0.73
+# (d) 19 or more vote errors in 171 under independence (tumors independent, accuracies fixed)
+from scipy.stats import binom  # noqa: E402
+q_own, q_mean = 1 - dist[3:].sum(), 1 - p_major(5, pbar)
+tail_own, tail_mean = binom.sf(18, 171, q_own), binom.sf(18, 171, q_mean)
+print(f'P(19 or more vote errors of 171) under independence: own accuracies {tail_own:.4f}, mean {tail_mean:.4f}')
+assert rnd(tail_own, 4) == 0.0028 and rnd(tail_mean, 4) == 0.0081
+print('Fix round (Dec 2026) checks passed.')

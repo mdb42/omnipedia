@@ -462,3 +462,232 @@ assert [rnd(v, 3) for v in iq[('ada_noisy', 69)]] == [0.146, 0.123, 0.173]
 assert [rnd(v, 3) for v in iq[('ada_noisy', 1000)]] == [0.199, 0.179, 0.22]
 assert [rnd(v, 3) for v in iq[('ada_clean', 1000)]] == [0.054, 0.049, 0.061]
 print('Review pass checks passed.')
+
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Review pass (Dec 2026): page numbers and the family of tests')
+from scipy.stats import binomtest, ttest_rel  # noqa: E402
+from sklearn.ensemble import RandomForestClassifier  # noqa: E402
+from sklearn.linear_model import LinearRegression, LogisticRegression  # noqa: E402
+from sklearn.model_selection import cross_val_predict  # noqa: E402
+from sklearn.pipeline import make_pipeline  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
+
+
+def mcnemar_exact(a_right, b_right):
+    """Exact two-sided McNemar test on paired right/wrong outcomes: (a only, b only, p)."""
+    a_only = int((a_right & ~b_right).sum())
+    b_only = int((~a_right & b_right).sum())
+    p = binomtest(a_only, a_only + b_only, 0.5).pvalue if a_only + b_only else 1.0
+    return a_only, b_only, float(p)
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj, run = np.empty(len(ps)), 0.0
+    for i, j in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - i) * ps[j]))
+        adj[j] = run
+    return adj
+
+
+# -- Section 1: AdaBoost by hand
+R1, R2, R3 = rounds
+assert [R1['t'], R2['t'], R3['t']] == [8.5, 3.5, 5.5] and [R1['s'], R2['s'], R3['s']] == [1, 1, -1]
+assert [rnd(R['err'], 4) for R in rounds] == [0.2, 0.1875, 0.1923]
+assert [rnd(R['beta'], 4) for R in rounds] == [0.6931, 0.7332, 0.7175]
+assert [rnd(R['Z'], 4) for R in rounds] == [0.8, 0.7806, 0.7882]
+assert [rnd(v, 4) for v in R1['wn']] == [0.0625] * 3 + [0.25] * 2 + [0.0625] * 5
+assert [rnd(v, 4) for v in R2['wn']] == [0.0385] * 3 + [0.1538] * 2 + [0.1667] * 3 + [0.0385] * 2
+assert rnd(R2['F'][5], 4) == -0.04 and rnd(R1['beta'] - R2['beta'], 4) == -0.04
+assert [R['train_err'] for R in rounds] == [0.2, 0.3, 0.0]
+assert [rnd(R3['F'][i], 4) for i in (0, 3, 5, 8)] == [0.7088, -0.7576, 0.6775, -0.7088]
+assert rnd(R3['prodZ'], 4) == 0.4922 and abs(R3['prodZ'] - R3['exp_loss']) < 1e-12
+assert rnd(sum(R['beta'] for R in rounds), 4) == 2.1439
+assert rnd(log[4][3], 4) == 0.3040 and rnd(math.log(10) / 0.18, 1) == 12.8
+print('  section 1 numbers asserted')
+
+# -- Section 2: the diagonal
+stump_err, bag_err = 1 - one.score(Xte, yte), 1 - bagst.score(Xte, yte)
+assert rnd(stump_err, 4) == 0.2585 and rnd(bag_err, 4) == 0.2467 and rnd(1 - one.score(Xtr, ytr), 3) == 0.215
+tab = {1: (0.215, 0.8216, 0.2585), 5: (0.145, 0.4455, 0.1512), 10: (0.05, 0.3376, 0.0729),
+       20: (0.02, 0.2226, 0.0449), 50: (0.005, 0.1141, 0.0345), 100: (0.0, 0.0598, 0.0301),
+       200: (0.0, 0.0280, 0.0390), 400: (0.0, 0.0086, 0.0416)}
+for m_, (a_, b_, c_) in tab.items():
+    assert rnd(hist['train_err'][m_ - 1], 3) == a_ and rnd(hist['exp_loss'][m_ - 1], 4) == b_
+    assert rnd(test_err[m_ - 1], 4) == c_
+assert np.allclose(hist['exp_loss'], hist['bound'], rtol=1e-9, atol=1e-12)
+assert all(te_ <= el_ + 1e-12 for te_, el_ in zip(hist['train_err'], hist['exp_loss']))
+assert first0 == 53 and last_nz == 80 and rnd(min(test_err), 4) == 0.029 and int(np.argmin(test_err)) + 1 == 95
+n_min95 = sum(abs(v - min(test_err)) < 1e-12 for v in test_err)
+print(f'  rounds tied at the minimum test error: {n_min95}: '
+      f'{[i + 1 for i, v in enumerate(test_err) if abs(v - min(test_err)) < 1e-12]}')
+assert agree == 1.0
+nc, nn = np.array(noise['ada_clean']), np.array(noise['ada_noisy'])
+print(f'  ties at the median-curve minima: clean {[i + 1 for i, v in enumerate(nc) if abs(v - nc.min()) < 1e-12]}, '
+      f'noisy {[i + 1 for i, v in enumerate(nn) if abs(v - nn.min()) < 1e-12]}')
+assert rnd(nc[49], 4) == 0.0532 and rnd(nc[999], 4) == 0.0536 and rnd(nc.min(), 4) == 0.051
+assert int(np.argmin(nc)) + 1 == 64 and int(np.argmin(nn)) + 1 == 69
+assert rnd(nn.min(), 3) == 0.146 and rnd(nn[999], 3) == 0.199
+print('  section 2 numbers asserted')
+
+# -- Section 3: eight patients
+G1, G2, G3 = gb_rounds
+assert rnd(y8.mean(), 2) == 125.75 and rnd(((y8 - y8.mean()) ** 2).sum(), 2) == 14885.5
+assert [rnd(v, 2) for v in G1['r']] == [25.25, -50.75, 15.25, 80.25, 9.25, -28.75, 12.25, -62.75]
+assert G1['j'] == 1 and rnd(G1['t'], 4) == 4.2695 and G1['left'] == [2, 6, 7, 8]
+assert rnd(G1['gl'], 4) == -32.5 and rnd(G1['gr'], 4) == 32.5 and rnd(G1['rss'], 2) == 8548.0
+r1_, L1_ = np.array(G1['r']), np.isin(np.arange(1, 9), G1['left'])
+rss_nu1 = ((r1_[L1_] - r1_[L1_].mean()) ** 2).sum() + ((r1_[~L1_] - r1_[~L1_].mean()) ** 2).sum()
+assert rnd(rss_nu1, 2) == 6435.5
+assert [rnd(v, 2) for v in G2['r']] == [9.0, -34.5, -1.0, 64.0, -7.0, -12.5, 28.5, -46.5]
+assert G2['j'] == 1 and rnd(G2['t'], 5) == 4.87505 and rnd(G2['gr'], 4) == 64.0 and rnd(G2['gl'], 4) == -9.1429
+assert rnd(G2['rss'], 2) == 5037.14
+assert [rnd(v, 2) for v in G3['r']] == [13.57, -29.93, 3.57, 32.0, -2.43, -7.93, 33.07, -41.93]
+assert G3['j'] == 1 and rnd(G3['t'], 4) == 4.7663 and rnd(G3['gr'], 4) == 22.7857 and rnd(G3['gl'], 4) == -7.5952
+assert [rnd(G3['F'][i], 2) for i in (0, 3, 2, 1)] == [148.82, 185.39, 133.63, 101.13] and rnd(G3['rss'], 2) == 3998.77
+assert rnd(float(np.mean([14.5, 4.5, 69.5])), 1) == 29.5 and list(np.round(res_abs, 1)) == [14.5, -61.5, 4.5, 69.5, -1.5, -39.5, 1.5, -73.5]
+print('  section 3 numbers asserted')
+
+# -- Section 4: Friedman's problem
+lrtab = {1.0: (8, 6.334, 6.125, 5.584, 6.527, 7.314, 1000), 0.5: (38, 3.550, 3.516, 3.358, 3.730, 3.619, 1000),
+         0.1: (349, 2.524, 2.522, 2.462, 2.615, 2.559, 2000), 0.05: (919, 2.526, 2.520, 2.448, 2.576, 2.532, 3000),
+         0.01: (3467, 2.522, 2.518, 2.424, 2.584, 2.527, 5000)}
+for nu_, (bm, bv, md, q1, q3, last, nt) in lrtab.items():
+    C = np.array(lr_curves[nu_])
+    be = C.min(1)
+    assert lr_out[str(nu_)]['best_M'] == bm and rnd(lr_out[str(nu_)]['best'], 3) == bv and C.shape == (30, nt)
+    assert [rnd(np.median(be), 3), rnd(np.percentile(be, 25), 3), rnd(np.percentile(be, 75), 3)] == [md, q1, q3]
+    assert rnd(lr_out[str(nu_)]['last'], 3) == last
+assert rnd(np.median(rf_mse), 3) == 4.473 and rnd(np.median(tree_mse), 3) == 10.442
+assert [rnd(np.percentile(rf_mse, 25), 3), rnd(np.percentile(rf_mse, 75), 3)] == [4.327, 4.603]
+print(f'  ratios of trees at the median-curve minimum: 0.05/0.1 {919 / 349:.2f}, 0.01/0.1 {3467 / 349:.2f}')
+print('  section 4 numbers asserted')
+
+# -- Section 5: real data
+dtab = {1: [0.396, 0.439, 0.448, 0.449, 0.443, 0.432, 0.449, 246], 2: [0.447, 0.458, 0.447, 0.428, 0.397, 0.344, 0.459, 106],
+        3: [0.447, 0.442, 0.409, 0.390, 0.354, 0.314, 0.450, 70]}
+for d_, row in dtab.items():
+    cu = np.array(staged[d_])
+    assert [rnd(cu[m_ - 1], 3) for m_ in Ms] == row[:6] and rnd(cu.max(), 3) == row[6] and int(np.argmax(cu)) + 1 == row[7]
+assert [rnd(gbreal[f'diabetes_d{d_}'], 3) for d_ in (1, 2, 3)] == [0.424, 0.42, 0.414]
+assert [rnd(gbreal[k], 3) for k in ('bc_ada100', 'bc_ada500', 'bc_gb')] == [0.975, 0.977, 0.96]
+print('  section 5 numbers asserted')
+
+# -- The family of tests (declared Dec 2026, after the numbers above were known): every comparison the page ranks.
+#   T1  diagonal, 10,000 test points: 400 bagged stumps v one stump (exact McNemar; unit: test point; one training set)
+#   T2  diagonal: AdaBoost with 400 stumps v 400 bagged stumps (as T1)
+#   T3  diagonal, 20 training sets with 20% of labels flipped: AdaBoost test error at 1,000 rounds v at 69 rounds
+#       (paired t; unit: training set; 69 is the minimum of the median curve, chosen after seeing it)
+#   T4  Friedman, 30 training sets: boosting, rate 0.1, at its last (2,000th) tree v the random forest (paired t; unit:
+#       training set)
+#   T5  Friedman: boosting, rate 1, at each run's own best number of trees v the random forest (paired t)
+#   T6  Friedman: rate 0.1 at 2,000 trees v rate 0.01 at 5,000 trees (paired t)
+#   T7  diabetes, the same 10 folds: boosted stumps with early stopping v least squares (paired t on per-patient squared
+#       errors; unit: patient; patients in one fold share a fitted model)
+#   T8  breast cancer, the stratified 10 folds: AdaBoost with 500 stumps v the random forest (exact McNemar; unit: tumor)
+#   T9  breast cancer: AdaBoost with 500 stumps v logistic regression (exact McNemar; unit: tumor)
+# Holm's correction over the nine.
+fam, info = {}, {}
+p_st = np.sign(one.predict(Xte)) == yte
+p_bg = bagst.predict(Xte) == yte
+p_ad = np.sign(hist['test_F'][-1]) == yte
+for key, a_r, b_r in (('T1', p_bg, p_st), ('T2', p_ad, p_bg)):
+    a_, b_, p_ = mcnemar_exact(a_r, b_r)
+    fam[key], info[key] = p_, (a_, b_)
+    print(f'  {key}: first right only {a_}, second right only {b_}; exact McNemar p {p_:.4g}')
+A_ = np.array(curves['ada_noisy'])
+d3 = A_[:, 999] - A_[:, 68]
+t3 = ttest_rel(A_[:, 999], A_[:, 68])
+fam['T3'], info['T3'] = float(t3.pvalue), (float(d3.mean()), int((d3 > 0).sum()))
+print(f'  T3: mean rise {d3.mean():.4f} (sd {d3.std(ddof=1):.4f}); higher at 1,000 in {int((d3 > 0).sum())} of 20 sets; '
+      f'paired t {t3.statistic:.3f}, p {t3.pvalue:.4g}')
+rfm = np.array(rf_mse)
+last01 = np.array(lr_curves[0.1])[:, -1]
+best1 = np.array(lr_curves[1.0]).min(1)
+last001 = np.array(lr_curves[0.01])[:, -1]
+for key, a_v, b_v in (('T4', last01, rfm), ('T5', best1, rfm), ('T6', last01, last001)):
+    d_ = a_v - b_v
+    t_ = ttest_rel(a_v, b_v)
+    fam[key], info[key] = float(t_.pvalue), (float(d_.mean()), int((d_ < 0).sum()), float(d_.min()), float(d_.max()))
+    print(f'  {key}: mean difference {d_.mean():.4f} (sd {d_.std(ddof=1):.4f}, range {d_.min():.3f} to {d_.max():.3f}); '
+          f'first lower in {int((d_ < 0).sum())} of 30; paired t {t_.statistic:.3f}, p {t_.pvalue:.4g}')
+gb1 = GradientBoostingRegressor(n_estimators=2000, learning_rate=0.05, max_depth=1, n_iter_no_change=20,
+                                validation_fraction=0.2, random_state=0)
+pr_gb = cross_val_predict(gb1, Xd, yd, cv=kf)
+pr_lr = cross_val_predict(LinearRegression(), Xd, yd, cv=kf)
+cv_lr = cross_val_score(LinearRegression(), Xd, yd, cv=kf, scoring='r2').mean()
+print(f'  diabetes, least squares 10-fold CV R^2 {cv_lr:.3f}')
+assert rnd(float(cv_lr), 3) == 0.484
+se_gb, se_lr = (yd - pr_gb) ** 2, (yd - pr_lr) ** 2
+d7 = se_gb - se_lr
+t7 = ttest_rel(se_gb, se_lr)
+fam['T7'], info['T7'] = float(t7.pvalue), (float(d7.mean()), int((d7 < 0).sum()))
+print(f'  T7: pooled MSE boosted stumps {se_gb.mean():.1f}, least squares {se_lr.mean():.1f}; mean difference {d7.mean():.1f} '
+      f'(sd {d7.std(ddof=1):.1f}); boosting lower for {int((d7 < 0).sum())} of 442; paired t {t7.statistic:.3f}, p {t7.pvalue:.4g}')
+right = {'ada': cross_val_predict(AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estimators=500,
+                                                     random_state=0), Xb, yb, cv=skf) == yb,
+         'rf': cross_val_predict(RandomForestClassifier(500, max_features='sqrt', random_state=0, n_jobs=-1),
+                                 Xb, yb, cv=skf) == yb,
+         'lr': cross_val_predict(make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)), Xb, yb, cv=skf) == yb}
+for k_ in right:
+    print(f'  breast cancer, {k_}: right on {int(right[k_].sum())} of {len(yb)}')
+for key, other in (('T8', 'rf'), ('T9', 'lr')):
+    a_, b_, p_ = mcnemar_exact(right['ada'], right[other])
+    fam[key], info[key] = p_, (a_, b_)
+    print(f'  {key}: AdaBoost right only {a_}, {other} right only {b_}; exact McNemar p {p_:.4g}')
+assert len(fam) == 9
+adj = holm(np.array(list(fam.values())))
+for (key, p_), a_ in zip(fam.items(), adj):
+    print(f'  {key}: p {p_:.4g}, Holm-adjusted {a_:.4g}')
+
+# -- Asserts on the family's results and the remaining page numbers (Dec 2026, after the first run of the block above)
+assert info['T1'] == (144, 26) and info['T2'] == (2243, 192)
+assert info['T3'][1] == 17 and rnd(info['T3'][0], 4) == 0.047
+assert info['T4'][1] == 30 and rnd(info['T4'][0], 3) == -1.893
+assert info['T5'][1] == 0 and rnd(info['T5'][0], 3) == 1.665
+assert info['T6'][1] == 8 and rnd(info['T6'][0], 3) == 0.047
+assert info['T7'][1] == 198 and rnd(se_gb.mean(), 1) == 3350.8 and rnd(se_lr.mean(), 1) == 2987.3
+assert info['T8'] == (15, 6) and info['T9'] == (8, 8)
+assert [int(right[k_].sum()) for k_ in ('ada', 'rf', 'lr')] == [556, 547, 556]
+adj_ = dict(zip(fam, adj))
+assert all(adj_[k_] < 0.001 for k_ in ('T1', 'T2', 'T3', 'T4', 'T5'))
+assert rnd(adj_['T6'], 3) == 0.002 and rnd(adj_['T7'], 3) == 0.003 and rnd(adj_['T8'], 2) == 0.16 and adj_['T9'] == 1.0
+# the diagonal: the single stump's split, the bagged stumps' roots, differences, the minimum's rounds
+assert one.tree_.feature[0] == 1 and rnd(one.tree_.threshold[0], 3) == 0.587
+assert int(round(stump_err * 10000)) == 2585 and int(round(bag_err * 10000)) == 2467
+assert int(round(test_err[-1] * 10000)) == 416
+feat_ = np.array([e.tree_.feature[0] for e in bagst.estimators_])
+thr_ = np.array([e.tree_.threshold[0] for e in bagst.estimators_])
+print(f'  bagged stumps: {int((feat_ == 1).sum())} split on x2 (median threshold {np.median(thr_[feat_ == 1]):.3f}), '
+      f'{int((feat_ == 0).sum())} on x1')
+assert int((feat_ == 1).sum()) == 356 and int((feat_ == 0).sum()) == 44 and rnd(np.median(thr_[feat_ == 1]), 3) == 0.563
+assert rnd(stump_err - bag_err, 4) == 0.0118 and rnd(stump_err - test_err[-1], 4) == 0.2169
+assert [i + 1 for i, v in enumerate(test_err) if abs(v - min(test_err)) < 1e-12] == [95, 97]
+rise_, fall_ = test_err[-1] - min(test_err), test_err[0] - test_err[49]
+assert rnd(rise_, 4) == 0.0126 and rnd(fall_, 4) == 0.224 and fall_ / rise_ > 17
+assert hist['train_err'][52] == 0 and sum(v > 0 for v in hist['train_err'][52:]) == 8
+# the label-noise medians and quartiles (median, lower, upper quartile) as counts of the 10,000 test points
+# times 4: quartiles of 20 counts fall on quarters and halves, so the page gives the halves to five places
+assert [round(v * 40000) for v in iq[('ada_clean', 1000)]] == [2144, 1963, 2422]  # 536, 490.75, 605.5
+assert [round(v * 40000) for v in iq[('ada_noisy', 69)]] == [5840, 4931, 6929]    # 1460, 1232.75, 1732.25
+assert [round(v * 40000) for v in iq[('ada_noisy', 1000)]] == [7962, 7164, 8782]  # 1990.5, 1791, 2195.5
+# Friedman's problem: tree ratios and the rate of 0.01 at its last tree against the minimum
+assert rnd(919 / 349, 1) == 2.6 and rnd(3467 / 349, 1) == 9.9
+print(f"  rate 0.01: last tree minus median-curve minimum {lr_out['0.01']['last'] - lr_out['0.01']['best']:.4f}")
+assert lr_out['0.01']['last'] - lr_out['0.01']['best'] < 0.01
+# In Python block: one training set of 500 from Friedman's problem (seed 11), early stopping
+rng_ = np.random.default_rng(11)
+Xp = rng_.random((500, 10))
+yp = (10 * np.sin(np.pi * Xp[:, 0] * Xp[:, 1]) + 20 * (Xp[:, 2] - 0.5) ** 2 + 10 * Xp[:, 3] + 5 * Xp[:, 4]
+      + rng_.normal(0, 1, 500))
+gbp = GradientBoostingRegressor(n_estimators=3000, learning_rate=0.05, max_depth=3, n_iter_no_change=20,
+                                validation_fraction=0.2, random_state=0).fit(Xp, yp)
+print(f'  In Python block: trees kept by early stopping {gbp.n_estimators_}')
+assert gbp.n_estimators_ == 244
+# Fix round (Dec 2026): the overrun of each rate's last tree past its median curve's minimum, and the rise as a
+# share of the fall on the diagonal data
+assert rnd(2000 / lr_out['0.1']['best_M'], 1) == 5.7 and rnd(5000 / lr_out['0.01']['best_M'], 1) == 1.4
+assert lr_out['0.1']['best_M'] == 349 and lr_out['0.01']['best_M'] == 3467
+assert rnd(100 * rise_ / fall_, 1) == 5.6
+print('Review pass (Dec 2026) checks passed.')
