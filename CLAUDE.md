@@ -318,6 +318,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
 
 ## History
 
+Moved from `mdb42/omniverse-web` (private, archived) to `mdb42/omnipedia` on 2026-12-25. The history was copied with
+`git filter-repo` (an old password and credentials, the owner's email and personal paths removed; every commit kept), so
+commit ids changed: `tools/storage/commit-map.tsv` maps old to new (read by `tools/storage/commitmap.py` for the store
+pointer), and migration 0011 remapped the warehouse's recorded ids.
+
 The tag `archive/sql-wiki` marks the last state with the Azure SQL-backed `/wiki`
 (models, API, seed/migration scripts). Its articles were exported to
 `vault-library/Omnipedia DB Export/`.

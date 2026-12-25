@@ -28,6 +28,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import commitmap  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 if 'app' not in sys.modules:   # a bare package: app/__init__.py would build the whole site
@@ -71,6 +74,7 @@ def sas_expiry(url, now):
 def publication_problems(ptr, tip, now, git=git):
     if ptr is None:
         return ['publication: nothing is published (no pointer in the store)']
+    ptr = dict(ptr, git_commit=commitmap.current(ptr['git_commit']))   # ids from before the move to mdb42/omnipedia
     if ptr['git_commit'] == tip:
         return []
     if git('merge-base', '--is-ancestor', ptr['git_commit'], tip).returncode != 0:

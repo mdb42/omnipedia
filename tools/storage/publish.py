@@ -24,6 +24,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import commitmap  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 if 'app' not in sys.modules:   # a bare package: app/__init__.py would build the whole site
@@ -40,6 +43,7 @@ def git(*args):
 def is_ancestor(a, b):
     """Whether commit a is an ancestor of b. A commit this checkout lacks (a later run published it after this one
     checked out) is fetched once before giving up."""
+    a, b = commitmap.current(a), commitmap.current(b)   # ids from before the move to mdb42/omnipedia
     for attempt in (0, 1):
         r = git('merge-base', '--is-ancestor', a, b)
         if r.returncode in (0, 1):

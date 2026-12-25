@@ -1,7 +1,7 @@
 # Tree migration, release 3 (#376): code, move, structure. Skipped for dates and revision counts.
-bff7d2aeeb9a946592173123c1deeb202779129d  code
-33c99077f325698bba809dc648e0cecb77d4940a  move
-7d270b8b3012c0caaedfaf9e8d93163c21d49fba  structure
+aca2b52edbe347462cdfeac35283700051c77c44  code
+af326f6139292eddf20b86792adb35656ce9ceef  move
+93decf12f3cb76d3dc06bb27f90e963d46864d3f  structure
 # En dash between two people's names (owner, 2026-12-23): punctuation only.
-46dd4b7828422a6c0adb5bd15d3c923a9cc75395  en-dash
-2961d4f2e692798f5639875bfaedbcab74ef68b6  hyphen-concepts
+0f5e6b5ff97e6dc3738a2d92a6cdcd62f628f5fc  en-dash
+786a74bef201c3e0b5201713595bd728379c4420  hyphen-concepts
