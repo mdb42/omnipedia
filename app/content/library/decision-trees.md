@@ -1,5 +1,5 @@
 ---
-title: Tree Models in Practice
+title: Decision Trees
 summary: Single decision trees. A tree as threshold questions cutting the inputs into rectangles, grown greedily, dividing its training data alike under any strictly increasing transformation of an input, with staircase boundaries and bootstrap instability; regression trees, each split a comparison of two means, with cost-complexity pruning chosen by cross-validation; classification trees, the Gini index and entropy as the Brier score and log loss of leaf proportions, and categorical inputs. Running data: breast cancer tumors, diabetes patients, Challenger flights, wines.
 tags: data science, decision trees, regression trees, classification trees, CART, pruning, Gini index, entropy
 type: topic

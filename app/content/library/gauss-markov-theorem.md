@@ -1,7 +1,7 @@
 ---
 title: The Gauss–Markov Theorem
 summary: Why least squares is the best linear unbiased estimator, proved by splitting any unbiased coefficient vector into its projection on the column space and a perpendicular part. The moments of the least squares estimator and the unbiasedness of s squared without normality; the theorem in scalar and matrix form and for estimable functions in rank-deficient designs; the stronger result under normal errors, through the Cramér–Rao bound; Aitken's generalized least squares for correlated or unequal-variance errors, and the exact condition under which ordinary and generalized least squares coincide. A seeded experiment shows what the theorem does not promise once its conditions or its restriction to linear estimators are dropped. Worked problems compare estimators of a slope exactly, compute an expected residual variance, and weigh least squares against generalized least squares for errors whose variance grows with the predictor.
-tags: statistics, linear models, Gauss–Markov theorem, least squares, BLUE, generalized least squares, Aitken, unbiased estimation, Cramér–Rao bound, heteroscedasticity, NHANES, proofs
+tags: statistics, linear models, Gauss–Markov theorem, least squares, BLUE, generalized least squares, Aitken, unbiased estimation, Cramér–Rao bound, heteroscedasticity, proofs
 parent: linear-models
 ---
 
