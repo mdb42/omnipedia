@@ -1,6 +1,6 @@
 ---
 title: Machine Learning
-summary: A collection on classical machine learning: classifiers measured against the Bayes error rate; judging a model by data it has not seen, with held-out sets, cross-validation, the bootstrap and model selection; decision trees; bagging, random forests, boosting and stacking; neural networks from one neuron to the multilayer perceptron; and clustering, outlier detection and dimension reduction without labels. Running data: wines, breast tumors, diabetes patients and seeded simulations with a known truth.
+summary: A collection on classical machine learning, from classifiers judged against the Bayes error and evaluation on unseen data through decision trees, ensembles and neural networks to clustering, outlier detection and dimension reduction, worked on wines, tumors and diabetes patients.
 tags: machine learning, model evaluation, supervised learning, unsupervised learning, decision trees, neural networks, ensembles
 type: topic
 order: 8
