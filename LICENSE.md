@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license covers the code. The page text in `app/content/` is licensed under
-Creative Commons Attribution 4.0 International (CC BY 4.0) unless noted:
-https://creativecommons.org/licenses/by/4.0/ . Quotations remain their authors'.
