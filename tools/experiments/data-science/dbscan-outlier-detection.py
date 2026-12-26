@@ -213,3 +213,91 @@ for eps in (0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5):
 assert wp3 == {0.15: (67, 67, 43), 0.2: (31, 31, 16), 0.25: (19, 19, 6), 0.3: (15, 15, 3),
                0.35: (7, 7, 1), 0.4: (6, 6, 0), 0.5: (1, 1, 0)}
 print('  review pass: all asserts passed')
+
+# ---------------------------------------------------------------- page check (Dec 2026)
+# Every number on the page that the blocks above print, asserted as the page rounds it
+# (half up from the unrounded value), plus the two values the December revision added.
+print('\n== Page check (Dec 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+
+
+def r(x, nd):
+    return float(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# twelve points: kinds, the four distances printed, and the two orders
+assert [kind[k] for k in lab] == ['core'] * 4 + ['border'] + ['core'] * 4 + ['border', 'noise', 'noise']
+assert [len(nb[k]) for k in lab] == [4, 4, 5, 5, 3, 4, 4, 5, 4, 3, 2, 1]
+assert (r(D[lab.index('e'), lab.index('c')], 2), r(D[lab.index('m'), lab.index('e')], 2)) == (1.28, 1.41)
+for order, s_with in ((lab, 'a'), (['f', 'g', 'h', 'i'] + [k for k in lab if k not in 'fghi'], 'f')):
+    idx = [lab.index(k) for k in order]
+    Lt = dict(zip(order, DBSCAN(eps=EPS, min_samples=MINPTS).fit(A[idx]).labels_))
+    assert Lt['s'] == Lt[s_with] and Lt['m'] == Lt['n'] == -1
+
+# moons and rings: the table (ARI to 3 places, clusters, noise) and k-means
+want = {'moons': {0.1: (0.490, 4, 15), 0.15: (0.985, 2, 3), 0.2: (1.000, 2, 0), 0.25: (0.000, 1, 0)},
+        'rings': {0.1: (0.532, 16, 4), 0.15: (1.000, 2, 0), 0.2: (1.000, 2, 0), 0.25: (1.000, 2, 0)}}
+for nm, (Xs, ys) in (('moons', make_moons(400, noise=0.07, random_state=742)),
+                     ('rings', make_circles(400, noise=0.05, factor=0.45, random_state=742))):
+    for eps, (a3, nc, nn) in want[nm].items():
+        dl = DBSCAN(eps=eps, min_samples=4).fit(Xs).labels_
+        assert (r(ari(ys, dl), 3), int(dl.max() + 1), int((dl == -1).sum())) == (a3, nc, nn), (nm, eps)
+    kma = ari(ys, KMeans(2, n_init=10, random_state=0).fit(Xs).labels_)
+    assert r(kma, 3) == {'moons': 0.263, 'rings': -0.002}[nm]
+
+# Old Faithful: scale, k-distances, the Eps table, the chosen setting
+sd = F.std(0, ddof=1)
+assert [r(v, 3) for v in F.mean(0)] == [3.488, 70.897] and [r(v, 3) for v in sd] == [1.141, 13.595]
+assert r(100 * dw.sum() / dd.sum(), 1) == 99.3
+d3s = kd[4]
+assert [r(v, 3) for v in d3s[:8]] == [0.521, 0.493, 0.459, 0.435, 0.421, 0.415, 0.366, 0.314]
+assert r(np.median(d3s), 3) == 0.094
+assert [r(v, 3) for v in (kd[8][0], kd[8][9], np.median(kd[8]))] == [0.617, 0.462, 0.158]
+assert np.all(kd[8] >= kd[4])                            # larger at every rank
+assert [(q['eps'], q['clusters'], q['noise'], q['sizes']) for q in rows] == [
+    (0.15, 7, 43, [125, 74, 10, 7, 6, 4, 3]), (0.2, 3, 16, [162, 90, 4]), (0.25, 3, 6, [168, 93, 5]),
+    (0.3, 3, 3, [168, 96, 5]), (0.35, 2, 1, [175, 96]), (0.4, 2, 0, [175, 97]), (0.5, 1, 0, [272])]
+assert r(100 * 43 / n_f, 0) == 16 and r(100 * 3 / n_f, 1) == 1.1
+assert (ncore, int((L >= 0).sum()) - ncore, int((L == -1).sum())) == (265, 6, 1)
+assert F[L == -1].tolist() == [[2.383, 71.0]]
+means = sorted((r(F[L == c, 0].mean(), 2), r(F[L == c, 1].mean(), 1)) for c in range(2))
+assert means == [(2.03, 54.3), (4.29, 80.0)]
+assert sorted(F[L03 == small].tolist()) == sorted([[3.067, 69.0], [3.367, 66.0], [3.5, 66.0], [3.333, 68.0], [3.417, 64.0]])
+assert sorted(F[L03 == -1].tolist()) == sorted([[3.833, 64.0], [5.1, 96.0], [2.383, 71.0]])
+assert r(ari(km[keep], L[keep]), 3) == 0.985
+assert [int((DBSCAN(eps=EPS_F, min_samples=mp).fit(Z).labels_ == -1).sum()) for mp in (3, 4, 6, 8)] == [1, 1, 2, 8]
+assert all(DBSCAN(eps=EPS_F, min_samples=mp).fit(Z).labels_.max() + 1 == 2 for mp in (3, 4, 6, 8))
+# StandardScaler (divisor n): factor, noise at 0.15 and 0.35, and the In Python block's core count
+assert r(np.sqrt(n_f / (n_f - 1)), 3) == 1.002
+dbn = DBSCAN(eps=0.35, min_samples=4).fit(Zn)
+assert int((DBSCAN(eps=0.15, min_samples=4).fit(Zn).labels_ == -1).sum()) == 44
+assert (int(dbn.labels_.max() + 1), int((dbn.labels_ == -1).sum()), len(dbn.core_sample_indices_)) == (2, 1, 265)
+# label against score: the largest 3-distance belongs to a border point, the noise point has the second
+o3 = np.argsort(-d3)
+assert len(set(np.round(d3[o3[:3]], 12))) == 3                          # no ties at the top
+assert F[o3[0]].tolist() == [5.1, 96.0] and Lf[o3[0]] >= 0 and not core[o3[0]]
+assert F[o3[1]].tolist() == [2.383, 71.0] and Lf[o3[1]] == -1
+assert (r(d3[o3[0]], 3), r(d3[o3[1]], 3)) == (0.521, 0.493)
+print(f'  largest 3-distance {d3[o3[0]]:.4f} (border, {F[o3[0]].tolist()}); second {d3[o3[1]]:.4f} (noise)')
+
+# varying density: noise in the diffuse cluster, merging of the tight pair, the gap
+for eps, (ns, mg) in {0.1: (100, False), 0.15: (100, False), 0.2: (91, False), 0.25: (64, False),
+                      0.3: (37, True), 0.4: (23, True), 0.5: (9, True), 0.6: (8, True), 0.8: (4, True)}.items():
+    Lv = vd[str(eps)]
+    assert int((Lv[yv == 2] == -1).sum()) == ns
+    assert (len(set(Lv[yv == 0]) & set(Lv[yv == 1]) - {-1}) > 0) == mg
+assert r(d_gap, 3) == 0.264 and r(d_gap, 2) == 0.26
+
+# Ester et al. (1996), Table 1 (p. 231): the site's ratios of CLARANS to DBSCAN run time
+t_db = [3.1, 6.7, 11.3, 16.0, 17.8, 24.5, 28.2, 32.7, 41.7]
+t_cl = [758, 3026, 6845, 11745, 18029, 29826, 39265, 60540, 80638]
+ratios = [c / d for c, d in zip(t_cl, t_db)]
+assert (r(ratios[0], 0), r(ratios[-1], 0)) == (245, 1934)
+assert ratios == sorted(ratios)                                         # grows with size
+print(f'  Ester et al. Table 1 ratios: {ratios[0]:.1f} to {ratios[-1]:.1f}')
+# Ester et al.'s own pairing (4-distance plot with MinPts = 4) at Eps 0.35: points left of Eps, and how many are core
+d4 = NearestNeighbors(n_neighbors=5).fit(Z).kneighbors(Z)[0][:, -1]    # 4th nearest other point
+left4 = d4 > EPS_F
+assert (int(left4.sum()), int((left4 & core).sum())) == (10, 3)
+print(f'  4-distance plot, Eps {EPS_F}: {int(left4.sum())} left of Eps, {int((left4 & core).sum())} of them core')
+print('  page check: all asserts passed')
