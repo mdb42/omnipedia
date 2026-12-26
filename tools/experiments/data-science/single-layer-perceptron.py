@@ -97,7 +97,7 @@ for r2 in (0.1, 0.5):
                 b2 = b2 + r2 * (y - yh)
         if e == 0:
             break
-    print(f'learning rate {r2}: final w = {w2}, b = {b2:.2f} (= {r2} x the r = 1 solution)')
+    print(f'learning rate {r2}: final w = {w2}, b = {b2:.2f} ' + (f'(= {r2} x the r = 1 solution)' if r2 == 0.5 else '(not 0.1 x the r = 1 solution: floating-point rounding, see the revision block)'))
 
 
 # ---------------------------------------------------------------- 2. bound
@@ -420,3 +420,181 @@ print(f'review fix: through-origin LP status {res_o.status}; setosa ratios {rs.m
 assert res_o.status == 2 and (Xi > 0).all()
 assert (rnd(rs.min(), 3), rnd(rs.max(), 3), rnd(ro.min(), 3), rnd(ro.max(), 3)) == (0.067, 0.375, 0.244, 0.471)
 print('review fixes: all assertions passed')
+
+# Revision (Dec 2026): paired tests for every comparison the page ranks, and assertions for numbers
+# on the page that the blocks above print without asserting. The family of eight tests below was
+# declared after the accuracies and mistake counts above had been seen.
+print('\n== Revision (Dec 2026)')
+from scipy import stats  # noqa: E402
+
+
+def corrected_resampled_t(d, n_train, n_test):
+    """Nadeau and Bengio (2000, sec. 3): variance of the mean difference over J random splits
+    estimated as (1/J + n_test/n_train) times the sample variance of the J differences; J - 1 df."""
+    d = np.asarray(d, float)
+    J = len(d)
+    t = d.mean() / np.sqrt((1 / J + n_test / n_train) * np.var(d, ddof=1))
+    return t, 2 * stats.t.sf(abs(t), J - 1)
+
+
+def holm(ps):
+    """Holm's step-down adjustment, in the order given."""
+    ps = np.asarray(ps, float)
+    order = np.argsort(ps)
+    adj = np.empty_like(ps)
+    running = 0.0
+    for k, i in enumerate(order):
+        running = max(running, (len(ps) - k) * ps[i])
+        adj[i] = min(1.0, running)
+    return adj
+
+
+n_tr, n_te = 398, 171
+Xtr0, Xte0, ytr0, yte0 = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+assert (len(ytr0), len(yte0), X.shape) == (n_tr, n_te, (569, 30))
+names = ['perceptron', 'averaged perceptron', 'sklearn Perceptron', 'logistic regression']
+A_ = {k: np.array(acc[k]) for k in names}
+family = []
+for a_, b_ in itertools.combinations(names, 2):
+    d = A_[b_] - A_[a_]
+    t, p = corrected_resampled_t(d, n_tr, n_te)
+    cnt = np.rint(d * n_te).astype(int)
+    assert np.allclose(cnt, d * n_te)
+    family.append({'cmp': f'{b_} minus {a_}', 'unit': 'split', 'mean': d.mean(), 'median': float(np.median(d)),
+                   'above': int((cnt > 0).sum()), 'ties': int((cnt == 0).sum()), 'below': int((cnt < 0).sum()),
+                   't': t, 'p': p})
+raw_m = np.array(b_raw['mistakes'])
+cen_m = np.array(b_cen['mistakes'])
+nrm_m = np.array(p2['raw'][6])
+for lab, d in (('iris raw minus centred (mistakes)', raw_m - cen_m),
+               ('iris raw minus normalized raw (mistakes)', raw_m - nrm_m)):
+    t, p = stats.ttest_rel(d.astype(float), np.zeros(len(d)))
+    family.append({'cmp': lab, 'unit': 'order (seed)', 'mean': d.mean(), 'median': float(np.median(d)),
+                   'above': int((d > 0).sum()), 'ties': int((d == 0).sum()), 'below': int((d < 0).sum()),
+                   't': float(t), 'p': float(p)})
+adj = holm([f['p'] for f in family])
+for f, a in zip(family, adj):
+    f['holm'] = float(a)
+    print(f"  {f['cmp']:48s} unit {f['unit']:12s} mean {f['mean']:+.4f} median {f['median']:+.4f} "
+          f"above/ties/below {f['above']}/{f['ties']}/{f['below']}  t {f['t']:+.3f}  p {f['p']:.4g}  Holm {f['holm']:.4g}")
+out['revision_tests'] = family
+F = {f['cmp']: f for f in family}
+lr_p = F['logistic regression minus perceptron']
+assert (lr_p['above'], lr_p['ties'], lr_p['below']) == (26, 3, 1)
+assert rnd(lr_p['median'], 4) == 0.0117 and rnd(lr_p['mean'], 4) == 0.0142
+assert rnd(lr_p['p'], 2) == 0.13 and rnd(lr_p['holm'], 2) == 0.80
+av_p = F['averaged perceptron minus perceptron']
+assert (av_p['above'], av_p['ties'], av_p['below']) == (16, 8, 6) and rnd(av_p['p'], 2) == 0.51
+assert all(f['holm'] > 0.05 for f in family[:6])
+assert rnd(min(f['holm'] for f in family[:6]), 2) == 0.80 and rnd(p_plain_lr := stats.ttest_rel(A_['logistic regression'], A_['perceptron']).pvalue * 1e6, 1) == 3.1
+# AND: mistakes per epoch 2, 3, 3, 2, 1, 0.
+assert [sum(1 for t in trace if t['epoch'] == e and t['yhat'] != t['y']) for e in range(1, 7)] == [2, 3, 3, 2, 1, 0]
+assert all(f['holm'] < 0.001 for f in family[6:])
+rc = F['iris raw minus centred (mistakes)']
+assert (rc['above'], rc['ties'], rc['below']) == (28, 2, 0) and rnd(rc['mean'], 1) == 5.9
+rn = F['iris raw minus normalized raw (mistakes)']
+assert (rn['above'], rn['ties'], rn['below']) == (30, 0, 0)
+# The plain paired t-test, which treats the 30 overlapping splits as independent, for comparison.
+p_plain = stats.ttest_rel(A_['logistic regression'], A_['perceptron']).pvalue
+print(f'  plain paired t-test, logistic regression minus perceptron: p = {p_plain:.2g}')
+assert p_plain < 1e-5
+
+# Numbers on the page printed above without an assert.
+seto, oth = Xi[iris.target == 0], Xi[iris.target != 0]
+assert (seto[:, 0].max(), seto[:, 1].max(), oth[:, 0].min(), oth[:, 1].min()) == (1.9, 0.6, 3.0, 1.0)
+assert oth[:, 0].max() == 6.9
+assert (rnd(mu[0], 3), rnd(mu[1], 3)) == (3.758, 1.199)
+assert rnd(b_raw['bound'] / b_cen['bound'], 1) == 10.0
+assert rnd(b_cen['R'] / b_raw['R'], 2) == 0.47
+w_xor, b_xor, e_xor = np.zeros(2), 0.0, []
+for _ in range(1000):
+    e = 0
+    for x_, yv in zip(X_and, y_xor):
+        yh = int(w_xor @ x_ + b_xor >= 0)
+        if yh != yv:
+            e += 1
+            w_xor = w_xor + (yv - yh) * x_
+            b_xor = b_xor + (yv - yh)
+    e_xor.append(e)
+assert e_xor[:2] == [3, 3] and all(e == 4 for e in e_xor[2:])
+assert out['bc']['separable'] == 30
+bm = out['bc_margin']
+assert (rnd(bm['R'], 2), rnd(bm['gamma'], 4)) == (19.77, 0.0565)
+tl = np.array(out['bc']['train_errs_last'])
+assert (np.median(tl), tl.min(), tl.max()) == (7.5, 0, 13)
+c0 = out['bc']['curve0']
+assert c0[0] == 23 and (min(c0[5:]), max(c0[5:])) == (1, 15) and len(c0) == 100
+tab = {'perceptron': (0.9649, 0.9532, 0.9708, 0.9298), 'averaged perceptron': (0.9708, 0.9591, 0.9766, 0.9298),
+       'sklearn Perceptron': (0.9649, 0.9532, 0.9708, 0.9181),
+       'logistic regression': (0.9766, 0.9708, 0.9825, 0.9532)}
+for k, (m_, q1_, q3_, lo_) in tab.items():
+    s_ = summary[k]
+    assert (rnd(s_['median'], 4), rnd(s_['q1'], 4), rnd(s_['q3'], 4), rnd(min(s_['all']), 4)) == (m_, q1_, q3_, lo_), k
+assert rnd(out['update_example']['z'], 1) == 0.2 and rnd(out['update_example']['p'], 4) == 0.5498
+assert rnd(1 - out['update_example']['p'], 4) == 0.4502
+# Learning rate from zero weights. In exact arithmetic (fractions) any r gives the same 11 mistakes and
+# r times the r = 1 weights; in double precision r = 0.5 does too (exact in binary), but r = 0.1 does
+# not: rounding leaves z slightly below 0 at (1, 0) in epoch 4, where the exact z is 0, and the run ends
+# after 8 mistakes in 4 epochs. (The section 1 print label says so.)
+from fractions import Fraction  # noqa: E402
+
+
+def and_run(r2):
+    w2, b2, m2, first = [0 * r2, 0 * r2], 0 * r2, 0, None
+    for ep in range(1, 21):
+        e = 0
+        for (x1_, x2_), yv in zip([(0, 0), (0, 1), (1, 0), (1, 1)], y_and.tolist()):
+            z_ = w2[0] * x1_ + w2[1] * x2_ + b2
+            if ep == 4 and (x1_, x2_) == (1, 0):
+                first = z_
+            yh = int(z_ >= 0)
+            if yh != yv:
+                e += 1
+                w2 = [w2[0] + r2 * (yv - yh) * x1_, w2[1] + r2 * (yv - yh) * x2_]
+                b2 = b2 + r2 * (yv - yh)
+        m2 += e
+        if e == 0:
+            return w2, b2, m2, ep, first
+    raise RuntimeError
+
+
+for r2 in (Fraction(1, 10), Fraction(1, 2), 0.5):
+    w2, b2, m2, ep2, _ = and_run(r2)
+    assert (m2, ep2) == (11, 6) and w2 == [2 * r2, 1 * r2] and b2 == -3 * r2, r2
+w2, b2, m2, ep2, z4 = and_run(0.1)
+print(f'r = 0.1 in double precision: {m2} mistakes, {ep2} epochs, w = {w2}, b = {b2!r}; z at (1, 0) in epoch 4 = {z4!r}')
+assert (m2, ep2) == (8, 4) and -1e-16 < z4 < 0 and rnd(z4 * 1e17, 1) == -2.8
+assert np.allclose(w2, [0.2, 0.1]) and np.isclose(b2, -0.2) and b2 != -0.2
+# The In Python snippet (scikit-learn 1.6.1 defaults; random_state=0 is also the default).
+clf_ = Perceptron(random_state=0).fit(Xi, (iris.target == 0).astype(int))
+assert clf_.score(Xi, (iris.target == 0).astype(int)) == 1.0
+assert int((tl > 0).sum()) == 26
+# Every run stayed below half its bound; the closest is AND (22 of 51).
+ratios = [b_and['max'] / b_and['bound'], b_raw['max'] / b_raw['bound'], b_cen['max'] / b_cen['bound'],
+          max(p2['raw'][6]) * p2['raw'][0] ** 2, max(p2['centred'][6]) * p2['centred'][0] ** 2,
+          bm['mistakes'] / bm['bound']] + [p3[c][6] / p3[c][2] for c in p3]
+assert max(ratios) < 0.5 and max(ratios) == ratios[0]
+assert rnd(bm['mistakes'] / bm['bound'], 2) == 0.01
+# The NumPy function of the In Python section, on the raw iris petals with seed 0.
+
+
+def perceptron_snippet(X_, y_, epochs=100, seed=0):
+    Xa = np.column_stack([X_, np.ones(len(y_))])
+    w_ = np.zeros(Xa.shape[1])
+    rng_s = np.random.default_rng(seed)
+    for _ in range(epochs):
+        mistakes = 0
+        for i in rng_s.permutation(len(y_)):
+            if y_[i] * (Xa[i] @ w_) <= 0:
+                w_ += y_[i] * Xa[i]
+                mistakes += 1
+        if mistakes == 0:
+            break
+    return w_
+
+
+w_snip = perceptron_snippet(Xi, yi)
+assert np.allclose(w_snip, [-0.8, -1.6, 4.0]) and np.allclose(w_snip, out['iris_w_seed0'])
+# Fix round: the smallest unadjusted p of the six classifier pairs.
+assert rnd(min(f['p'] for f in family[:6]), 2) == 0.13 and min(family[:6], key=lambda f: f['p']) is lr_p
+print('revision: all assertions passed')

@@ -11,7 +11,7 @@
    the single linear map W1 W2 (largest difference).
 4. Parameter counts: the 784-256-128-10 network of James et al. (2021, Section 10.2), its
    multinomial logistic regression comparison (785 x 9), and the 13-16-3 network for the wine data
-   used later in the topic.
+   (the multilayer-perceptron article's).
 Writes data/introduction-to-neural-networks.json for tools/figures/introduction-to-neural-networks.py.
 
 Run: python tools/experiments/data-science/introduction-to-neural-networks.py
@@ -183,3 +183,28 @@ for x1 in (0, 1):
         hh = int(step(x1 + x2 - 1.5))
         assert int(step(x1 + x2 - 2 * hh - 0.5)) == (x1 ^ x2)
 print('review fix: one hidden unit with skip connections computes XOR')
+
+# ---------------------------------------------------------------- ML part 5 revision (Dec 2026)
+print('\n== Revision checks (Dec 2026)')
+n_benign = int((y == 0).sum())
+print(f'benign {n_benign} of {len(y)}: all-benign accuracy {n_benign / len(y):.4f}')
+assert n_benign == 357 and rnd(100 * n_benign / len(y), 1) == 62.7 and rnd(100 * acc, 1) == 89.1
+md = LogisticRegression(penalty=None).fit(X, y)          # default tolerance, no penalty
+ml2 = LogisticRegression().fit(X, y)                     # default L2 penalty, C = 1.0
+print('default tol, no penalty: weights', np.round(md.coef_[0], 4),
+      '; default L2: weights', np.round(ml2.coef_[0], 4), 'accuracy', round(ml2.score(X, y), 4))
+assert (rnd(md.coef_[0][0], 4), rnd(md.coef_[0][1], 4)) == (3.7183, 0.9367)
+assert (rnd(ml2.coef_[0][0], 4), rnd(ml2.coef_[0][1], 4)) == (3.3364, 0.8767)
+assert int(round(ml2.score(X, y) * len(y))) == 507
+assert np.abs(two - one).max() < 9e-16
+print(f'P1 spacing in sds of radius: {ln9 / w[0]:.4f}')
+assert rnd(ln9 / w[0], 2) == 0.59
+assert 785 * 10 == 7850 and rnd(235146 / 7065, 2) == 33.28 and round(235146 / 7850) == 30
+assert 569 - int(round(acc * len(y))) == 62
+# Fix round: tumor values on the page, and the two penalized/unpenalized disagreements.
+assert Xraw[0].tolist() == [17.99, 10.38] and Xraw[19].tolist() == [13.54, 14.36]
+assert (rnd(X[0, 0], 4), rnd(X[0, 1], 4)) == (1.0971, -2.0733)
+n_diff = int((ml2.predict(X) != m.predict(X)).sum())
+print(f'decisions differing between the default-L2 fit and the maximum likelihood fit: {n_diff}')
+assert n_diff == 2
+print('revision checks: all assertions passed')
