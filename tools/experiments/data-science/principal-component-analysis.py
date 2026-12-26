@@ -253,3 +253,77 @@ assert [rh(v, 2) for v in sorted(ang, reverse=True)] == [8.72, 1.2]
 assert rh(abs(V[-1, 0]), 3) == 0.287 and rh(abs(Ve[-1, 0]), 3) == 0.174
 assert kp == 5 and rh(abs(Ve[-1, kp]), 3) == 0.652 and rh(abs(Te[0, kp]), 2) == 7.53 and rh(share1, 2) == 0.44
 print('  review pass: all asserts passed')
+
+# ---------------------------------------------------------------- page check (Dec 2026)
+# Appended in the Machine Learning revision: asserts the numbers the page prints from sections 1 to 7,
+# rounded as printed (half up, from unrounded values), plus the eigenvalue drops and the condition numbers.
+print('\n== Page check (Dec 2026)')
+assert (n, p) == (178, 13) and [int((y == c).sum()) for c in range(3)] == [59, 71, 48]
+assert p * (p - 1) // 2 == 78
+# 1. two inputs
+assert [rh(v, 4) for v in (mu[i_tp], mu[i_fl], sd[i_tp], sd[i_fl])] == [2.2951, 2.0293, 0.6259, 0.9989]
+assert rh(r, 4) == 0.8646 and rh(r, 3) == 0.865
+assert [rh(v, 4) for v in ev2] == [1.8646, 0.1354] and [rh(v, 3) for v in ev2] == [1.865, 0.135]
+assert rh(ev2[0] / 2 * 100, 1) == 93.2 and rh(ev2[1] / 2 * 100, 1) == 6.8
+assert abs(varproj[0] - 1) < 1e-12 and abs(varproj[45] - ev2[0]) < 1e-12 and abs(varproj[135] - ev2[1]) < 1e-12
+assert list(xw) == [2.8, 3.06] and [rh(v, 4) for v in zw] == [0.8067, 1.0319]
+assert [rh(v, 4) for v in sc] == [1.3001, 0.1592] and [rh(v, 2) for v in sc] == [1.3, 0.16]
+assert [rh(v, 4) for v in scores2.var(0, ddof=1)] == [1.8646, 0.1354] and abs(np.corrcoef(scores2.T)[0, 1]) < 1e-12
+# 2. all thirteen
+assert [rh(v, 3) for v in ev] == [4.706, 2.497, 1.446, 0.919, 0.853, 0.642, 0.551, 0.348, 0.289, 0.251, 0.226, 0.169, 0.103]
+assert abs(ev.sum() - 13) < 1e-12
+assert [rh(v, 3) for v in pve[:5]] == [0.362, 0.192, 0.111, 0.071, 0.066]
+assert [rh(v, 3) for v in cum[:5]] == [0.362, 0.554, 0.665, 0.736, 0.802]
+assert [rh(cum[j] * 100, 1) for j in (1, 4, 7)] == [55.4, 80.2, 92.0]
+assert [rh(pve[j] * 100, 1) for j in (0, 1, 12)] == [36.2, 19.2, 0.8]
+assert int((ev > 1).sum()) == 3 and [int(np.argmax(cum >= t) + 1) for t in (0.7, 0.8, 0.9)] == [4, 5, 8]
+assert sorted(round(float(R[jf, j]), 3) for j in range(p) if j != jf and abs(R[jf, j]) > 0.65) == [0.653, 0.787, 0.865]
+table = {'alcohol': (0.144, 0.484, 0.313, 0.764), 'malic acid': (-0.245, 0.225, -0.532, 0.355),
+         'ash': (-0.002, 0.316, -0.004, 0.499), 'alcalinity of ash': (-0.239, -0.011, -0.519, -0.017),
+         'magnesium': (0.142, 0.300, 0.308, 0.473), 'total phenols': (0.395, 0.065, 0.856, 0.103),
+         'flavanoids': (0.423, -0.003, 0.917, -0.005), 'nonflavanoid phenols': (-0.299, 0.029, -0.648, 0.045),
+         'proanthocyanins': (0.313, 0.039, 0.680, 0.062), 'color intensity': (-0.089, 0.530, -0.192, 0.837),
+         'hue': (0.297, -0.279, 0.644, -0.441), 'OD280/OD315': (0.376, -0.164, 0.816, -0.260),
+         'proline': (0.287, 0.365, 0.622, 0.577)}
+for j, nm in enumerate(names):
+    assert tuple(rh(v, 3) for v in (V[j, 0], V[j, 1], corr[j, 0], corr[j, 1])) == table[nm], nm
+assert sorted(nm for j, nm in enumerate(names) if corr[j, 0] > 0.8) == ['OD280/OD315', 'flavanoids', 'total phenols']
+assert abs((corr[:, 0] ** 2).sum() - ev[0]) < 1e-12
+drops = -np.diff(ev)
+print('  eigenvalue drops', [rh(v, 3) for v in drops])
+assert [rh(v, 2) for v in drops[:3]] == [2.21, 1.05, 0.53] and rh(drops[3:].max(), 2) == 0.21
+# 3. SVD (U was reused by worked problem 2, so the decomposition is recomputed)
+U3, d3, _ = np.linalg.svd(Z, full_matrices=False)
+assert [rh(v, 3) for v in d3[:3]] == [28.861, 21.023, 15.999] and rh(d3[-1], 3) == 4.278
+assert np.abs(d3 ** 2 / (n - 1) - ev).max() < 1e-12
+assert np.abs(U3 * d3 * np.sign(((U3 * d3) * T).sum(0)) - T).max() < 1e-13
+kappa = d3[0] / d3[-1]
+print(f'  condition number of Z {kappa:.3f}; of Z^T Z {kappa ** 2:.2f}; eigenvalue ratio {ev[0] / ev[-1]:.2f}')
+assert rh(kappa, 2) == 6.75 and rh(kappa ** 2, 1) == 45.5 and abs(kappa ** 2 - ev[0] / ev[-1]) < 1e-9
+# 4. reconstruction
+for M, val in ((2, 0.4459), (5, 0.1984)):
+    Zm = T[:, :M] @ V[:, :M].T
+    assert rh(((Z - Zm) ** 2).sum() / tss, 4) == val and abs(((Z - Zm) ** 2).sum() / tss - (1 - cum[M - 1])) < 1e-12
+assert rh(cum[1], 4) == 0.5541
+# 5. unscaled
+var = sd ** 2
+assert rh(var[-1], 1) == 99166.7 and rh(var[4], 1) == 204.0 and np.sort(var)[-3] < 11.2 and rh(np.sort(var)[-3], 1) == 11.2
+assert rh(var[-1] / var.sum() * 100, 2) == 99.77
+assert rh(pu.explained_variance_ratio_[0] * 100, 1) == 99.8 and rh(pu.explained_variance_ratio_[1] * 100, 2) == 0.17
+assert rh(abs(pu.components_[0, -1]), 4) == 0.9998 and int(np.argmax(np.abs(pu.components_[1]))) == 4
+# 6. scikit-learn
+assert [rh(v, 4) for v in ps.explained_variance_[:3]] == [4.7324, 2.5111, 1.4542] and rh(n / (n - 1), 5) == 1.00565
+assert np.allclose(ps.explained_variance_ / ev, n / (n - 1)) and rh(ps.explained_variance_.sum(), 3) == 13.073
+assert [rh(v, 4) for v in ps.explained_variance_ratio_[:3]] == [0.362, 0.1921, 0.1112]
+assert [int(np.sign(ps.components_[k] @ V[:, k])) for k in (0, 1)] == [1, 1]
+# 7. cultivar means
+assert [[rh(v, 2) for v in T[y == c, :2].mean(0)] for c in range(3)] == [[2.28, 0.97], [-0.04, -1.64], [-2.74, 1.24]]
+# k-means (k = 3, k-means++ starts, n_init = 20, random_state = 0, as introduction-to-unsupervised-learning runs it)
+# on the first two correlation-matrix component scores, against the cultivars (used only to check the clustering)
+from sklearn.cluster import KMeans  # noqa: E402
+from sklearn.metrics import adjusted_rand_score  # noqa: E402
+
+ari2 = adjusted_rand_score(y, KMeans(3, n_init=20, random_state=0).fit(T[:, :2]).labels_)
+print(f'  k-means, k = 3, on the first two scores: ARI with the cultivars {ari2:.3f}')
+assert rh(ari2, 3) == 0.895
+print('  page check: all asserts passed')

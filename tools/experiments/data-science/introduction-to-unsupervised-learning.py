@@ -17,6 +17,8 @@ with the cultivar set aside and used only afterwards, to check what was found.
    most extreme wine unusual (its largest standardized values).
 5. Stability: k-means with k = 3 on 50 bootstrap resamples (seeds 0-49), ARI between each
    resample's clustering and the full-data clustering on the resampled wines.
+6. Appended checks (Dec 2026): the PCA shares and cultivar means, the WCSS drops, the raw clusters as proline
+   bands, the isolated wines on the map, resample-by-resample stability counts, and every headline number as printed.
 Writes data/introduction-to-unsupervised-learning.json for tools/figures/introduction-to-unsupervised-learning.py.
 
 Run: python tools/experiments/data-science/introduction-to-unsupervised-learning.py
@@ -268,3 +270,122 @@ assert silhouette_samples(toy, np.array([0, 0, 0, 1]))[3] == 0
 # masking rule: a member of a group of g points has g - 1 others, so its k-th neighbor leaves the group iff k >= g
 assert set(tops[3]) == base5 and not ({70, 96} <= set(tops[2]))
 print('  review pass: all asserts passed')
+
+# ---------------------------------------------------------------- revision checks (Dec 2026)
+print('\n== Revision checks (Dec 2026)')
+
+# share of the total variance in each of the first two components (correlation-matrix PCA)
+pve = ev[:2] / p
+print(f'  PVE of PC1 and PC2: {pve[0]:.4f}, {pve[1]:.4f}')
+assert [r1(100 * v, 1) for v in pve] == [36.2, 19.2] and r1(100 * pve.sum(), 1) == 55.4
+# cultivar means on the first component: cultivar 2 lies between the other two
+pc1 = [float(T[y == c, 0].mean()) for c in range(3)]
+print('  mean PC1 score by cultivar:', [round(v, 2) for v in pc1])
+assert pc1[0] > pc1[1] > pc1[2] and [r1(v, 2) for v in pc1] == [2.28, -0.04, -2.74]
+
+# drops in the best WCSS from k - 1 to k clusters (k = 1: the total sum of squares), from unrounded values
+drops = {k: (tss if k == 2 else best[k - 1]) - best[k] for k in range(2, 9)}
+print('  drops in the best WCSS:', {k: round(float(v), 3) for k, v in drops.items()})
+assert [r1(v, 0) for v in drops.values()] == [652, 379, 102, 74, 62, 61, 50]
+assert r1(tss, 1) == 2301.0
+# the 20-start excess over the best WCSS does not rise at every step; it is largest at k = 8
+exc = {k: w20[k] - best[k] for k in range(2, 9)}
+assert exc[6] < exc[5] and max(exc, key=exc.get) == 8
+
+# the raw-data clustering is three bands of proline
+pr = names.index('proline')
+lab_raw = km(X, 3).labels_
+lab_pro = km(X[:, [pr]], 3).labels_
+bands = sorted((float(X[lab_raw == c, pr].min()), float(X[lab_raw == c, pr].max())) for c in range(3))
+print(f'  raw k = 3 against k-means on proline alone: ARI {ari(lab_raw, lab_pro):.3f}; proline ranges {bands}')
+assert ari(lab_raw, lab_pro) == 1.0 and bands == [(278.0, 590.0), (600.0, 937.0), (970.0, 1680.0)]
+
+# the five most isolated wines on the two-component map
+share = (T ** 2).sum(1) / (Z ** 2).sum(1)      # share of squared standardized distance from the mean in the PC1-PC2 plane
+D2 = np.sort(cdist(T, T), 1)[:, 5]              # distance to the 5th nearest other wine on the map
+top5 = [int(j) for j in order[:5]]
+rank2 = {j: int((D2 > D2[j]).sum()) + 1 for j in top5}
+print(f'  share in the plane: median {np.median(share):.3f}; five most isolated wines (13-D):',
+      {j + 1: (round(float(share[j]), 3), rank2[j]) for j in top5}, '(share, rank of map distance of 178)')
+assert [j + 1 for j in top5] == [122, 70, 96, 74, 111]
+assert r1(np.median(share), 3) == 0.599 and [r1(share[j], 3) for j in top5] == [0.049, 0.190, 0.204, 0.229, 0.149]
+assert [rank2[j] for j in top5] == [114, 62, 61, 72, 73]
+# wine 79's magnesium, 136, is the fourth highest and not tied
+assert (X[:, mg] > 136).sum() == 3 and (X[:, mg] == 136).sum() == 1
+
+# bootstrap stability: the stored medians, and paired tests over the 50 resamples (unit: resample, seeds 0-49)
+idxs = [np.random.default_rng(s).integers(0, n, n) for s in range(50)]
+
+
+def stab(D, k, ref):
+    return np.array([ari(ref[idx], km(D[idx], k, s).labels_) for s, idx in enumerate(idxs)])
+
+
+S20 = {k: stab(Z, k, km(Z, k).labels_) for k in (2, 3, 4, 5)}
+SB = {k: stab(Z, k, km(Z, k, n_init=1000).labels_) for k in (2, 3, 4, 5)}
+Sraw = stab(X, 3, km(X, 3).labels_)
+assert [r1(np.median(S20[k]), 3) for k in (2, 3, 4, 5)] == [0.748, 0.945, 0.750, 0.708]
+assert [r1(np.median(SB[k]), 3) for k in (2, 3, 4, 5)] == [0.652, 0.945, 0.806, 0.719]
+assert r1(np.median(Sraw), 3) == 0.982 and r1(Sraw.min(), 3) == 0.381 and r1(S20[3].min(), 3) == 0.828
+fam = [('k=3 vs 2, 20-start ref', S20[3], S20[2]), ('k=3 vs 4, 20-start ref', S20[3], S20[4]),
+       ('k=3 vs 5, 20-start ref', S20[3], S20[5]), ('k=3 vs 2, best ref', SB[3], SB[2]),
+       ('k=3 vs 4, best ref', SB[3], SB[4]), ('k=3 vs 5, best ref', SB[3], SB[5]),
+       ('raw vs standardized, k=3', Sraw, S20[3])]
+# Resamples of one dataset are not independent samples: these counts describe the bootstrap distribution and carry
+# no p-value, whose size would depend on the number of resamples.
+for nm, a, b in fam:
+    d = a - b
+    print(f'    {nm}: first higher {(d > 0).sum()}, lower {(d < 0).sum()}, tied {(d == 0).sum()}')
+d = Sraw - S20[3]
+assert ((d > 0).sum(), (d < 0).sum(), (d == 0).sum()) == (28, 17, 5)
+d = S20[3] - S20[2]
+assert ((d > 0).sum(), (d < 0).sum(), (d == 0).sum()) == (33, 13, 4)
+print('  revision checks: all asserts passed')
+
+# headline numbers of sections 1-5 and the worked problems, rounded as the page prints them
+tab_of = lambda lab: sorted([int(((lab == c) & (y == t)).sum()) for t in range(3)] for c in range(3))
+assert tab_of(lab_raw) == sorted([[46, 1, 0], [0, 50, 19], [13, 20, 29]])
+assert tab_of(lab_std) == sorted([[59, 3, 0], [0, 65, 0], [0, 3, 48]])
+# the raw clusters pair with the proline bands by size: 47 wines (cultivar 1 cluster) 970-1,680, 69 wines 278-590, 62 wines 600-937
+assert sorted((int((lab_raw == c).sum()), float(X[lab_raw == c, pr].min())) for c in range(3)) == [(47, 970.0), (62, 600.0), (69, 278.0)]
+assert r1(ari(y, lab_raw), 3) == 0.371 and r1(ari(y, lab_std), 3) == 0.897
+rl = relabel(lab_std, y)
+assert int((rl == y).sum()) == 172 and set(y[rl != y].tolist()) == {1}
+assert r1(sd[pr], 1) == 314.9 and names[int(np.argmin(sd))] == 'nonflavanoid phenols' and r1(sd.min(), 3) == 0.124
+assert [r1(r['wcss'], 1) for r in rows] == [1649.4, 1270.7, 1168.7, 1095.2, 1033.6, 972.1, 921.7]
+assert [r1(r['sil'], 3) for r in rows] == [0.259, 0.285, 0.260, 0.233, 0.196, 0.202, 0.204]
+for j, (a_, others, s_) in {0: (3.148, [5.707, 6.746], 0.448), 71: (4.763, [6.482, 4.655], -0.023)}.items():
+    own = lab_std[j]
+    aa = Dm[j, (lab_std == own) & (np.arange(n) != j)].mean()
+    bb = [Dm[j, lab_std == c].mean() for c in range(3) if c != own]
+    assert r1(aa, 3) == a_ and [r1(v, 3) for v in bb] == others and r1(sil[j], 3) == s_
+assert int((sil < 0).sum()) == 7 and int(np.argmin(sil)) == 71 and y[71] == 1
+assert r1(ari(y, lab2), 3) == 0.895 and r1(ari(lab_std, lab2), 3) == 0.932
+assert r1(np.median(Ds), 3) == 2.302 and r1(np.quantile(Ds, 0.9), 3) == 3.246
+assert [r1(Ds[j], 3) for j in top5] == [5.072, 4.826, 4.678, 4.396, 4.365]
+ztab = {122: {'ash': 3.15, 'flavanoids': 3.05, 'alcalinity of ash': 2.70},
+        70: {'magnesium': 3.59, 'ash': -2.25, 'nonflavanoid phenols': -1.78},
+        96: {'magnesium': 4.36, 'proanthocyanins': 2.95},
+        74: {'alcalinity of ash': 3.15, 'magnesium': 2.75},
+        111: {'proanthocyanins': 3.48, 'ash': -1.99, 'alcohol': -1.90}}
+for wn, zs in ztab.items():
+    lead = [names[t] for t in np.argsort(-np.abs(Z[wn - 1]))[:len(zs)]]
+    assert lead == list(zs) and all(r1(Z[wn - 1, names.index(nm)], 2) == v for nm, v in zs.items())
+assert X[95, mg] == 162 and X[121, names.index('flavanoids')] == 5.08 and X[121, names.index('ash')] == 3.23
+q = lambda v: [r1(np.quantile(v, 0.25), 3), r1(np.quantile(v, 0.75), 3)]
+assert q(S20[3]) == [0.907, 0.983] and q(S20[2]) == [0.422, 0.977] and q(S20[4]) == [0.694, 0.802]
+assert q(S20[5]) == [0.639, 0.776] and q(Sraw) == [0.945, 1.0]
+assert [((SB[3] - SB[k]) > 0).sum() for k in (2, 4, 5)] == [38, 44, 50]
+assert [((S20[3] - S20[k]) > 0).sum() for k in (4, 5)] == [49, 48]
+# worked problem 1: the 20-start excess and the split check, as printed
+assert [r1(exc[k], 1) for k in range(2, 9)] == [0.2, 0.0, 5.4, 7.1, 5.0, 9.3, 17.5]
+assert (r1(old, 3), r1(new, 3), r1(old - drop, 3)) == (558.697, 529.963, 530.405)
+assert tab_of(lab3)[0] == [0, 3, 48] and int((lab3 == 0).sum()) == 65 and set(y[lab3 == 0].tolist()) == {1}
+# fix round: the five most isolated wines are all cultivar 2; 20 runs fall short for six of seven k;
+# silhouette margins of k = 3 over k = 2 and k = 4; the share of wines a bootstrap sample leaves out on average
+assert all(y[j] == 1 for j in top5)
+assert sum(w20[k] - best[k] > 1e-6 for k in range(2, 9)) == 6
+sil_k = {r['k']: r['sil'] for r in rows}
+assert r1(sil_k[3] - sil_k[2], 3) == 0.026 and r1(sil_k[3] - sil_k[4], 3) == 0.025
+assert r1((1 - 1 / n) ** n, 3) == 0.367 and n == 178
+print('  headline numbers: all asserts passed')

@@ -97,7 +97,8 @@
     "bartlett-2013-lecture-24-relative-efficiency-tests": "van-der-vaart-1998-asymptotic-statistics",
     "duchi-2021-asymptotic-testing-basics-relative-efficiencies-lecture": "van-der-vaart-1998-asymptotic-statistics",
     "o-dwyer-2026-minimal-model-forest-after-neutral-theory": "schwartz-2026-minimal-model-forest-after-neutral-theory",
-    "the-metr-study-of-experienced-open-source-developers-2025-newsletter-article-cited-67-pull-request": "becker-2025-measuring-impact-early-2025-ai-experienced"
+    "the-metr-study-of-experienced-open-source-developers-2025-newsletter-article-cited-67-pull-request": "becker-2025-measuring-impact-early-2025-ai-experienced",
+    "scikit-learn-developers-2026-sklearn-decomposition-pca": "scikit-learn-developers-2025-sklearn-decomposition-pca"
   },
   "verified": {
     "angeline-1996-investigation-into-sensitivity-genetic-programming-frequency": {
@@ -457,6 +458,10 @@
     "coppersmith-1999-partitioning-nominal-attributes-decision-trees": {
       "reason": "Cited only by Classification Trees until its revision of December 2026. Springer refused automated access and no readable copy was found, so the paper could not be reread; the claim it supported now rests on Hastie, Tibshirani and Friedman (2009). It may return once the paper is read in a browser.",
       "date": "2026-12-24"
+    },
+    "horn-1965-rationale-test-number-factors-factor-analysis": {
+      "reason": "Cited only by the Principal Component Analysis page for an open question about parallel analysis; the page's revision of December 2026 folded the open question into a stated limit and dropped the reference, which had not been consulted.",
+      "date": "2026-12-26"
     }
   }
 }

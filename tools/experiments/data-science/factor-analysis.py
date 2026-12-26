@@ -345,3 +345,86 @@ for col, nm in ((2, 'spatial'), (1, 'speed')):
     print(f'    capitals {nm} loading set to 0: speed-spatial correlation of the estimates {cw:.3f}')
     assert rh(cw, 3) == {'spatial': 0.051, 'speed': 0.055}[nm]
 print('  review pass: all asserts passed')
+
+# ---------------------------------------------------------------- Library revision (Dec 2026)
+# Asserts the page's remaining printed values, rounded half up from the unrounded results.
+print('\n== Library revision (Dec 2026)')
+assert n == 301 and school.count('Pasteur') == 156 and school.count('Grant-White') == 145
+blocks = {'spatial': [0, 1, 2], 'verbal': [3, 4, 5], 'speed': [6, 7, 8]}
+for bname, (lo, hi) in {'verbal': (0.70, 0.73), 'speed': (0.34, 0.49), 'spatial': (0.30, 0.44)}.items():
+    w = [R[i, j] for k, i in enumerate(blocks[bname]) for j in blocks[bname][k + 1:]]
+    assert rh(min(w), 2) == lo and rh(max(w), 2) == hi, bname
+assert rh(max(R[i, j] for i in blocks['verbal'] for j in blocks['speed']), 2) == 0.23
+between = [(i, j) for i in range(p) for j in range(i + 1, p) if not any(i in b and j in b for b in blocks.values())]
+high = [(i, j) for i, j in between if R[i, j] >= 0.25]
+print(f'  between-block correlations: {len(between)}, below 0.25: {len(between) - len(high)}, '
+      f'the rest: {[(short[i], short[j]) for i, j in high]}')
+assert len(between) == 27 and len(high) == 5 and all({0, 8} & {i, j} for i, j in high)
+neg = [(short[i], short[j], R[i, j]) for i, j in zip(*np.triu_indices(p, 1)) if R[i, j] < 0]
+assert len(neg) == 1 and neg[0][:2] == ('cubes', 'addition') and rh(neg[0][2], 3) == -0.076
+assert round(float(dH[i_, j_]), 2) == 0.19 and (short[i_], short[j_]) == ('cubes', 'lozenges')
+assert int((np.abs(dH[np.triu_indices(p, 1)]) > 0.05).sum()) == 2
+# one factor by hand, and the ML fit to the three verbal tests
+assert [rh(v, 4) for v in (rab, rac, rbc)] == [0.7332, 0.7045, 0.7200]
+assert [rh(v, 4) for v in lam.values()] == [0.8470, 0.8656, 0.8317]
+assert [rh(v * v, 4) for v in lam.values()] == [0.7174, 0.7493, 0.6918]
+assert [rh(1 - v * v, 4) for v in lam.values()] == [0.2826, 0.2507, 0.3082]
+assert [rh(v, 4) for v in np.abs(fa1.components_[0])] == [rh(v, 4) for v in lam.values()]
+assert [rh(v, 4) for v in fa1.noise_variance_] == [rh(1 - v * v, 4) for v in lam.values()]
+assert [rh(v, 3) for v in ev[:4]] == [3.217, 1.637, 1.366, 0.699]
+# the table of fits: F, degrees of freedom, residuals; parameter counts
+tabF = {1: (1.036, 27, 0.450, 0.160), 2: (0.433, 19, 0.216, 0.085), 3: (0.076, 12, 0.042, 0.019),
+        4: (0.017, 6, 0.023, 0.010)}
+for m, (Fv, dfv, mx, rms) in tabF.items():
+    off = fits[m]['res'][~np.eye(p, dtype=bool)]
+    Fm = wp[m]['F']
+    assert rh(Fm, 3) == Fv and ((p - m) ** 2 - (p + m)) // 2 == dfv, m
+    assert rh(np.abs(off).max(), 3) == mx and rh(np.sqrt((off ** 2).mean()), 3) == rms, m
+assert p * 3 + p - 3 == 33 and p * (p + 1) // 2 - 33 == 12 and p * 1 + p - 0 == 18
+r2v = fits[2]['res']
+big2 = sorted((short[i], short[j], rh(r2v[i, j], 3)) for i in range(p) for j in range(i + 1, p) if abs(r2v[i, j]) > 0.2)
+print('  m = 2 residuals above 0.2 in size:', big2)
+assert big2 == [('addition', 'counting dots', 0.216), ('cubes', 'addition', -0.203), ('cubes', 'lozenges', 0.203)]
+for m in (1, 2, 3):
+    assert wp[m]['gL'] < 1e-12 and rh(wp[m]['tr'], 6) == 9.0
+assert rh(fits[4]['psi'].min(), 3) == 0.014 and rh(np.linalg.slogdet(fits[4]['L'] @ fits[4]['L'].T
+       + np.diag(fits[4]['psi']))[1] + np.trace(R @ np.linalg.inv(fits[4]['L'] @ fits[4]['L'].T
+       + np.diag(fits[4]['psi']))) - np.linalg.slogdet(R)[1] - p, 4) == 0.0174
+# three factors: unrotated and varimax loadings, communalities, uniquenesses
+page_L = np.array([
+    [0.488, 0.313, 0.389, 0.320, 0.130, 0.607, 0.487, 0.513],
+    [0.244, 0.173, 0.402, 0.135, -0.041, 0.481, 0.251, 0.749],
+    [0.272, 0.407, 0.466, 0.080, 0.113, 0.662, 0.457, 0.543],
+    [0.835, -0.152, -0.032, 0.838, 0.078, 0.113, 0.721, 0.279],
+    [0.839, -0.209, -0.097, 0.867, 0.071, 0.032, 0.757, 0.243],
+    [0.823, -0.129, 0.016, 0.815, 0.066, 0.162, 0.695, 0.305],
+    [0.231, 0.484, -0.460, 0.104, 0.696, -0.063, 0.499, 0.501],
+    [0.270, 0.621, -0.267, 0.077, 0.703, 0.175, 0.530, 0.470],
+    [0.376, 0.561, 0.023, 0.169, 0.511, 0.408, 0.456, 0.544]])
+got_L = np.column_stack([Lu, Lr, h2, psi3])
+assert all(rh(got_L[i, k], 3) == page_L[i, k] for i in range(p) for k in range(8))
+assert rh(Lu[:, 0].min(), 2) == 0.23 and rh(Lu[:, 0].max(), 2) == 0.84
+assert rh(vcrit(Lu), 3) == 0.104 and rh(vcrit(Lr), 3) == 0.169
+assert rh(float(np.abs(Ln - Lr).max()), 3) == 0.054
+assert np.abs(Lr[3:6, 1:]).max() < 0.17
+# PCA on the same R
+page_hp = [0.587, 0.545, 0.630, 0.815, 0.825, 0.793, 0.722, 0.692, 0.611]
+assert [rh(v, 3) for v in hp] == page_hp and rh(hp.mean(), 3) == 0.691 and rh(h2.mean(), 3) == 0.539
+assert hp[1] > 2 * h2[1]
+assert rh(np.abs(offp).max(), 3) == 0.212 and rh(np.sqrt((offp ** 2).mean()), 3) == 0.083
+# factor scores: sample standard deviations as printed on the page
+assert [rh(v, 3) for v in Fs.std(0)] == [0.937, 0.835, 0.812]
+# likelihood ratio table; the fixed-sequence reading (m = 1, 2, 3, 4 at 5%, stop at the first non-rejection)
+assert [rh((n - 1) - (2 * p + 4 * m + 5) / 6, 2) for m in (1, 2, 3, 4)] == [295.50, 294.83, 294.17, 293.50]
+assert rh(lrt[1][0], 2) == 306.17 and rh(lrt[2][0], 2) == 127.72
+assert float(f'{lrt[1][2]:.0e}') == 4e-49 and float(f'{lrt[2][2]:.0e}') == 4e-18
+seq = [m for m in (1, 2, 3, 4) if lrt[m][2] < 0.05]
+stop = next(m for m in (1, 2, 3, 4) if lrt[m][2] >= 0.05)
+print(f'  fixed sequence at 5%: rejected m = {seq}, first not rejected m = {stop} (p {lrt[stop][2]:.3f})')
+assert seq == [1, 2, 3] and stop == 4 and rh(lrt[3][2], 4) == 0.0333
+pv = sorted(lrt[m][2] for m in lrt)
+holm = np.maximum.accumulate([min(1.0, (4 - k) * v) for k, v in enumerate(pv)])
+holm3 = holm[pv.index(lrt[3][2])]
+print(f'  Holm-adjusted p for three factors, ignoring the nesting: {holm3:.4f}')
+assert rh(holm3, 3) == 0.067
+print('  library revision: all asserts passed')
