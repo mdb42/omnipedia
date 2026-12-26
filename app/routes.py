@@ -57,7 +57,7 @@ SECTION_VALUES = ('wiki', 'library', 'research')
 # Slugs that were renamed: old slug -> current slug (served as 301 redirects). applied-statistics was a library page
 # that became the MTH 645 course page and, with the tree migration, the statistics collection. The other two were
 # Data Science units that became collections when it was split by subject (2026-12-19).
-SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research', 'applied-statistics': 'statistics',
+SLUG_ALIASES = {'tree-models-in-practice': 'decision-trees', 'anthropic-research-library': 'anthropic-research', 'applied-statistics': 'statistics',
                 'sql-for-data-science': 'databases',
                 'artificial-intelligence-in-data-science': 'artificial-intelligence'}
 
