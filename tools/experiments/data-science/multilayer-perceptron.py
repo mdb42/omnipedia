@@ -421,3 +421,180 @@ for N in (4, 8, 16, 32, 64):  # x = 1/4 is a knot, so the interpolant passes thr
     assert abs(N / 4 - round(N / 4)) == 0
 assert 2 / 4 != round(2 / 4)
 print('review fixes: all assertions passed')
+
+# ---------------------------------------------------------------- revision of December 2026
+# The family of fourteen paired tests on the page, declared after the results above were known; Holm's correction
+# within it. Two moons: independent datasets, plain paired t-test with the dataset as the unit. Breast cancer and
+# wine: the 30 splits reuse the same tumors or wines, so the corrected resampled t-test of Nadeau and Bengio (2000,
+# section 3): variance of the mean difference (1/J + n_test/n_train) times the variance of the J differences, J - 1
+# degrees of freedom, with n_train the training part (341 tumors, 106 wines) and n_test the test part (114, 36).
+print('\n== Revision of December 2026: paired tests, separability')
+from scipy import stats  # noqa: E402
+
+
+def holm_adjust(ps):
+    ps = np.asarray(ps, float)
+    adj, run = np.empty(len(ps)), 0.0
+    for r_, j_ in enumerate(np.argsort(ps)):
+        run = max(run, min(1.0, (len(ps) - r_) * ps[j_]))
+        adj[j_] = run
+    return adj
+
+
+def corrected_t(a, b, n_test, n_train):
+    dd = np.asarray(a, float) - np.asarray(b, float)
+    t_ = dd.mean() / np.sqrt((1 / len(dd) + n_test / n_train) * dd.var(ddof=1))
+    return dd.mean(), 2 * stats.t.sf(abs(t_), len(dd) - 1)
+
+
+fam = {}
+for a_, b_ in (('h8', 'lr'), ('h2', 'lr'), ('h8', 'h2'), ('h64', 'h8')):
+    dd = np.array(moons[a_]) - np.array(moons[b_])
+    fam[f'moons {a_} - {b_}'] = (dd.mean(), stats.ttest_rel(moons[a_], moons[b_]).pvalue)
+    print(f'  moons {a_} - {b_}: mean {dd.mean():+.4f}, higher on {(dd > 0).sum()}, lower on {(dd < 0).sum()}')
+for ds, n_te, n_tr in (('bc', 114, 341), ('wine', 36, 106)):
+    r_ = out[ds]['res']
+    assert out[ds]['sizes'] == (n_tr, {'bc': 114, 'wine': 36}[ds], n_te)
+    for m_, tag in (('logistic regression', 'lr'), ('sklearn MLPClassifier', 'sklearn')):
+        for k_ in ('acc', 'll'):
+            fam[f'{ds} {tag} - numpy {k_}'] = corrected_t(r_[m_][k_], r_['numpy MLP'][k_], n_te, n_tr)
+fam['overfit test ll end - best'] = corrected_t(of['test_ll_end'], of['test_ll_best'], 114, 341)
+fam['overfit test acc end - best'] = corrected_t(of['test_acc_end'], of['test_acc_best'], 114, 341)
+adj = dict(zip(fam, holm_adjust([v[1] for v in fam.values()])))
+for k_, (m_, p_) in fam.items():
+    print(f'  {k_:30s} mean difference {m_:+.4f}  p {p_:.4g}  Holm {adj[k_]:.4g}')
+assert len(fam) == 14
+assert adj['moons h8 - lr'] < 1e-3 and adj['moons h8 - h2'] < 1e-3
+assert all(adj[k_] == 1.0 for k_ in fam if k_ not in ('moons h8 - lr', 'moons h8 - h2'))
+p2 = {k_: rnd(v[1], 2) for k_, v in fam.items()}
+assert (p2['moons h2 - lr'], p2['moons h64 - h8']) == (0.60, 0.18)
+assert (p2['bc lr - numpy acc'], p2['bc lr - numpy ll'], p2['bc sklearn - numpy acc'], p2['bc sklearn - numpy ll']) == \
+    (0.64, 0.53, 0.58, 0.52)
+assert (p2['wine lr - numpy acc'], p2['wine lr - numpy ll'], p2['wine sklearn - numpy acc'],
+        p2['wine sklearn - numpy ll']) == (0.63, 0.64, 0.82, 0.66)
+assert (p2['overfit test ll end - best'], p2['overfit test acc end - best']) == (0.12, 0.75)
+assert stats.ttest_rel(of['test_ll_end'], of['test_ll_best']).pvalue < 1e-3   # plain test, ignoring the overlap
+# mean differences printed on the page
+assert rnd(fam['moons h8 - lr'][0], 4) == 0.0708 and rnd(fam['moons h2 - lr'][0], 4) == -0.0065
+assert rnd(fam['moons h64 - h8'][0], 4) == 0.0044
+assert rnd(fam['bc lr - numpy ll'][0], 4) == -0.0081 and rnd(fam['bc sklearn - numpy ll'][0], 4) == -0.0095
+assert rnd(fam['wine lr - numpy ll'][0], 4) == -0.0242 and rnd(np.median(np.array(out['wine']['res']['logistic regression']['ll'])
+                                                                         - np.array(out['wine']['res']['numpy MLP']['ll'])), 4) == -0.0081
+assert rnd(fam['overfit test ll end - best'][0], 4) == 0.0581
+# counts and extremes printed on the page
+dd = np.array(moons['h8']) - np.array(moons['lr'])
+assert (dd > 0).sum() == 30
+dd = np.array(moons['h2']) - np.array(moons['lr'])
+assert ((dd > 0).sum(), (dd < 0).sum(), (dd == 0).sum()) == (20, 8, 2)
+dd = np.array(moons['h64']) - np.array(moons['h8'])
+assert ((dd > 0).sum(), (dd < 0).sum(), (dd == 0).sum()) == (11, 17, 2)
+assert rnd(min(moons['h2']), 4) == 0.4978 and sorted(rnd(v, 4) for v in moons['h2'])[1] == 0.8534
+assert sorted(rnd(v, 4) for v in moons['h8'])[:3] == [0.8658, 0.8736, 0.9224]
+big = sorted(np.array(moons['h64']) - np.array(moons['h8']))[-2:]
+assert [rnd(v, 4) for v in big] == [0.0636, 0.069]
+assert set(np.argsort(np.array(moons['h64']) - np.array(moons['h8']))[-2:]) == set(np.argsort(moons['h8'])[:2])
+# seed-0 accuracies shown in the decision-boundary figure's titles (three decimals)
+assert [rnd(moons[k_][0], 3) for k_ in ('lr', 'h2', 'h8', 'h64')] == [0.858, 0.858, 0.936, 0.932]
+# a finite-difference gradient for the 73,985-parameter network: two forward passes per parameter
+assert 2 * 73985 == 147970
+
+# Linear separability of the whole datasets (hard-margin LP feasibility, as for the wine training parts above): all
+# 569 tumors in their 30 measurements, and each cultivar against the other two in all 178 wines. A subset of a
+# separable set is separable, so every training part of every split is too.
+Xa_bc = np.column_stack([StandardScaler().fit_transform(Xbc), np.ones(len(ybc))])
+ypm_bc = np.where(ybc == 1, 1.0, -1.0)
+sep_all_bc = linprog(np.zeros(Xa_bc.shape[1]), A_ub=-(ypm_bc[:, None] * Xa_bc), b_ub=-np.ones(len(ybc)),
+                     bounds=[(None, None)] * Xa_bc.shape[1], method='highs').status == 0
+Xa_wall = np.column_stack([StandardScaler().fit_transform(Xw), np.ones(len(yw))])
+sep_all_w = []
+for k_ in range(3):
+    ypm_ = np.where(yw == k_, 1.0, -1.0)
+    sep_all_w.append(linprog(np.zeros(Xa_wall.shape[1]), A_ub=-(ypm_[:, None] * Xa_wall), b_ub=-np.ones(len(yw)),
+                             bounds=[(None, None)] * Xa_wall.shape[1], method='highs').status == 0)
+print('all 569 tumors linearly separable:', sep_all_bc, '; each cultivar separable in all 178 wines:', sep_all_w)
+assert sep_all_bc and all(sep_all_w)
+print('revision of December 2026: all assertions passed')
+# regions into which n lines in general position cut the plane: 1 + n + n(n - 1)/2 (two ReLU units: 4, eight: 37)
+assert [1 + n_ + n_ * (n_ - 1) // 2 for n_ in (2, 8)] == [4, 37]
+# the means without the low runs: two units without dataset 19 (0.4978); 64 against 8 without the two lowest 8-unit runs
+dd = np.array(moons['h2']) - np.array(moons['lr'])
+assert int(np.argmin(moons['h2'])) == 19 and rnd(np.delete(dd, 19).mean(), 4) == 0.0058
+dd = np.array(moons['h64']) - np.array(moons['h8'])
+assert rnd(np.delete(dd, np.argsort(moons['h8'])[:2]).mean(), 4) == -0.0001
+print('revision of December 2026, final checks: all assertions passed')
+
+# ---------------------------------------------------------------- fix round (December 2026): page values printed above
+def mi(a, nd=4):
+    return tuple(rnd(v, nd) for v in med_iqr(a))
+
+
+# gradient-check table
+assert [checks[k_]['n_params'] for k_ in checks] == [289, 289, 139]
+assert [rnd(checks[k_]['max_abs'] * 1e11, 1) for k_ in checks][:1] == [9.3]
+assert [rnd(checks[k_]['max_abs'] * 1e10, 1) for k_ in checks][1:] == [1.2, 2.8]
+assert [rnd(checks[k_]['rel'] * 1e10, 1) for k_ in checks] == [1.8, 1.6, 4.4]
+# hand-worked intermediates
+assert [rnd(v, 4) for v in h['x']] == [1.0971, -2.0733] and rnd(h['z2'], 4) == -0.4094
+assert rnd(h['gW2'][0][0], 4) == -0.0363 and h['gW2'][1][0] == 0.0
+assert rnd(h['d1'][0], 4) == -0.9014 and h['d1'][1] == 0.0 and rnd(h['gb1'][0], 4) == -0.9014
+assert (rnd(h['gW1'][0][0], 4), rnd(h['gW1'][1][0], 4)) == (-0.9889, 1.8689)
+# two-moons table and the count of 8 above 2
+assert mi(moons['lr']) == (0.8614, 0.8584, 0.8626) and mi(moons['h2']) == (0.864, 0.8587, 0.8731)
+assert mi(moons['h8']) == (0.9358, 0.9328, 0.9395) and mi(moons['h64']) == (0.9359, 0.9326, 0.9375)
+assert (np.array(moons['h8']) > np.array(moons['h2'])).sum() == 29
+assert [2 * h_ + h_ + h_ + 1 for h_ in (64, 8)] == [257, 33]
+# breast cancer table, epochs and split counts
+rb = out['bc']['res']
+assert mi(rb['numpy MLP']['acc']) == (0.9649, 0.9561, 0.9803) and mi(rb['numpy MLP']['ll']) == (0.0858, 0.0693, 0.1166)
+assert mi(rb['logistic regression']['acc']) == (0.9737, 0.9649, 0.9825)
+assert mi(rb['logistic regression']['ll']) == (0.0764, 0.068, 0.105)
+assert mi(rb['sklearn MLPClassifier']['acc']) == (0.9737, 0.9649, 0.9803)
+assert mi(rb['sklearn MLPClassifier']['ll']) == (0.0763, 0.0606, 0.1206)
+ep_ = out['bc']['epochs']
+assert mi(ep_, 0) == (73.0, 48.0, 140.0) and max(ep_) == 990 and sum(e_ <= 950 for e_ in ep_) == 29
+
+
+def counts(m_, k_, res):
+    dd_ = np.array(res[m_][k_]) - np.array(res['numpy MLP'][k_])
+    return int((dd_ > 0).sum()), int((dd_ < 0).sum()), int((dd_ == 0).sum()), dd_
+
+
+c_ = counts('logistic regression', 'acc', rb)
+assert c_[:3] == (13, 8, 9)
+c_ = counts('logistic regression', 'll', rb)
+assert c_[1] == 20 and rnd(np.median(c_[3]), 4) == -0.0084
+c_ = counts('sklearn MLPClassifier', 'acc', rb)
+assert c_[:3] == (15, 7, 8)
+assert counts('sklearn MLPClassifier', 'll', rb)[1] == 17
+assert 30 * 16 + 16 + 16 + 1 == 513 and 13 * 16 + 16 + 16 * 3 + 3 == 275
+# wine
+rw = out['wine']['res']
+assert all(mi(rw[m_]['acc']) == (0.9722, 0.9722, 1.0) for m_ in rw)
+assert [rnd(np.median(rw[m_]['ll']), 4) for m_ in ('numpy MLP', 'logistic regression', 'sklearn MLPClassifier')] == \
+    [0.0747, 0.0686, 0.0654]
+assert counts('logistic regression', 'acc', rw)[:3] == (8, 3, 19)
+assert counts('sklearn MLPClassifier', 'acc', rw)[:3] == (7, 5, 18)
+assert counts('logistic regression', 'll', rw)[1] == 17 and counts('sklearn MLPClassifier', 'll', rw)[1] == 17
+# overfitting: split 0 and the 30-split table
+tr0, va0 = curve0['train'], curve0['val']
+b0 = int(np.argmin(va0)) + 1
+assert b0 == 38 and rnd(va0[b0 - 1], 4) == 0.0423 and rnd(tr0[b0 - 1], 4) == 0.0165
+assert rnd(va0[-1], 4) == 0.0515 and rnd(tr0[-1], 4) == 0.0002
+assert mi(of['best_epoch'], 1) == (23.5, 12.3, 42.5)
+assert mi(of['train_end']) == (0.0002, 0.0002, 0.0003)
+assert mi(of['val_best']) == (0.0709, 0.0414, 0.1091) and mi(of['val_end']) == (0.1446, 0.0587, 0.2531)
+assert mi(of['test_ll_best']) == (0.084, 0.0602, 0.1153) and mi(of['test_ll_end']) == (0.143, 0.0808, 0.1933)
+assert mi(of['test_acc_best']) == (0.9737, 0.9649, 0.9803) and mi(of['test_acc_end']) == (0.9649, 0.9561, 0.9737)
+dd = np.array(of['test_ll_end']) - np.array(of['test_ll_best'])
+assert (dd > 0).sum() == 25 and rnd(np.median(dd), 4) == 0.0509
+dd = np.array(of['test_acc_end']) - np.array(of['test_acc_best'])
+assert ((dd > 0).sum(), (dd < 0).sum(), (dd == 0).sum()) == (7, 8, 15)
+# scikit-learn example
+assert skl['early stopping']['epochs'] == 37 and rnd(skl['early stopping']['acc'], 4) == 0.8772
+assert skl['early stopping, n_iter_no_change=50']['epochs'] == 140
+assert rnd(skl['early stopping, n_iter_no_change=50']['acc'], 4) == 0.9298
+assert len(ya) - len(train_test_split(Xa, ya, test_size=0.1, stratify=ya, random_state=0)[0]) == 46
+# the range of the breast cancer measurements (standard error of the fractal dimension, worst area)
+fn_ = list(bc.feature_names)
+assert Xbc[:, fn_.index('fractal dimension error')].max() < 0.03 and Xbc[:, fn_.index('worst area')].max() > 4000
+print('fix round (December 2026): all assertions passed')

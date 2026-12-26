@@ -73,13 +73,14 @@
     "francis-1964-brown-corpus-standard-corpus-present-day": "francis-1964-manual-information-accompany-standard-corpus-present",
     "garfield-1955-citation-indexes-science": "garfield-1955-citation-indexes-science-new-dimension-documentation",
     "matplotlib-developers-nd-choosing-colormaps-matplotlib": "matplotlib-developers-nd-choosing-colormaps-matplotlib-documentation-version-3",
-    "parker-1985-learning-logic": "parker-1985-learning-logic-casting-cortex-human-brain",
+    "parker-1985-learning-logic-casting-cortex-human-brain": "parker-1985-learning-logic",
     "python-software-foundation-2025-sqlite3-db-api-2-0-interface": "python-software-foundation-2026-sqlite3-db-api-2-0-interface",
     "scikit-learn-developers-2024-huberregressor": "scikit-learn-developers-2025-huberregressor",
     "scikit-learn-developers-2026-huberregressor": "scikit-learn-developers-2025-huberregressor",
     "scikit-learn-developers-2024-logisticregression": "scikit-learn-developers-2026-logisticregression",
     "scikit-learn-developers-2024-mlpclassifier": "scikit-learn-developers-2026-mlpclassifier",
-    "scikit-learn-developers-2024-perceptron": "scikit-learn-developers-2026-perceptron",
+    "scikit-learn-developers-2024-perceptron": "scikit-learn-developers-2025-perceptron",
+    "scikit-learn-developers-2026-perceptron": "scikit-learn-developers-2025-perceptron",
     "scikit-learn-developers-2024-sklearn-neighbors-kneighborsclassifier": "scikit-learn-developers-2025-kneighborsclassifier",
     "scikit-learn-developers-2026-gaussiannb": "scikit-learn-developers-2025-gaussiannb",
     "scikit-learn-developers-2026-kneighborsclassifier": "scikit-learn-developers-2025-kneighborsclassifier",
@@ -401,6 +402,10 @@
     }
   },
   "removed": {
+    "each-article-lists-its-own-references-nd-sources-unit-draws-throughout": {
+      "reason": "Not a work: a prose line under the References heading of the Artificial Neural Networks page, parsed as an entry; the page's revision of December 2026 removed the line.",
+      "date": "2026-12-26"
+    },
     "jain-2010-data-clustering-50-years-beyond-k": {
       "reason": "Cited only by the Text Clustering page until its revision of December 2026, which dropped it: nothing on the site cited it and no copy could be consulted.",
       "date": "2026-12-21"
