@@ -218,3 +218,156 @@ inner_c = pd.concat([di.assign(cycle='a'), dj.assign(cycle='b')], join='inner', 
 print('inner concat with cycle:', inner_c.shape[1])
 assert inner_c.shape[1] == 43 and both.shape[1] == 52
 print('review checks passed')
+
+print('\n== Revision checks (Dec 2026)')
+import warnings  # noqa: E402
+
+PD3 = int(pd.__version__.split('.')[0]) >= 3
+
+
+def pct(a, b, nd=1):
+    return rhu(100 * a / b, nd)
+
+
+print('\n-- NHANES joins: counts, ages and keys --')
+assert j['demo_bpx_left'] == dict(rows=9254, both=8704, left_only=550, right_only=0)
+assert j['demo_bpx_inner']['rows'] == 8704
+assert j['demo_whq_outer'] == dict(rows=9254, both=6161, left_only=3093, right_only=0)
+assert j['whq_bmx_outer'] == dict(rows=9037, both=5828, right_only=2876, left_only=333)
+assert j['bmx_not_whq_max_age'] == 15.0
+whq_ages = demo.set_index('SEQN').loc[whq.SEQN, 'RIDAGEYR']
+n16 = int((demo.RIDAGEYR >= 16).sum())
+print('WHQ_J respondents aged', whq_ages.min(), 'to', whq_ages.max(), '; participants aged 16 and over:', n16)
+assert whq_ages.min() == 16 and n16 == len(whq) == 6161
+whq[['SEQN']].merge(bmx[['SEQN']], on='SEQN', how='outer', validate='one_to_one')  # passes: SEQN unique in both
+for f in (demo, bpx, bmx, whq, di):
+    assert f.SEQN.is_unique
+print('SEQN unique in DEMO_J, BPX_J, BMX_J, WHQ_J and DEMO_I; every SEQN join above passes validate="one_to_one"')
+
+print('\n-- Weekly file read with no options: counts as text (the check that catches it) --')
+import distdata  # noqa: E402
+raw = pd.read_csv(distdata.weekly_path())
+raw19 = raw[raw['MMWR Year'] == 2019]
+print('pd.read_csv with no options: All Cause dtype', raw['All  Cause'].dtype, '; first values', raw['All  Cause'].iloc[:2].tolist())
+txt = raw19.groupby('Jurisdiction of Occurrence')['All  Cause'].sum()
+print('groupby sum of the text column, United States:', repr(txt['United States'][:24]) + '...', 'length', len(txt['United States']))
+assert not pd.api.types.is_numeric_dtype(raw['All  Cause'])   # the dtype check fires
+assert isinstance(txt['United States'], str) and txt['United States'].startswith('58,305')
+try:
+    txt / 100.0
+    div_err = None
+except TypeError as e:
+    div_err = type(e).__name__
+print('dividing the summed text by a number raises', div_err)
+assert div_err == 'TypeError'
+fixed = pd.read_csv(distdata.weekly_path(), thousands=',')
+assert pd.api.types.is_integer_dtype(fixed['All  Cause'])
+assert int(fixed[(fixed['MMWR Year'] == 2019) & (fixed['Jurisdiction of Occurrence'] == 'United States')]['All  Cause'].sum()) == 2845957
+print("thousands=',' gives", fixed['All  Cause'].dtype, 'and the same 2019 U.S. total, 2,845,957')
+
+print('\n-- Weekly pattern and coverage of the national row --')
+usw_rank = usw.set_index('MMWR Week')['All  Cause'].rank(ascending=False)
+low = usw.sort_values('All  Cause').iloc[0]
+print('rank of week 1 and week 52 among the 52 weeks:', int(usw_rank[1]), int(usw_rank[52]),
+      '; lowest week ends', low['Week Ending Date'], int(low['All  Cause']))
+assert int(usw_rank[1]) == 5 and int(usw_rank[52]) == 3
+assert low['Week Ending Date'] == '08/24/2019' and int(low['All  Cause']) == 51024
+nat = int(dsum['United States']); parts = int(dsum[common].sum()) + int(dsum['New York City'])
+assert int(wk['All  Cause'].sum()) == 2 * nat + int(dsum['Puerto Rico']) == 5721228   # the weekly rows count the nation twice, plus Puerto Rico
+print('national row', nat, '= 50 states + D.C. + New York City', parts, '; Puerto Rico not included')
+assert nat == parts == 2845957 and int(dsum['New York City']) == 54052
+
+print('\n-- Death rates: values on the page --')
+assert out['first_join']['counts'] == {'both': 53, 'right_only': 4, 'left_only': 1}
+assert len(pop) == 57 and len(deaths) == 54 and len(wk) == 2808 and out['blowup']['per_state'] == 4644
+assert int(us.deaths) == 2845957 and int(us['pop']) == 328239523 == sum_pop
+assert rhu(us.crude, 1) == 867.0 and pub == 869.7 and rhu(adj, 1) == 869.4
+assert rhu(PUB_DEATHS / us['pop'] * 1e5, 1) == 869.7 and PUB_DEATHS - int(us.deaths) == 8881
+assert pct(PUB_DEATHS - int(us.deaths), PUB_DEATHS) == 0.3
+crude = rates.set_index('name').crude
+want = {'Utah': 602.9, 'Alaska': 615.5, 'California': 680.2, 'Maine': 1102.4, 'Tennessee': 1105.7,
+        'West Virginia': 1273.2, 'New York': 792.2, 'Puerto Rico': 917.9}
+assert all(rhu(crude[k], 1) == v for k, v in want.items())
+assert st.name.head(3).tolist() == ['Utah', 'Alaska', 'California']
+assert st.name.tail(3).tolist() == ['Maine', 'Tennessee', 'West Virginia']
+dj_ = rates.set_index('name').deaths
+assert int(dj_['California']) == 268775 and int(dj_['West Virginia']) == 22817
+tot57 = int(pop['pop'].sum()); pr_pop = int(pop.loc[pop.name == 'Puerto Rico', 'pop'].iloc[0])
+print('sum over all 57 Census rows', tot57, '= 3 x U.S. + Puerto Rico:', tot57 == 3 * int(us['pop']) + pr_pop)
+assert tot57 == 3 * int(us['pop']) + pr_pop   # nation, regions and states each count the 50 states and D.C. once
+print('West Virginia over California: %.3f' % (crude['West Virginia'] / crude['California']))
+assert 1.8 < crude['West Virginia'] / crude['California'] < 1.9
+
+print('\n-- Age structure of the states (Census, 1 July 2020, Vintage 2021 file) --')
+t20 = c21[(c21.SEX == 0) & (c21.ORIGIN == 0)]
+sh65 = 100 * t20[t20.AGE >= 65].groupby('NAME').POPESTIMATE2020.sum() / t20.groupby('NAME').POPESTIMATE2020.sum()
+cr51 = crude.drop(['United States', 'Puerto Rico']).reindex(sh65.index)
+assert cr51.notna().all() and len(cr51) == 51
+r_desc = sh65.rank(ascending=False)
+six = {k: rhu(sh65[k], 1) for k in ['Utah', 'Alaska', 'California', 'Maine', 'Tennessee', 'West Virginia']}
+print('share aged 65 and over, %:', six)
+print('rank by share (1 = oldest): Maine', int(r_desc['Maine']), 'West Virginia', int(r_desc['West Virginia']),
+      'Tennessee', int(r_desc['Tennessee']), '; from the youngest: Utah', int(sh65.rank()['Utah']),
+      'Alaska', int(sh65.rank()['Alaska']), 'California', int(sh65.rank()['California']))
+assert six == {'Utah': 11.4, 'Alaska': 12.8, 'California': 14.7, 'Maine': 21.2, 'Tennessee': 16.7, 'West Virginia': 20.4}
+assert int(r_desc['Maine']) == 1 and int(r_desc['West Virginia']) == 3 and int(r_desc['Tennessee']) == 28
+assert int(sh65.rank()['Utah']) == 1 and int(sh65.rank()['Alaska']) == 3 and int(sh65.rank()['California']) == 7
+rho = float(np.corrcoef(cr51.rank(), sh65.rank())[0, 1])
+print('Spearman rank correlation, crude rate 2019 against share 65+ 2020, 51 states and D.C.: %.4f' % rho)
+assert rhu(rho, 2) == 0.50
+try:
+    from scipy.stats import spearmanr
+    sp = spearmanr(cr51, sh65)
+    print('scipy spearmanr: rho %.4f, two-sided p %.5f' % (sp.statistic, sp.pvalue))
+    assert abs(sp.statistic - rho) < 1e-12 and sp.pvalue < 0.001 and rhu(sp.pvalue, 4) == 0.0002
+except ImportError:
+    print('scipy not installed: p-value not computed under this interpreter')
+
+print('\n-- Stacking: shapes, columns and harmonized shares --')
+assert list(di.shape) == [9971, 47] and list(dj.shape) == [9254, 46] and list(both.shape) == [19225, 52]
+assert only_i == ['DMDHRAGE', 'DMDHRBR4', 'DMDHREDU', 'DMDHRMAR', 'DMDHSEDU']
+assert only_j == ['DMDHRAGZ', 'DMDHREDZ', 'DMDHRMAZ', 'DMDHSEDZ'] and inner.shape[1] == 42
+assert both.SEQN.is_unique and di.DMDHRAGE.min() == 18 and di.DMDHRAGE.max() == 80
+assert int((di.DMDHRAGE == 80).sum()) == 392   # the codebook's top code: 80 = 80 years and over
+assert dj.DMDHRAGZ.value_counts().sort_index().tolist() == [121, 3411, 3364, 2358]   # the codebook's counts (participants)
+cnt_i = cats.value_counts().sort_index()
+hi = [pct(v, len(di)) for v in cnt_i.tolist()]
+hj = [pct(v, len(dj)) for v in dj.DMDHRAGZ.value_counts().sort_index().tolist()]
+print('harmonized shares of participants, by household reference person age group, %:', hi, hj)
+assert hi == [0.6, 40.1, 37.0, 22.3] and hj == [1.3, 36.9, 36.4, 25.5]
+
+print('\n-- Derived features --')
+assert out['bmi_check'] == dict(n=8005, maxdiff=0.05, mismatch=0)
+assert len(ad) == 5856 and out['cut']['dropped'] == 144 and int(ad.RIDAGEYR.isna().sum()) == 0   # missing after binning 144, before 0
+assert list(out['cut']['right_closed'].values()) == [1906, 1797, 2009]
+assert list(out['cut']['left_closed'].values()) == [1974, 1732, 2150]
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    pd.cut(ad.RIDAGEYR, [18, 40, 60, 80])
+print('warnings raised by pd.cut while dropping the 144:', len(caught))
+assert len(caught) == 0
+il = pd.cut(ad.RIDAGEYR, [18, 40, 60, 80], include_lowest=True)
+print('include_lowest=True:', {str(k): int(v) for k, v in il.value_counts().sort_index().items()})
+assert il.value_counts().sort_index().tolist() == [2050, 1797, 2009] and str(il.cat.categories[0]) == '(17.999, 40.0]'
+assert ad.RIDAGEYR.max() == 80 and int((ad.RIDAGEYR == 80).sum()) == 427   # 80 = 80 and over (codebook)
+assert out['obese'] == dict(n=5434, obese=2236, pct=41.1) and pct(2236, 5434) == 41.1
+
+print('\n-- pandas 3: anti joins and the longer MergeError --')
+if PD3:
+    la = deaths.merge(pop, on='name', how='left_anti').name.tolist()
+    ra = deaths.merge(pop, on='name', how='right_anti').name.tolist()
+    print("how='left_anti':", la, "; how='right_anti':", ra)
+    assert la == ['New York City'] and sorted(ra) == ['Midwest Region', 'Northeast Region', 'South Region', 'West Region']
+    assert 'Duplicates in right' in msg and 'Alabama' in msg
+else:
+    try:
+        deaths.merge(pop, on='name', how='left_anti')
+        anti_err = None
+    except Exception as e:  # pandas 2.2.3: UnboundLocalError on these string keys (ValueError on integer keys)
+        anti_err = type(e).__name__
+    print("pandas", pd.__version__, "how='left_anti' raises", anti_err, "; the MergeError is one line")
+    assert anti_err is not None
+    assert msg == 'Merge keys are not unique in right dataset; not a many-to-one merge'
+assert len(txt['United States']) == 312 == 52 * 6   # 52 five-digit weekly counts, each written with a comma
+assert txt['United States'].startswith('58,30558,363')
+print('revision checks passed')

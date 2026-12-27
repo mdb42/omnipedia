@@ -13,8 +13,8 @@
    "sha256": "d4ba7fe9f8a351418cda2b6209aa05d6fef0f7132803196862e4732dad6c2a8c"
   },
   "weekly deaths CSV": {
-   "bytes": 2441167,
-   "sha256": "4917c1141fc48c64160d92ce912c9971e22d57571840b266412f715b1252edca"
+   "bytes": 3030630,
+   "sha256": "53fd696f8a6120a8b2f45cb8dee59e89da59ea88346f25a9cc2439d2b29a0517"
   }
  },
  "table_hash": {
@@ -28,14 +28,15 @@
   "pinned": "10da050cd5b05c845ee2a10f34389f9f21c369d6574e0d7a8c5c50b7b2dda270"
  },
  "layout": {
-  "csv": 2441167,
-  "row_z": 375208,
-  "col_z": 237857,
-  "one_col": 29054,
+  "csv": 3030630,
+  "row_z": 397260,
+  "col_z": 240096,
+  "one_col": 30003,
   "flag_col": 2258,
   "date_col": 2677,
   "jur_col": 1098,
-  "n_cols": 30
+  "n_cols": 30,
+  "row_mq": 382767
  },
  "roundtrip": {
   "before": {

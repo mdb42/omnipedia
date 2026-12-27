@@ -40,7 +40,7 @@ Python is the common language of the field because of its libraries rather than 
 
 ## [[data-wrangling|Data Wrangling]]
 
-Raw data is rarely ready for analysis. Wrangling is the work of summarizing it by groups, reshaping and rescaling it, repairing missing and inconsistent values, and combining it with other sources, together with the storage systems that hold data at scale. The examples are real public files with real problems: NHANES health survey records with refusal codes and a file format whose zeros a reader can lose, Census population tables that store totals beside their parts, and weekly death counts with suppressed cells, joined to give state death rates checked against the published national rate.
+Raw data are rarely ready for analysis. These articles cover wrangling: summarizing a table by groups, reshaping and retyping it, repairing codes and missing values, joining other sources, and the systems that store and move data. The examples are real public files with real problems: NHANES survey records whose refusal codes double a mean and whose stored zeros a file reader turns into tiny positive numbers, Census tables that store totals beside their parts, and weekly death counts with suppressed cells, joined to Census populations to give state death rates checked against the published national rate. Most failures shown raise no error, and each article pairs them with the check that caught them and what that check misses, including a table digest that held when the death file's export changed form in December 2026.
 
 - [[introduction-to-data-wrangling|Introduction to Data Wrangling]]
 - [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]]
