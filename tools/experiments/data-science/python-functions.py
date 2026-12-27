@@ -300,3 +300,200 @@ top = changed[max(range(len(changed)), key=lambda i: shift[i])]
 print('largest rise from readings', top, ':', round(mean_reading(top), 2), '->', mean_reading(top, drop_zero=True))
 assert sorted(v for v in top if not math.isnan(v)) == [0.0, 0.0, 88.0]
 assert half_up(Fraction(len(with_zero), len(with_any)) * 100, 1) == '2.9'
+
+print('\n== Checks for the silent failures (Dec 2026)')
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+import warnings  # noqa: E402
+import pandas as pd  # noqa: E402
+PD3 = int(pd.__version__.split('.')[0]) >= 3
+try:
+    import matplotlib  # noqa: E402
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt  # noqa: E402
+except ImportError:
+    matplotlib = plt = None
+try:
+    from sklearn.preprocessing import StandardScaler  # noqa: E402
+except ImportError:
+    StandardScaler = None
+
+print('\n-- A test on a hand-computed case catches a missing return --')
+print('no_return(3) == 6:', no_return(3) == 6)
+print('mean_reading([0.0, 48.0, 48.0], drop_zero=True) == 48.0:', mean_reading([0.0, 48.0, 48.0], drop_zero=True) == 48.0)
+assert no_return(3) is None and mean_reading([0.0, 48.0, 48.0], drop_zero=True) == 48.0
+
+print('\n-- Keyword-only parameters in the libraries that ran --')
+kw_sv = [p.name for p in inspect.signature(pd.DataFrame.sort_values).parameters.values() if p.kind is p.KEYWORD_ONLY]
+if StandardScaler is not None:
+    kw_ss = [p.name for p in inspect.signature(StandardScaler).parameters.values() if p.kind is p.KEYWORD_ONLY]
+    print('StandardScaler keyword-only:', kw_ss, '| DataFrame.sort_values keyword-only:', kw_sv)
+    assert kw_ss == ['copy', 'with_mean', 'with_std']
+else:
+    print('scikit-learn not installed; skipped | DataFrame.sort_values keyword-only:', kw_sv)
+assert kw_sv[0] == 'axis' and 'inplace' in kw_sv
+if plt is not None:
+    src_plot = inspect.getsource(plt.plot)
+    print('pyplot.plot passes **kwargs to gca().plot:', 'gca().plot(' in src_plot and '**kwargs' in src_plot,
+          '| matplotlib', matplotlib.__version__)
+    assert 'gca().plot(' in src_plot and '**kwargs' in src_plot
+else:
+    print('matplotlib not installed; skipped')
+
+print('\n-- A misspelt option in **kwargs --')
+
+
+def mean_text(values, **opts):
+    digits = opts.get('digits', 2)
+    return round(sum(values) / len(values), digits)
+
+
+def mean_text_checked(values, **opts):
+    unknown = set(opts) - {'digits'}
+    if unknown:
+        raise TypeError(f'unknown options: {sorted(unknown)}')
+    return round(sum(values) / len(values), opts.get('digits', 2))
+
+
+print('mean_text(vals, digits=0) ->', mean_text(vals, digits=0), '| mean_text(vals, digit=0) ->', mean_text(vals, digit=0))
+assert mean_text(vals, digits=0) == 126.0 and mean_text(vals, digit=0) == 126.36
+show_error('mean_text_checked(vals, digit=0)', lambda: mean_text_checked(vals, digit=0))
+if plt is not None:
+    fig, ax = plt.subplots()
+    show_error("plt.plot([1, 2], colour='red')", lambda: plt.plot([1, 2], colour='red'))
+    plt.close(fig)
+
+print('\n-- Mutable defaults found by inspecting signatures --')
+mutable_defaults = sorted(name for name, f in list(globals().items())
+                          if inspect.isfunction(f)
+                          and any(isinstance(d, (list, dict, set))
+                                  for d in list(f.__defaults__ or ()) + list((f.__kwdefaults__ or {}).values())))
+print('functions in this script with a list, dict or set default:', mutable_defaults)
+assert mutable_defaults == ['add_flag']
+print('second call of the fixed version:', add_flag_fixed(93706), '| of the original:', add_flag(93707))
+assert add_flag_fixed(93706) == [93706] and add_flag.__defaults__[0] == [93705, 93706, 93707]
+
+print("\n-- Comparing the caller's table before and after a call --")
+snapshot = adults[['age', 'sbp']].copy()
+work = snapshot.copy()
+add_kpa(work)
+print('after add_kpa: equals snapshot', work.equals(snapshot), '| columns', list(work.columns))
+assert not work.equals(snapshot) and list(work.columns) == ['age', 'sbp', 'sbp_kpa']
+work = snapshot.copy()
+kept = keep_old(work)
+print('after keep_old: equals snapshot', work.equals(snapshot), '| rows', len(work), '| returned', len(kept))
+assert work.equals(snapshot) and (len(work), len(kept)) == (5533, 2018)
+
+print('\n-- A function that reads a global --')
+CUTOFF = 130
+
+
+def n_high(values):
+    return sum(v >= CUTOFF for v in values)
+
+
+def n_high_loop(values):
+    n = 0
+    for v in values:
+        if v >= CUTOFF:
+            n += 1
+    return n
+
+
+n130 = n_high(vals)
+CUTOFF = 140
+n140_global = n_high(vals)
+print('n_high with CUTOFF = 130:', n130, '| after CUTOFF = 140:', n140_global, '| loop version:', n_high_loop(vals))
+cv = inspect.getclosurevars(n_high)
+cv_loop = inspect.getclosurevars(n_high_loop)
+print('getclosurevars(n_high).globals:', cv.globals, '| builtins:', sorted(cv.builtins),
+      '| getclosurevars(n_high_loop).globals:', cv_loop.globals)
+assert n130 == 1900 and n140_global == n_high_loop(vals) == 1113
+assert cv.globals == {} and cv_loop.globals == {'CUTOFF': 140}
+assert n_high.__code__.co_consts and any(inspect.iscode(k) and 'CUTOFF' in k.co_names for k in n_high.__code__.co_consts)
+
+print('\n-- Checks on the late-bound cutoff tests --')
+late = [lambda x: x >= c for c in cutoffs]
+bound = [lambda x, c=c: x >= c for c in cutoffs]
+counts_late = [sum(t(v) for v in vals) for t in late]
+counts_bound = [sum(t(v) for v in vals) for t in bound]
+between = sum(120 <= v < 140 for v in vals)
+print('adults flagged by each test, late-bound:', counts_late, '| bound:', counts_bound)
+print('adults whose mean lies in [120, 140), where the two disagree:', between, 'of', len(vals))
+for x in (110, 125, 135, 150):
+    print(f'  x = {x}: late {[t(x) for t in late]} | bound {[t(x) for t in bound]}')
+assert counts_bound == [3038, 1900, 1113] and counts_late == [1113] * 3
+assert (between, len(vals) - between) == (1925, 3322)
+assert between == sum(1 for v in vals if [t(v) for t in late] != [t(v) for t in bound])
+assert [t(110) for t in late] == [t(110) for t in bound] and [t(150) for t in late] == [t(150) for t in bound]
+
+print('\n-- A function passed to groupby().apply under pandas', pd.__version__, '--')
+three = adults[['sex', 'sbp', 'dbp']]
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    g_default = three.groupby('sex').apply(lambda t: t.mean())
+g_excl = three.groupby('sex').apply(lambda t: t.mean(), include_groups=False)
+print('columns, default:', list(g_default.columns), '| include_groups=False:', list(g_excl.columns))
+print('warnings:', [(w.category.__name__, str(w.message)[:60]) for w in caught])
+if PD3:
+    assert list(g_default.columns) == ['sbp', 'dbp'] and list(g_excl.columns) == ['sbp', 'dbp']
+    assert not [w for w in caught if w.category is DeprecationWarning]
+else:
+    assert list(g_default.columns) == ['sex', 'sbp', 'dbp'] and list(g_excl.columns) == ['sbp', 'dbp']
+    assert [w.category for w in caught] == [DeprecationWarning]
+assert g_default[['sbp', 'dbp']].equals(g_excl)
+helper_src = ('import pandas as pd\n'
+              'def means_by(df, key):\n'
+              '    return df.groupby(key).apply(lambda t: t.mean())\n')
+main_src = ('import pandas as pd, helper\n'
+            "df = pd.DataFrame({'g': [1, 1, 2], 'x': [1.0, 2.0, 4.0]})\n"
+            "r = helper.means_by(df, 'g') if MODE == 'helper' else df.groupby('g').apply(lambda t: t.mean())\n"
+            'print(list(r.columns))\n')
+with tempfile.TemporaryDirectory() as tmp:
+    with open(os.path.join(tmp, 'helper.py'), 'w') as fh:
+        fh.write(helper_src)
+    runs = {}
+    for label, mode, flags in [('call in __main__', 'main', []), ('call in an imported module', 'helper', []),
+                               ('imported module, -W error::DeprecationWarning', 'helper', ['-W', 'error::DeprecationWarning'])]:
+        p = subprocess.run([sys.executable, *flags, '-c', f'MODE = {mode!r}\n' + main_src], cwd=tmp,
+                           capture_output=True, text=True, env={**os.environ, 'PYTHONWARNINGS': ''})
+        runs[label] = (p.returncode, 'DeprecationWarning' in p.stderr, p.stdout.strip())
+        print(f'  {label}: exit {p.returncode}, DeprecationWarning shown {"DeprecationWarning" in p.stderr}, output {p.stdout.strip()!r}')
+if PD3:
+    assert all(v == (0, False, "['x']") for v in runs.values())
+else:
+    assert runs['call in __main__'] == (0, True, "['g', 'x']")
+    assert runs['call in an imported module'] == (0, False, "['g', 'x']")
+    assert runs['imported module, -W error::DeprecationWarning'][:2] == (1, True)
+
+print('\n-- A run-time type check, and what it lets through --')
+
+
+def double_checked(x: int) -> int:
+    if not isinstance(x, int):
+        raise TypeError(f'expected int, got {type(x).__name__}')
+    return x * 2
+
+
+show_error("double_checked('ab')", lambda: double_checked('ab'))
+print('double_checked(True) =', double_checked(True), '| isinstance(True, int):', isinstance(True, int))
+assert double_checked(True) == 2
+
+print('\n-- Asserts for values printed above (fix round, Dec 2026) --')
+for seqn, sy_mean, di_mean, di_drop in [(93705, 202.0, 62.0, 62.0), (93808, 121.33, 32.0, 48.0)]:
+    sy = [float(v) for v in bpx.loc[seqn, ['BPXSY1', 'BPXSY2', 'BPXSY3']]]
+    di = [float(v) for v in bpx.loc[seqn, ['BPXDI1', 'BPXDI2', 'BPXDI3']]]
+    assert half_up(Fraction(mean_reading(sy)), 2) == f'{sy_mean:.2f}'
+    assert mean_reading(di) == di_mean and mean_reading(di, drop_zero=True) == di_drop
+assert math.isnan(mean_reading([math.nan, math.nan]))
+assert linear(3, 5, 2) == linear(x=2, b0=3, b1=5) == 13
+assert (lo, hi, avg) == (118, 131, 125.0)
+assert half_up(mean_f, 2) == '126.36' and half_up(Fraction(math.sqrt(float(var1))), 2) == '20.13'
+assert f'{z_sbp(140):.3f}' == '0.678' and f'{z_sbp(120):.3f}' == '-0.316'
+assert half_up(Fraction(min(vals)), 2) == '72.67' and max(vals) == 238.0
+assert by_group == {'current': 125.84, 'former': 130.17, 'never': 125.02}
+assert sorted(by_group, key=by_group.get) == ['never', 'current', 'former']
+assert sorted(by_group, key=lambda g: (len(g), g)) == ['never', 'former', 'current']
+assert len(vals) == 5247 and len(adults) == 5533
+print('asserted: readings of 93705 and 93808, linear = 13, summary tuple, mean and sd of systolic pressure,',
+      'z(140) and z(120), min and max, smoking-group means and both sort orders, 5,247 of 5,533 adults')

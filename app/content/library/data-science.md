@@ -33,7 +33,7 @@ Python is the common language of the field because of its libraries rather than 
 - [[python-and-jupyter|Programming with Python and Jupyter]]
 - [[python-data-types|Python Data Types]]
 - [[python-functions|Python Functions]]
-- [[python-packages-for-data-science|Data Science Packages]]
+- [[python-packages-for-data-science|Python Packages and Environments]]
 - [[numpy|The NumPy Package]]
 - [[pandas|The pandas Package]]
 - [[matplotlib|The matplotlib Package]]

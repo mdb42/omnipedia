@@ -182,3 +182,175 @@ assert len(adj.loc[0:2]) == 4
 assert int(dup.index.get_indexer_for([0]).tolist() == [0, 21]) == 1
 print('np.nan != np.nan:', np.nan != np.nan)
 assert (np.nan != np.nan) and not (np.nan == np.nan)
+
+print('\n== Review pass (Dec 2026): silent failures and the checks that catch them')
+import importlib.util  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from pandas.api.types import is_string_dtype  # noqa: E402
+PD3 = int(pd.__version__.split('.')[0]) >= 3
+print('pandas 3 or later:', PD3, '| pyarrow installed:', importlib.util.find_spec('pyarrow') is not None,
+      '| numexpr installed:', importlib.util.find_spec('numexpr') is not None)
+assert importlib.util.find_spec('pyarrow') is None   # the page's string memory figures assume no PyArrow
+
+
+def r2(x):
+    return float(Decimal(repr(float(x))).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+
+print('\n-- Values the page prints, asserted (both versions unless noted) --')
+assert len(age) == 9254 and len(sys1) == 8704 and int(sys1.notna().sum()) == 6302
+assert len(ratio) == 9254 and int(ratio.notna().sum()) == 6302 and ratio.index.equals(age.index.union(sys1.index))
+assert age.index.is_unique and age.loc[93705] == 66
+assert bool(((sys1 - rev).dropna() == 0).all())
+assert set(bpx.dtypes.astype(str)) == {'float64'} and bpx.shape[1] == 21 and bpx.SEQN.iloc[0] == 93703.0
+assert s.dtype == 'float64' and int(s.isna().sum()) == 2402
+assert r2(si.mean()) == 121.33 and si.isna().sum() == 2402
+assert (pd.NA + 1) is pd.NA and (pd.NA == pd.NA) is pd.NA
+assert (np.nan == np.nan) is False and (np.nan != np.nan) is True
+assert mem_obj == 301986 and adults.smoking.notna().sum() + adults.smoking.isna().sum() == len(adults) == 5533
+assert mem_cat == (5698 if PD3 else 5806) and str(cat.cat.codes.dtype) == 'int8'
+assert str(adults.smoking.dtype) == ('str' if PD3 else 'object')
+assert str(pd.Series(['a', 'b']).dtype) == ('str' if PD3 else 'object')
+assert dict(adults[['seqn', 'sbp', 'smoking', 'cd_below']].convert_dtypes().dtypes.astype(str)) == \
+    {'seqn': 'Int64', 'sbp': 'Float64', 'smoking': 'string', 'cd_below': 'boolean'}
+assert len(adults.loc[0:2]) == 3 and len(adults.iloc[0:2]) == 2
+assert srt.index[:3].tolist() == [3174, 846, 5176] and srt.loc[labels].seqn.tolist() == [93705, 93706, 93708]
+assert len(ok) == 996 == len(adults.query('age >= 60 and sex == 2'))
+assert int(hi.sum()) == 1900 and int((~hi).sum()) == 3633 and int((adults.sbp < 130).sum()) == 3347
+assert int(adults.sbp.isna().sum()) == 286
+assert r2(adults.sbp.mean()) == 126.36 and adults.sbp.count() == 5247 and np.isnan(adults.sbp.mean(skipna=False))
+assert adults.isna().sum().sort_values(ascending=False).head(4).to_dict() == {'crp': 387, 'chol': 357, 'hdl': 357, 'waist': 349}
+assert table[('count', 'female')].tolist() == [921, 836, 943] and table[('count', 'male')].tolist() == [824, 743, 980]
+assert table[('mean', 'female')].tolist() == [110.8, 126.2, 138.8] and table[('mean', 'male')].tolist() == [119.3, 126.5, 134.9]
+assert len(sub) == 5434 and np.allclose(row, vec) and round(float((vec - sub.bmi).abs().max()), 3) == 0.05
+assert float((vec - sub.bmi).abs().max()) <= 0.05 + 1e-9
+print('all printed values asserted')
+
+print('\n-- Opening: the same division on the files\' row numbers --')
+q = bpx.BPXSY1 / demo.RIDAGEYR           # both tables keep the default index 0, 1, 2, ...
+n_num, n_inf = int(q.notna().sum()), int(np.isinf(q).sum())
+pairs = q.notna()
+same_person = int((bpx.SEQN.reindex(q.index[pairs]).to_numpy() == demo.SEQN.reindex(q.index[pairs]).to_numpy()).sum())
+agree_rows = bpx.SEQN.to_numpy() == demo.SEQN.to_numpy()[:len(bpx)]
+first_off = int(np.argmin(agree_rows))
+print('entries', len(q), '| non-missing', n_num, '| infinite', n_inf, '| non-missing entries that pair a person with their own age:', same_person)
+print('rows where the two files hold the same respondent:', int(agree_rows.sum()), 'of', len(bpx), '| first row that differs:', first_off,
+      '| demographics respondent there is examined:', bool(demo.SEQN.iloc[first_off] in set(bpx.SEQN)))
+assert len(q) == 9254 and n_num == 6302 and n_inf == 236 and same_person == 21
+assert int(agree_rows.sum()) == 31 and first_off == 31 and demo.SEQN.iloc[first_off] not in set(bpx.SEQN)
+assert n_inf == int((bpx.BPXSY1.notna() & (demo.RIDAGEYR.iloc[:len(bpx)].to_numpy() == 0)).sum())
+print('check 1, count of numbers against 6,302: passes on both divisions (', n_num, int(ratio.notna().sum()), ')')
+print('check 2, no infinite entries: passes on the labeled division, fails here (', n_inf, ')')
+key_ok = bool((bpx.SEQN.to_numpy() == demo.SEQN.reindex(bpx.index).to_numpy()).all())
+print('check 3, keys of the rows paired agree: labeled division True by construction | row-number division', key_ok)
+assert not key_ok
+
+print('\n-- Labels of different types --')
+sys1f = bpx.set_index(bpx.SEQN).BPXSY1                         # float labels 93705.0
+qf = sys1f / age
+print('float labels against integer labels: entries', len(qf), '| non-missing', int(qf.notna().sum()))
+assert len(qf) == 9254 and int(qf.notna().sum()) == 6302     # equal values match: no failure
+sys1s = bpx.set_index(bpx.SEQN.astype(int).astype(str)).BPXSY1   # text labels '93705'
+qs = sys1s / age
+print('text labels against integer labels: entries', len(qs), '| non-missing', int(qs.notna().sum()),
+      '| share of labels found in the other index', float(sys1s.index.isin(age.index).mean()))
+assert len(qs) == 9254 + 8704 and int(qs.notna().sum()) == 0 and not sys1s.index.isin(age.index).any()
+assert bool(sys1.index.isin(age.index).all())
+
+print('\n-- Finding text columns across versions --')
+by_object = [c for c in adults.columns if adults[c].dtype == object]
+by_check = [c for c in adults.columns if is_string_dtype(adults[c].dtype)]
+print('columns with dtype == object:', by_object, '| is_string_dtype(dtype):', by_check)
+assert by_object == ([] if PD3 else ['smoking']) and by_check == ['smoking']
+mixed = pd.Series([pd.Timestamp('2018-01-01'), 3.5], dtype=object)
+print('is_string_dtype on an object column holding a timestamp and a float:', is_string_dtype(mixed.dtype),
+      '| on the Series itself:', is_string_dtype(mixed))
+assert is_string_dtype(mixed.dtype) and not is_string_dtype(mixed)
+
+print('\n-- Label slices on a reordered index --')
+print('index monotonic increasing: adults', adults.index.is_monotonic_increasing, '| srt', srt.index.is_monotonic_increasing)
+assert adults.index.is_monotonic_increasing and not srt.index.is_monotonic_increasing
+
+print('\n-- Masks with missing values: the three groups must add to the rows --')
+lo = adults.sbp < 130
+na = adults.sbp.isna()
+print('sbp >= 130:', int(hi.sum()), '+ sbp < 130:', int(lo.sum()), '+ missing:', int(na.sum()), '=', int(hi.sum() + lo.sum() + na.sum()), 'of', len(adults))
+assert int(hi.sum() + lo.sum() + na.sum()) == len(adults) and int((~hi).sum() - lo.sum()) == int(na.sum())
+
+print('\n-- The chain\'s counts against known totals --')
+tot = table['count'].sum(axis=1).tolist()
+print('adults with a reading per age group:', tot, '| all:', int(table['count'].to_numpy().sum()), '| sbp.count():', adults.sbp.count())
+assert tot == [1745, 1579, 1923] and int(table['count'].to_numpy().sum()) == adults.sbp.count() == 5247
+
+print('\n-- Warnings as errors on the copy-on-write examples --')
+
+
+def as_error(step):
+    d = adults[['seqn', 'age', 'sbp']].head(3).copy()
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error')
+            step(d)
+        return 'no warning', d['sbp'].round(1).tolist()
+    except Warning as e:  # noqa: PERF203
+        return type(e).__name__, d['sbp'].round(1).tolist()
+
+
+def via_column(d):
+    col = d['sbp']
+    col.iloc[0] = 0.0
+
+
+def chained(d):
+    d['sbp'][d['age'] >= 60] = 0.0
+
+
+def with_loc(d):
+    d.loc[d['age'] >= 60, 'sbp'] = 0.0
+
+
+r_col, r_ch, r_loc = as_error(via_column), as_error(chained), as_error(with_loc)
+print('col = df["sbp"]; col.iloc[0] = 0 ->', r_col)
+print('df["sbp"][df["age"] >= 60] = 0 ->', r_ch)
+print('df.loc[df["age"] >= 60, "sbp"] = 0 ->', r_loc)
+assert r_ch[0] == ('ChainedAssignmentError' if PD3 else 'FutureWarning')
+assert r_col[0] == ('no warning' if PD3 else 'SettingWithCopyWarning')
+assert r_loc == ('no warning', [0.0, 111.3, 0.0])
+expected = [0.0, 111.3, 0.0]                      # by hand: the first and third respondents are 66
+print('check by value after the loc assignment:', r_loc[1] == expected)
+
+print('\n-- The chain\'s means: men minus women, unrounded --')
+_a = adults.dropna(subset=['sbp'])
+_g = pd.cut(_a.age, [17, 39, 59, 80], labels=['18-39', '40-59', '60+'])
+_m = _a.groupby([_g, _a.sex], observed=True).sbp.mean().unstack()
+gap = (_m[1] - _m[2]).tolist()
+print('men minus women, mm Hg, by age group:', [round(x, 4) for x in gap])
+assert [float(Decimal(repr(x)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)) for x in gap] == [8.5, 0.3, -3.9]
+
+print('\n-- Fix round: the version table, rows 4 to 7, asserted (warnings recorded, not raised) --')
+
+
+def recorded(step):
+    d = adults[['seqn', 'age', 'sbp']].head(3).copy()
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter('always')
+        out = step(d)
+    return d['sbp'].round(1).tolist(), sorted({x.category.__name__ for x in rec}), out
+
+
+col_vals, col_warn, _ = recorded(via_column)
+col_expected = [0.0, 111.3, 141.0]              # by hand: the col route sets row 0 only
+col_check = col_vals == col_expected
+print('row 4, col route: df.sbp ->', col_vals, '| warnings', col_warn, '| value check [0, 111.3, 141] passes:', col_check)
+assert col_check is (not PD3)
+assert col_vals == ([202.0, 111.3, 141.0] if PD3 else col_expected)
+assert col_warn == ([] if PD3 else ['SettingWithCopyWarning'])
+ch_vals, ch_warn, _ = recorded(chained)
+print('row 5, chained assignment: df.sbp ->', ch_vals, '| warnings', ch_warn)
+assert ch_vals == ([202.0, 111.3, 141.0] if PD3 else [0.0, 111.3, 0.0])
+assert ch_warn == (['ChainedAssignmentError'] if PD3 else ['FutureWarning', 'SettingWithCopyWarning'])
+print('row 6, adults["age"].to_numpy() writeable:', arr.flags.writeable)
+assert arr.flags.writeable is (not PD3)
+_, srt_warn, srt_ret = recorded(lambda d: d.sort_values('sbp', inplace=True))
+print('row 7, sort_values(inplace=True) returns', srt_ret, '| warnings', srt_warn)
+assert srt_ret is None and srt_warn == (['Pandas4Warning'] if PD3 else [])

@@ -1,0 +1,23 @@
+date	run_by	python	pandas	numpy	machine	apply_ms	vectorized_us	ratio	timing	source_output
+2026-12-26	baseline	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	42.7	130	327	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch base/pandas-package.py.out
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	59.3	154	385	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/v31-orig.out
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	41.9	130	322	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 1
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	52.7	145	363	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 2
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	40.4	127	318	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 3
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	68.7	188	366	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 4
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	43.4	134	323	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 5
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	52.5	172	305	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 6
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	41.8	130	322	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 7
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	52.5	153	344	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 8
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	43.0	131	329	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 9
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	52.6	177	298	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/timings-26dec.txt line 10
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	43.6	160	272	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/new-223.out
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	54.8	156	352	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/new-311.out
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	41.6	134	312	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/final-223.out
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	73.9	171	433	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/final-311.out
+2026-12-26	reviewer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	46.1	142	325	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch rev07/run223.out
+2026-12-26	reviewer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	60.4	164	368	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch rev07/run311.out
+2026-12-26	writer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	44.7	182	245	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/fix-223.out
+2026-12-26	writer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	60.6	194	312	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch run07/fix-311.out
+2026-12-26	reviewer	3.13.5	2.2.3	2.2.5	not printed by the script; the same machine for every run	41.1	128	321	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch rev07/re-223.out
+2026-12-26	reviewer	3.13.5	3.1.1	2.5.4	not printed by the script; the same machine for every run	53.7	151	355	best of 5 repeats; apply 3 calls, vectorized 200 calls; per call	scratch rev07/re-311.out
