@@ -28,7 +28,9 @@ def findings(text):
 
 
 def self_test():
-    bad = ['C:/Users/alice/venv', r'C:\Users\bob\x', r'C:\\Users\\carol\\x', 'run /home/dave/venvs/x', '"/Users/erin/x"']
+    u, h = 'Users', 'home'  # joined at run time, so this file passes its own scan
+    bad = [f'C:/{u}/alice/venv', f'C:\\{u}\\bob\\x', f'C:\\\\{u}\\\\carol\\\\x', f'run /{h}/dave/venvs/x',
+           f'"/{u}/erin/x"']
     good = ['C:/Users/.../rag-venv', r'C:\Users\me\Downloads', 'C:/Users/<name>/x', '/home/runner/work/',
             'https://matplotlib.org/stable/users/explain/', 'example.com/Users/x/', '$HOME/x', '~/venvs/x',
             r'C:\Users\%USERNAME%\x', '/home/$USER/x']
