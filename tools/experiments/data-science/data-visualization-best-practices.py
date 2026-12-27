@@ -252,3 +252,142 @@ print('== Review corrections (Nov 2026)')
 pr = cvd['pure red/green']
 assert rh(pr['normal'], 1) == 170.6 and rh(pr['deuteranopia'], 1) == 27.8 and rh(pr['protanopia'], 1) == 65.9
 print('  correction asserts passed')
+
+# ------------------------------------------------------------------ revision (Dec 2026)
+print('\n== Revision (Dec 2026)')
+# 1. The shares the page prints, and what the stacked bar hides: the base of the elevated segment
+#    moves with the normal share, while the segment's own length changes little.
+pct = {g: [rh(100 * v, 1) for v in shares[k]] for k, g in enumerate(['18-39', '40-59', '60+'])}
+print('  shares in percent (1 dp):', pct)
+base_el, len_el = 100 * shares[:, 0], 100 * shares[:, 1]
+print(f'  elevated segment: base {np.round(base_el, 2).tolist()}, length {np.round(len_el, 2).tolist()}; '
+      f'base falls {base_el[0] - base_el[2]:.2f} points from 18-39 to 60+, length rises {len_el[2] - len_el[0]:.2f}')
+
+# 2. Lightness profiles: ends, peak, reversals of direction (same rule as section 2).
+prof = {}
+for name in ('jet', 'hsv', 'viridis', 'cividis', 'gray'):
+    L_ = maps[name]['L']
+    s_ = np.sign(np.diff(L_))
+    s_ = s_[s_ != 0]
+    prof[name] = dict(start=rh(L_[0], 1), end=rh(L_[-1], 1), max=rh(L_.max(), 1), t_max=rh(t[L_.argmax()], 2),
+                      min=rh(L_.min(), 1), rev=int((s_[1:] != s_[:-1]).sum()))
+print('  lightness profiles:', prof)
+
+# 3. A grayscale check and a colour-vision check see different losses: |Delta L*| of each pair.
+for name, row in cvd.items():
+    print(f'  {name}: |Delta L*| {abs(row["L"][0] - row["L"][1]):.2f}; Delta E normal {row["normal"]:.2f}, '
+          f'protanopia {row["protanopia"]:.2f}, deuteranopia {row["deuteranopia"]:.2f}; contrast {row["contrast"]:.3f}')
+
+# 4. Palettes of eight colours: the closest pair with normal vision, under each simulation, and in
+#    lightness alone. Okabe and Ito: the RGB values printed in their Fig. 16 (jfly.uni-koeln.de/color/).
+#    seaborn 0.13.2: the first eight colours of "deep" (its default) and "colorblind", from
+#    seaborn/palettes.py at tag v0.13.2.
+okabe_ito = ['#000000', '#e69f00', '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#cc79a7']
+sns_deep8 = ['#4C72B0', '#DD8452', '#55A868', '#C44E52', '#8172B3', '#937860', '#DA8BC3', '#8C8C8C']
+sns_cb8 = ['#0173B2', '#DE8F05', '#029E73', '#D55E00', '#CC78BC', '#CA9161', '#FBAFE4', '#949494']
+pals = {'site': site, 'tab10': tab10, 'okabe_ito': okabe_ito, 'seaborn_deep': sns_deep8, 'seaborn_colorblind': sns_cb8}
+
+
+def closest(pal, view):
+    if view == 'normal':
+        P = np.array([lab(hex2rgb(h)) for h in pal])
+    elif view == 'lightness':
+        P = np.array([lab(hex2rgb(h))[:1] for h in pal])
+    else:
+        P = np.array([lab(simulate(hex2rgb(h), view)) for h in pal])
+    ds = sorted((float(np.linalg.norm(P[i] - P[j])), pal[i], pal[j])
+                for i in range(len(pal)) for j in range(i + 1, len(pal)))
+    return ds[0], ds[1][0]
+
+
+close = {}
+for pname, pal in pals.items():
+    for view in ('normal', 'protanopia', 'deuteranopia', 'lightness'):
+        (dmin, a_, b_), second = closest(pal, view)
+        close[(pname, view)] = (dmin, a_, b_)
+        print(f'  palette {pname:18s} {view:12s}: closest pair {a_} {b_} at {dmin:.2f} (next {second:.2f})')
+deep_gr = cvd_pair = (hex2rgb('#55A868'), hex2rgb('#C44E52'))
+deep_gr_d = float(np.linalg.norm(lab(simulate(deep_gr[0], 'deuteranopia')) - lab(simulate(deep_gr[1], 'deuteranopia'))))
+deep_gr_n = float(np.linalg.norm(lab(deep_gr[0]) - lab(deep_gr[1])))
+print(f'  seaborn deep green #55A868 and red #C44E52: Delta E normal {deep_gr_n:.2f}, deuteranopia {deep_gr_d:.2f}')
+
+
+# 5. A convention the simulated numbers depend on: the matrices applied to linear RGB (as above) or
+#    directly to the gamma-encoded sRGB values.
+def simulate_encoded(rgb, kind):
+    return np.clip(np.asarray(rgb, float) @ MACHADO[kind].T, 0, 1)
+
+
+enc = {}
+for name, (a, b) in pairs.items():
+    ra, rb = hex2rgb(a), hex2rgb(b)
+    enc[name] = {k: float(np.linalg.norm(lab(simulate_encoded(ra, k)) - lab(simulate_encoded(rb, k)))) for k in MACHADO}
+    print(f'  {name}: matrices on encoded sRGB: protanopia {enc[name]["protanopia"]:.2f}, '
+          f'deuteranopia {enc[name]["deuteranopia"]:.2f} (on linear RGB: {cvd[name]["protanopia"]:.2f}, '
+          f'{cvd[name]["deuteranopia"]:.2f})')
+
+# Numbers on the revised page, asserted (rounded half up from the unrounded values, as printed).
+assert pct == {'18-39': [65.6, 13.4, 15.3, 5.7], '40-59': [36.0, 14.5, 25.9, 23.6], '60+': [20.0, 18.4, 21.9, 39.7]}
+assert rh(base_el[0] - base_el[2], 1) == 45.6 and rh(len_el[2] - len_el[0], 1) == 5.0
+assert [m.sum() for m in [((A.age >= lo) & (A.age <= hi)).to_numpy() for lo, hi in groups]] == [1742, 1578, 1912]
+assert prof['jet'] == {'start': 12.9, 'end': 25.4, 'max': 95.9, 't_max': 0.64, 'min': 12.9, 'rev': 3}
+assert prof['hsv']['rev'] == 5 and prof['viridis']['rev'] == 0 and prof['cividis']['rev'] == 0
+assert (prof['viridis']['start'], prof['viridis']['end'], prof['cividis']['start'], prof['cividis']['end']) == \
+    (14.9, 90.9, 13.9, 91.2)
+oi = cvd['Okabe-Ito blue/vermilion']
+assert (rh(oi['normal'], 1), rh(oi['protanopia'], 1), rh(oi['deuteranopia'], 1), rh(oi['contrast'], 2)) == \
+    (114.6, 91.9, 108.4, 1.34)
+assert rh(bo['protanopia'], 1) == 97.3 and rh(bo['deuteranopia'], 1) == 113.8
+assert rh(abs(pr['L'][0] - pr['L'][1]), 1) == 34.5 and rh(rg['contrast'], 2) == 1.48
+assert [rh(v, 1) for v in bo['L']] == [55.9, 54.1]
+got = {k: (rh(v[0], 2), v[1], v[2]) for k, v in close.items() if k[1] != 'normal'}
+assert got == {
+    ('site', 'protanopia'): (2.50, '#3987e5', '#9085e9'), ('site', 'deuteranopia'): (4.75, '#199e70', '#d55181'),
+    ('site', 'lightness'): (0.45, '#d95926', '#d55181'),
+    ('tab10', 'protanopia'): (4.64, '#ff7f0e', '#2ca02c'), ('tab10', 'deuteranopia'): (7.31, '#2ca02c', '#d62728'),
+    ('tab10', 'lightness'): (1.14, '#1f77b4', '#d62728'),
+    ('okabe_ito', 'protanopia'): (20.66, '#56b4e9', '#cc79a7'), ('okabe_ito', 'deuteranopia'): (17.03, '#e69f00', '#f0e442'),
+    ('okabe_ito', 'lightness'): (0.78, '#e69f00', '#56b4e9'),
+    ('seaborn_deep', 'protanopia'): (2.73, '#4C72B0', '#8172B3'), ('seaborn_deep', 'deuteranopia'): (8.58, '#4C72B0', '#8172B3'),
+    ('seaborn_deep', 'lightness'): (0.59, '#8172B3', '#937860'),
+    ('seaborn_colorblind', 'protanopia'): (12.78, '#029E73', '#CA9161'),
+    ('seaborn_colorblind', 'deuteranopia'): (10.81, '#029E73', '#949494'),
+    ('seaborn_colorblind', 'lightness'): (0.25, '#CC78BC', '#949494')}, got
+assert rh(deep_gr_n, 1) == 88.1 and rh(deep_gr_d, 1) == 9.6
+assert (rh(enc['red/green (matplotlib tab:red, tab:green)']['protanopia'], 1),
+        rh(enc['red/green (matplotlib tab:red, tab:green)']['deuteranopia'], 1)) == (51.6, 17.9)
+assert (rh(enc['blue/orange (site palette)']['protanopia'], 1),
+        rh(enc['blue/orange (site palette)']['deuteranopia'], 1)) == (94.2, 108.8)
+# every one of the five palettes has a pair within 1.14 of each other in L*, and the largest of the five
+# closest-pair differences under protanopia and deuteranopia belongs to Okabe and Ito's palette
+assert max(close[(p, 'lightness')][0] for p in pals) == close[('tab10', 'lightness')][0]
+assert max(pals, key=lambda p: close[(p, 'protanopia')][0]) == 'okabe_ito'
+assert max(pals, key=lambda p: close[(p, 'deuteranopia')][0]) == 'okabe_ito'
+print('  revision asserts passed')
+
+# Worked problems 1 and 2 and the In Python note: the remaining printed values, asserted.
+assert [rh(v, 4) for v in steps['red'][0]] == [0.8392, 0.1529, 0.1569]
+assert [rh(v, 4) for v in steps['green'][0]] == [0.1725, 0.6275, 0.1725]
+assert [rh(v, 2) for v in lb] == [55.94, 8.08, -54.48] and [rh(v, 2) for v in lo_] == [54.07, 47.76, 52.32]
+assert rg['deuteranopia_hex'] == ['#8b7c1f', '#968838']
+assert rh(abs(da_) ** 2 / dE ** 2, 2) == 0.99 and abs(dd2[2]) > abs(dd2[1]) > abs(dd2[0])   # WP2: mostly in b*
+print('  worked-problem asserts passed')
+
+# ------------------------------------------------------------------ fix round (Dec 2026)
+print('== Fix round (Dec 2026)')
+# The two blue-orange pairs differ in lightness by different amounts (the opening names this site's pair).
+assert rh(abs(oi['L'][0] - oi['L'][1]), 2) == 8.21 and rh(abs(bo['L'][0] - bo['L'][1]), 2) == 1.88
+# Diverging maps: lightness peaks near the middle and falls toward both ends, so order is carried by
+# lightness away from the centre in each direction, and hue tells the two sides apart.
+div = {}
+for name in ('RdBu', 'coolwarm'):
+    L_ = lab(colormaps[name](t)[:, :3])[:, 0]
+    s_ = np.sign(np.diff(L_))
+    s_ = s_[s_ != 0]
+    div[name] = dict(start=rh(L_[0], 1), end=rh(L_[-1], 1), max=rh(L_.max(), 1), t_max=rh(t[L_.argmax()], 2),
+                     rev=int((s_[1:] != s_[:-1]).sum()))
+print('  diverging lightness profiles:', div)
+assert all(v['rev'] == 1 and 0.45 <= v['t_max'] <= 0.55 for v in div.values())
+assert div == {'RdBu': {'start': 20.0, 'end': 20.1, 'max': 97.1, 't_max': 0.5, 'rev': 1},
+               'coolwarm': {'start': 37.7, 'end': 37.7, 'max': 88.0, 't_max': 0.5, 'rev': 1}}
+print('  fix-round asserts passed')

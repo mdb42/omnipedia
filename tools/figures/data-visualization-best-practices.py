@@ -75,7 +75,7 @@ def colormaps_fig():
     ax.text(0.8, 60, 'viridis', color=C.series[2])
     ax.text(0.5, 40, 'cividis', color=C.series[3])
     ax.text(0.1, 5, 'gray', color=C.muted)
-    ax.set_xlabel('Position along the colour map (data value, scaled 0 to 1)')
+    ax.set_xlabel('Position along the color map (data value, scaled 0 to 1)')
     ax.set_ylabel('CIELAB lightness L*')
     ax.set_ylim(0, 105)
     ax.set_title('Lightness should rise steadily with the value')

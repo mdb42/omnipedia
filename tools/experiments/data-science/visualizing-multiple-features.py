@@ -252,3 +252,173 @@ hm, hw = H.hdl[H.sex == 1].mean(), H.hdl[H.sex == 2].mean()
 print(f'  HDL means on the {len(H)} adults with height: men {hm:.4f}, women {hw:.4f}')
 assert len(H) == 5099 and rh(hm, 1) == 48.2 and rh(hw, 1) == 57.7 and rh(hm - hw, 2) == -9.54
 print('  correction asserts passed')
+
+# ------------------------------------------------------------------ rewrite checks (Dec 2026)
+# Each display on the page hides something; each block computes the hidden thing and asserts it.
+print('== Rewrite checks (Dec 2026)')
+
+# The correlation of diastolic pressure with age is near zero but is not the smallest in the matrix.
+absr = sorted((abs(r), a, b) for r, a, b in pairs)
+rank_ad = [(a, b) for _, a, b in absr].index(('age', 'dbp')) + 1
+print(f'  |r(age, dbp)| ranks {rank_ad} of {len(absr)} from the smallest; smallest: '
+      + ', '.join(f'{a}-{b} {r:.4f}' for r, a, b in absr[:3]))
+assert rank_ad == 16 and absr[0][1:] == ('height', 'bmi')
+
+# Scatterplot matrix: spread of systolic pressure by age group, skewness on the diagonal, the 80 bar.
+sd_by = S.groupby((S.age // 10 * 10).clip(upper=70)).sbp.std()
+print('  splom: sd of systolic by age group', {int(k): round(v, 1) for k, v in sd_by.items()})
+sk = {v: float(stats.skew(S[v])) for v in V}
+print('  splom: skewness', {k: round(v, 2) for k, v in sk.items()}, f'; recorded as 80: {int((S.age == 80).sum())}')
+assert rh(sd_by.loc[10], 1) == 9.8 and rh(sd_by.loc[70], 1) == 20.9 and sd_by.is_monotonic_increasing
+assert (rh(sk['bmi'], 2), rh(sk['waist'], 2), rh(sk['hdl'], 2), rh(sk['sbp'], 2)) == (1.05, 0.48, 1.24, 1.0)
+assert int((S.age == 80).sum()) == 282
+print(f'  splom figure labels: r(age, sbp) {R.loc["age", "sbp"]:.2f}, r(bmi, waist) {R.loc["bmi", "waist"]:.2f}, '
+      f'r(age, bmi) {R.loc["age", "bmi"]:.2f}')
+assert f'{R.loc["age", "sbp"]:.2f}' == '0.48' and rh(R.loc['age', 'sbp'], 3) == 0.485
+
+# Binning hides individual points, and its counts depend on the cell size.
+hexes = {}
+for gs in ((16, 10), (31, 20), (62, 40)):
+    fig, ax = plt.subplots()
+    c_ = ax.hexbin(P.age, P.sbp, gridsize=gs, extent=(17, 81, 70, 240), mincnt=1).get_array()
+    plt.close(fig)
+    hexes[gs] = (len(c_), int(c_.max()), float(np.median(c_)))
+print('  hexbin by grid (cells, max, median):', hexes)
+assert hexes == {(16, 10): (210, 112, 12.0), (31, 20): (628, 37, 6.0), (62, 40): (1712, 21, 2.0)}
+# center-to-boundary distance: largest over smallest, square against regular hexagon
+sq, hx = math.sqrt(2), 2 / math.sqrt(3)
+print(f'  boundary distance ratio: square {sq:.3f}, hexagon {hx:.3f}')
+assert rh(sq, 3) == 1.414 and rh(hx, 3) == 1.155
+
+# CRP: the ten largest values, the fill below the detection limit, skewness of the variables involved.
+print(f'  CRP: median {C_.crp.median():.2f}; ten largest {top.min():.1f} to {top.max():.1f} mg/L, '
+      f'their BMI {C_.bmi[top.index].min():.1f} to {C_.bmi[top.index].max():.1f}')
+assert rh(C_.crp.median(), 2) == 1.94 and rh(top.min(), 1) == 82.9 and rh(top.max(), 1) == 182.8
+assert rh(C_.bmi[top.index].min(), 1) == 17.5 and rh(C_.bmi[top.index].max(), 1) == 49.2
+CB = A[['bmi', 'crp', 'crp_below']].dropna()
+below = CB.crp_below.astype(bool)
+r_log_fills = {}
+for fill in (0.01, 0.15 / 2, 0.11, 0.15):   # 0.11: the file's fill, 0.15/sqrt(2) rounded
+    r_log_fills[round(fill, 4)] = stats.pearsonr(CB.bmi, np.log(CB.crp.where(~below, fill)))[0]
+r_log_nofill = stats.pearsonr(CB.bmi[~below], np.log(CB.crp[~below]))[0]
+print(f'  CRP below detection limit (0.15 mg/L, filled as 0.15/sqrt 2): {int(below.sum())} of {len(CB)}; '
+      f'log r by fill {({k: round(v, 4) for k, v in r_log_fills.items()})}; without them {r_log_nofill:.4f}')
+assert int(below.sum()) == 12 and len(CB) == 5063
+assert np.allclose(CB.crp[below], 0.11) and rh(0.15 / math.sqrt(2), 2) == 0.11
+assert max(r_log_fills.values()) - min(r_log_fills.values()) < 0.004 and rh(r_log_nofill, 3) == 0.477
+skw = {v: float(stats.skew(A[v].dropna())) for v in ('crp', 'hba1c', 'cadmium', 'waist', 'bmi', 'weight', 'age', 'sbp')}
+print('  skewness:', {k: round(v, 2) for k, v in skw.items()})
+assert skw['crp'] > 5 and skw['cadmium'] > 3 and skw['hba1c'] > 2
+
+# Many looks: how many of the 66 pairwise coefficients pass a test at 0.05, alone and Bonferroni-corrected.
+pv = []
+for i, j in zip(*iu):
+    sub = M[[W[i], W[j]]].dropna()
+    pv.append(stats.pearsonr(sub.iloc[:, 0], sub.iloc[:, 1])[1])
+pv = np.array(pv)
+n_min = int(cnt.values[iu].min())
+tcrit = stats.t.ppf(0.975, n_min - 2)
+r_crit = tcrit / math.sqrt(n_min - 2 + tcrit ** 2)
+print(f'  of 66 pairs, p < 0.05: {(pv < 0.05).sum()}; p < 0.05/66: {(pv < 0.05 / 66).sum()}; '
+      f'smallest |r| significant at 0.05 with n = {n_min}: {r_crit:.4f}')
+assert (pv < 0.05).sum() == 55 and (pv < 0.05 / 66).sum() == 46 and n_min == 4875 and rh(r_crit, 3) == 0.028
+
+# Small multiples: men minus women per panel and age group; the smallest cell and its standard error.
+gap = {}
+for rc in races:
+    sub = tab[tab.race == rc].pivot(index='ag', columns='sex', values='mean')
+    gap[rc] = (sub[1] - sub[2])
+men_higher = {int(a): sum(gap[rc].loc[a] > 0 for rc in races) for a in (10, 20, 30, 40, 50, 60, 70)}
+print('  panels (of 6) where men have the higher mean, by age group:', men_higher)
+assert men_higher == {10: 6, 20: 6, 30: 6, 40: 5, 50: 3, 60: 2, 70: 0}
+mx70 = gap[1].loc[70]
+print(f'  Mexican American, 70 and over, men minus women: {mx70:.4f}')
+assert rh(mx70, 1) == -0.2
+cell = T.groupby(['race', 'sex', 'ag']).sbp.agg(['mean', 'size', 'std'])
+small = cell.sort_values('size').iloc[0]
+se_small = small['std'] / math.sqrt(small['size'])
+print(f'  smallest cell: n {int(small["size"])}, sd {small["std"]:.1f}, standard error {se_small:.1f} mm Hg')
+assert int(small['size']) == 8 and rh(small['std'], 1) == 11.0 and rh(se_small, 1) == 3.9
+
+# Parallel coordinates: midway between two standardized axes the lines' spread is sqrt((1 + r)/2),
+# so r = -1 sends every line through one point and r = 1 leaves them parallel.
+ordw = np.argsort(-(means[0] - means[2]))
+adj = []
+for a_, b_ in zip(ordw[:-1], ordw[1:]):
+    r_ab = np.corrcoef(Xw[:, a_], Xw[:, b_])[0, 1]
+    mid = (Xw[:, a_] + Xw[:, b_]) / 2
+    assert abs(mid.std(ddof=1) - math.sqrt((1 + r_ab) / 2)) < 1e-12
+    adj.append((w.feature_names[a_], w.feature_names[b_], r_ab, mid.std(ddof=1)))
+print('  adjacent axes in the figure (r, midway spread):', [(a, b, round(r, 3), round(s, 3)) for a, b, r, s in adj])
+lo = min(adj, key=lambda t: t[2])
+print(f'  adjacent pairs {len(adj)} of {13 * 12 // 2}; most negative adjacent r {lo[0]}-{lo[1]} {lo[2]:.3f}')
+assert len(adj) == 12 and min(t[2] for t in adj) > 0 and rh(lo[2], 3) == 0.137
+rw = np.corrcoef(Xw, rowvar=False)
+iw = np.triu_indices(13, 1)
+kneg = int(np.argmin(rw[iw]))
+na, nb, rneg = w.feature_names[iw[0][kneg]], w.feature_names[iw[1][kneg]], rw[iw][kneg]
+print(f'  most negative pair of all 78: {na}-{nb} r {rneg:.3f}, midway spread {math.sqrt((1 + rneg) / 2):.3f}; '
+      f'negative pairs {(rw[iw] < 0).sum()} of 78')
+assert rh(max(t[2] for t in adj), 3) == 0.787 and (na, nb) == ('malic_acid', 'hue') and rh(rneg, 3) == -0.561
+assert rh(math.sqrt((1 + rneg) / 2), 3) == 0.468 and int((rw[iw] < 0).sum()) == 30
+assert rh(r_ad, 3) == 0.035 and rh(r2q, 3) == 0.137 and rh(-b2[1] / (2 * b2[0]), 1) == 50.0
+print(f'  Pearson range in the twelve-variable matrix: {pear.values[iu].min():.3f} to {pear.values[iu].max():.3f}')
+assert (rh(pear.values[iu].min(), 3), rh(pear.values[iu].max(), 3)) == (-0.330, 0.905)
+d_cells = pear.loc['age', 'sbp'] - pear.loc['sbp', 'dbp']
+print(f'  heatmap: r(age, sbp) - r(sbp, dbp) = {d_cells:.4f}, {d_cells / 2:.4f} of the color range; '
+      f'cadmium filled below its detection limit: {int(A.cd_below.sum())} of {len(A)} adults')
+assert rh(d_cells, 3) == 0.034 and d_cells / 2 < 0.02 and int(A.cd_below.sum()) == 357
+assert rh(r_crit, 4) == 0.0281
+print('  rewrite asserts passed')
+
+# ------------------------------------------------------------------ page numbers printed above, asserted (Dec 2026)
+print('== Page numbers asserted (Dec 2026)')
+assert len(A) == 5533 and len(S) == 4722 and len(idx) == 1500
+assert [rh(R.loc[a, b], 3) for a, b in (('bmi', 'waist'), ('age', 'sbp'), ('age', 'bmi'), ('waist', 'hdl'))] == \
+    [0.904, 0.485, 0.022, -0.331]
+assert P.age.nunique() == 63 and P.sbp.round(3).nunique() == 237 and int(pos.max()) == 8
+assert pos.index[0] == (18, 111.333) and int((P.age == 80).sum()) == 350 and np.median(cnts) == 6
+assert [rh(1 - 0.88 ** k, 3) for k in (1, 10, 20, 30)] == [0.12, 0.721, 0.922, 0.978]
+assert (int(cnt.values[iu].min()), int(cnt.values[iu].max()), len(M.dropna())) == (4875, 5444, 4674)
+assert [W[i] for i in order] == ['cadmium', 'chol', 'dbp', 'hba1c', 'age', 'sbp', 'crp', 'height', 'hdl',
+                                 'weight', 'bmi', 'waist']
+assert [rh(r, 3) for r, _, _ in pairs[:8]] == [0.905, 0.896, 0.894, 0.487, 0.453, 0.436, -0.330, -0.329]
+assert sum(abs(r) < 0.1 for r, _, _ in pairs) == 33
+assert len(Q) == 5232 and rh(stats.spearmanr(Q.age, Q.dbp)[0], 3) == 0.040 and rh(r_ad ** 2, 3) == 0.001
+assert [rh(v, 1) for v in grp['mean']] == [63.8, 68.0, 73.4, 77.1, 77.7, 73.9, 67.4] and int(grp['size'].iloc[0]) == 250
+assert ((H.sex == 1).sum(), (H.sex == 2).sum()) == (2456, 2643)
+assert len(C_) == 5063 and rh(stats.pearsonr(C_.bmi, C_.crp)[0], 3) == 0.265
+assert rh(stats.pearsonr(C_.bmi, np.log10(C_.crp))[0], 3) == 0.479 and rh(stats.spearmanr(C_.bmi, C_.crp)[0], 3) == 0.491
+assert rh(stats.pearsonr(C_.bmi[keep], C_.crp[keep])[0], 3) == 0.307
+assert [(a, b) for _, a, b, _, _ in diff[:6]] == [('waist', 'crp'), ('bmi', 'crp'), ('weight', 'crp'), ('age', 'hba1c'),
+                                                  ('age', 'cadmium'), ('sbp', 'hba1c')]
+assert [(rh(p, 3), rh(s, 3)) for _, a, b, p, s in diff[:4] if (a, b) in (('waist', 'crp'), ('age', 'hba1c'))] == \
+    [(0.241, 0.481), (0.32, 0.491)]
+assert (rh(skw['crp'], 2), rh(skw['hba1c'], 2), rh(skw['cadmium'], 2)) == (7.89, 3.19, 5.3)
+assert [rh(v, 1) for v in (over[1] - over[2])] == [6.5, 8.4, 9.5, 2.7, -1.6, -1.2, -7.0]
+assert int(cell.loc[(2, 1, 70), 'size']) == 23
+assert np.bincount(w.target).tolist() == [59, 71, 48]
+assert [(w.feature_names[j], rh(sep[j], 2)) for j in np.argsort(-sep)[:4]] == [
+    ('flavanoids', 2.2), ('od280/od315_of_diluted_wines', 2.08), ('proline', 1.89), ('color_intensity', 1.86)]
+print('  page-number asserts passed')
+
+# ------------------------------------------------------------------ fix round (Dec 2026)
+print('== Fix round (Dec 2026)')
+# Worked problem 1: ln 0.05 / ln 0.88 before rounding up
+assert rh(math.log(0.05) / math.log(0.88), 1) == 23.4
+# Worked problem 2: the eigenvector of the smallest eigenvalue (sign as eigh returns it) and its share
+comp = (rh(v0[W.index('height')], 3), rh(v0[W.index('weight')], 3), rh(v0[W.index('bmi')], 3))
+assert comp in ((0.309, -0.705, 0.638), (-0.309, 0.705, -0.638)) and rh(share_hwb, 4) == 0.9999
+# Worked problem 3: the within-sex covariances
+assert (rh(parts[1][3], 2), rh(parts[2][3], 2)) == (0.61, 3.92)
+# Transparency and draw order: over-compositing gives the mark with j marks drawn over it the weight
+# alpha (1 - alpha)^j in the final color, so the last mark drawn weighs most (checked on 8 marks).
+cols_ = np.eye(8)
+col = np.zeros(8)
+for c_k in cols_:
+    col = alpha * c_k + (1 - alpha) * col
+assert np.allclose(col, [alpha * (1 - alpha) ** (7 - k) for k in range(8)]) and col.argmax() == 7
+print(f'  WP1 ratio {math.log(0.05) / math.log(0.88):.2f}; eigenvector {comp}, share {share_hwb:.5f}; within-sex '
+      f'covariances {parts[1][3]:.3f}, {parts[2][3]:.3f}; draw-order weights of 8 marks at alpha 0.12 '
+      f'{np.round(col, 4).tolist()}')
+print('  fix-round asserts passed')
