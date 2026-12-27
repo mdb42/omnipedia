@@ -318,3 +318,228 @@ assert wp3 == dict(tr_min=36.8, tr_max=219.6, te_min=36.2, te_max=198.7, out=1, 
 assert wp3z == dict(mean=-0.046, sd=0.973)
 assert rhu((4.65 / 2) ** 2, 1) == 5.4
 print('review checks passed')
+
+print('\n== Silent failures and their checks (Dec 2026)')
+# Each block runs a silent failure the page shows, runs the check the page offers on it and asserts
+# that the check fires, then runs the same check on the correct step and asserts that it passes.
+PD3 = int(pd.__version__.split('.')[0]) >= 3
+
+print('\n-- The fourth reading column --')
+n4 = int(adults.BPXSY4.notna().sum())
+only4 = int(((m.RIDAGEYR >= 18) & m.BPXSY4.notna() & m[sy].isna().all(axis=1)).sum())
+print('adults with a fourth systolic reading: %d of %d; adults whose only systolic reading is the fourth: %d' % (
+    n4, len(adults), only4))
+assert (n4, only4) == (451, 3)
+assert int(bpx.BPXSY4.notna().sum()) == 556
+
+print('\n-- Wide to long: row counts and the round trip --')
+# check 1: rows after reshaping = rows x columns reshaped (explicit missing kept) or = values present
+assert len(long) == 3 * len(wide) == 15741
+assert len(long_obs) == int(wide[['sys_1', 'sys_2', 'sys_3']].notna().sum().sum()) == 15146
+assert 3 * 4730 + 2 * 439 + 78 == 15146
+with warnings.catch_warnings(record=True) as st_warn:
+    warnings.simplefilter('always')
+    st = wide.set_index('SEQN')[['sys_1', 'sys_2', 'sys_3']].stack()
+print('stack() on the three systolic columns: %d rows under pandas %s; warnings: %d' % (len(st), pd.__version__, len(st_warn)))
+assert len(st_warn) == 0
+assert len(st) == (15741 if PD3 else 15146)   # pandas 2.2 drops missing values by default; 3.x keeps them
+# check 2: pivoting back reproduces the wide table exactly
+bk = long.pivot(index='SEQN', columns='reading', values=['sys', 'dia'])
+bk.columns = ['%s_%d' % (a, b) for a, b in bk.columns]
+w_idx = wide.set_index('SEQN').sort_index()
+round_trip = bool(bk.sort_index().equals(w_idx[bk.columns]))
+print('pivot back equals the wide table:', round_trip)
+assert round_trip
+# what the round trip cannot see: a column left out of both directions (the fourth reading)
+assert 'sys_4' not in bk.columns
+
+print('\n-- Census: a total checked against the total rows --')
+# the census table again: the name c was reused by the loop of worked problem 2
+cen = pd.read_csv(ds.census_2021_path(), dtype={'STATE': str})
+
+def pop21(mask):
+    return int(cen.loc[mask, 'POPESTIMATE2021'].sum())
+TOTAL21 = pop21((cen.SEX == 0) & (cen.ORIGIN == 0))
+cases = {'every row': pop21(cen.SEX >= 0), 'SEX > 0 only': pop21(cen.SEX > 0),
+         'SEX > 0 and ORIGIN > 0': pop21((cen.SEX > 0) & (cen.ORIGIN > 0)),
+         'SEX > 0 and ORIGIN == 0': pop21((cen.SEX > 0) & (cen.ORIGIN == 0)),
+         'SEX == 0 and ORIGIN > 0': pop21((cen.SEX == 0) & (cen.ORIGIN > 0))}
+for k, v in cases.items():
+    print('  %-26s %13d  ratio to total %.1f' % (k, v, v / TOTAL21))
+assert TOTAL21 == 331893745
+assert cases['every row'] == 4 * TOTAL21 and cases['SEX > 0 only'] == 2 * TOTAL21          # check fires
+assert cases['SEX > 0 and ORIGIN > 0'] == TOTAL21                                         # check passes
+assert cases['SEX > 0 and ORIGIN == 0'] == TOTAL21 == cases['SEX == 0 and ORIGIN > 0']      # passes a wrong table
+# a check that identifies the total rows: in every cell, SEX 0 = SEX 1 + SEX 2 and ORIGIN 0 = ORIGIN 1 + ORIGIN 2
+ps = cen.pivot_table(index=['NAME', 'ORIGIN', 'RACE', 'AGE'], columns='SEX', values='POPESTIMATE2021', aggfunc='sum')
+po = cen.pivot_table(index=['NAME', 'SEX', 'RACE', 'AGE'], columns='ORIGIN', values='POPESTIMATE2021', aggfunc='sum')
+print('cells where SEX 0 = SEX 1 + SEX 2: %d of %d; ORIGIN 0 = 1 + 2: %d of %d' % (
+    int((ps[1] + ps[2] == ps[0]).sum()), len(ps), int((po[1] + po[2] == po[0]).sum()), len(po)))
+assert (ps[1] + ps[2] == ps[0]).all() and (po[1] + po[2] == po[0]).all() and len(ps) == len(po) == 78948
+assert not cen.duplicated(['NAME', 'SEX', 'ORIGIN', 'RACE', 'AGE']).any() and cen.NAME.nunique() == 51
+
+print('\n-- State codes: a lost leading zero in a join --')
+s19 = c19[c19.SUMLEV == 40][['STATE', 'NAME', 'POPESTIMATE2019']]
+st21 = cen[(cen.SEX == 0) & (cen.ORIGIN == 0)].groupby(['STATE', 'NAME'], as_index=False).POPESTIMATE2021.sum()
+try:
+    st21.merge(s19[['STATE', 'POPESTIMATE2019']], on='STATE')
+    merge_int_text = 'merged'
+except ValueError as e:
+    merge_int_text = 'ValueError'
+    print('merge on text and int64 keys:', str(e)[:110])
+assert merge_int_text == 'ValueError'
+s19s = s19.assign(STATE=s19.STATE.astype(str))
+j = st21.merge(s19s[['STATE', 'POPESTIMATE2019']], on='STATE', how='left', indicator=True)
+lost = j.loc[j._merge == 'left_only', 'NAME'].tolist()
+print('after astype(str): first code %r; %d of %d states matched; unmatched: %s' % (
+    s19s.STATE.iloc[0], int((j._merge == 'both').sum()), len(j), ', '.join(lost)))
+assert len(st21) == 51 and len(s19) == 52 and len(lost) == 7 and lost[0] == 'Alabama' and 'California' in lost
+# check: every key of the left table is found in the right one (fires), and fixed with zfill (passes)
+assert not st21.STATE.isin(s19s.STATE).all()
+s19z = s19.assign(STATE=s19.STATE.astype(str).str.zfill(2))
+assert st21.STATE.isin(s19z.STATE).all() and len(st21.merge(s19z[['STATE']], on='STATE', validate='one_to_one')) == 51
+print('REGION == 1 selects %d rows; REGION == "1" selects %d (dtype %s)' % (
+    int((c19.REGION == 1).sum()), int((c19.REGION == '1').sum()), c19.REGION.dtype))
+assert int((c19.REGION == 1).sum()) == 0 and int((c19.REGION == '1').sum()) == 10
+assert not pd.api.types.is_numeric_dtype(c19.REGION)                                      # dtype check fires
+
+print('\n-- Weekly deaths: counts written with thousands separators --')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'applied-statistics'))
+import distdata  # noqa: E402
+wpath = distdata.weekly_path()
+raw = pd.read_csv(wpath)
+count_cols = [col for col in raw.columns if not col.startswith('flag')][4:]
+text_cols = [col for col in count_cols if not pd.api.types.is_numeric_dtype(raw[col])]
+print('file %d bytes; %d count columns, %d of them read as text with no options (dtype %s)' % (
+    os.path.getsize(wpath), len(count_cols), len(text_cols), raw[text_cols[0]].dtype))
+assert len(count_cols) == 13 and len(text_cols) == 12
+assert count_cols[0] == 'All  Cause' and [col for col in count_cols if col not in text_cols][0].startswith('Symptoms')
+raw_sum = raw['All  Cause'].sum()
+print('sum of the raw All Cause column: %s... (%s)' % (str(raw_sum)[:20], type(raw_sum).__name__))
+assert isinstance(raw_sum, str) and raw_sum.startswith('3,3813,501')
+assert all(pd.api.types.is_numeric_dtype(w[col]) for col in count_cols)                  # check passes on thousands=','
+assert int((raw['All  Cause'].astype(str).str.contains(',')).sum()) == 6398
+
+print('\n-- Dates read day first: the Saturday check and the spacing check --')
+wd = w['Week Ending Date']
+day, mon = wd.str[3:5].astype(int), wd.str[:2].astype(int)
+swap = (day <= 12) & (day != mon)
+read_df = dt.where(~swap, pd.to_datetime(wd.where(swap), format='%d/%m/%Y'))
+not_sat = read_df.dt.day_of_week != 5
+print('dates that change when read day first: %d of %d distinct (%d rows); not a Saturday: %d dates (%d rows)' % (
+    wd[swap].nunique(), wd.nunique(), int(swap.sum()), wd[not_sat].nunique(), int(not_sat.sum())))
+assert (wd.nunique(), wd[swap].nunique(), int(swap.sum()), wd[not_sat].nunique()) == (313, 112, 6048, 100)
+assert (dt.dt.day_of_week == 5).all()                                                    # passes on the correct read
+o = w.assign(d=read_df).sort_values(['Jurisdiction of Occurrence', 'MMWR Year', 'MMWR Week'])
+gap = o.groupby('Jurisdiction of Occurrence').d.diff().dt.days
+badgap = gap.notna() & (gap != 7)
+near = badgap | badgap.groupby(o['Jurisdiction of Occurrence']).shift(-1, fill_value=False)
+print('swapped rows beside a gap other than 7 days: %d of %d' % (int((near & swap.loc[o.index]).sum()), int(swap.sum())))
+assert int((near & swap.loc[o.index]).sum()) == int(swap.sum())
+o2 = w.assign(d=dt).sort_values(['Jurisdiction of Occurrence', 'MMWR Year', 'MMWR Week'])
+assert (o2.groupby('Jurisdiction of Occurrence').d.diff().dt.days.dropna() == 7).all()      # passes when correct
+
+print('\n-- MMWR year against calendar year: key uniqueness --')
+keyd = w.assign(cy=dt.dt.year).duplicated(['Jurisdiction of Occurrence', 'cy', 'MMWR Week'])
+print('duplicate (jurisdiction, calendar year, week) keys: %d; with MMWR Year: %d' % (
+    int(keyd.sum()), int(w.duplicated(['Jurisdiction of Occurrence', 'MMWR Year', 'MMWR Week']).sum())))
+assert int(keyd.sum()) == 54 and w['Jurisdiction of Occurrence'].nunique() == 54
+assert set(w.assign(cy=dt.dt.year)[keyd].cy) == {2016} and set(w[keyd]['MMWR Week']) == {52}
+assert int(w.duplicated(['Jurisdiction of Occurrence', 'MMWR Year', 'MMWR Week']).sum()) == 0
+# what it cannot see: week 53 of 2014 moved into calendar 2015, which has no week 53 of its own
+assert int(((dt.dt.year == 2015) & (w['MMWR Week'] == 53)).sum()) == 54
+
+print('\n-- Income: a count before and after the ordered categorical --')
+labels = inc.map(INCOME)
+with warnings.catch_warnings(record=True) as wl:
+    warnings.simplefilter('always')
+    cat_all = pd.Categorical(labels, categories=[INCOME[k] for k in order], ordered=True)
+n_lab, n_cat = int(labels.notna().sum()), int(pd.notna(cat_all).sum())
+print('labels present %d; present after the categorical %d; lost %d; warnings: %s' % (
+    n_lab, n_cat, n_lab - n_cat, [type(x.message).__name__ for x in wl]))
+assert (n_lab, n_cat) == (8763, 7925) and n_lab - n_cat == 448 + 390                     # check fires
+assert (len(wl) > 0) == PD3
+n_set = int(inc.isin(order).sum())
+assert n_set == int(pd.notna(cat).sum()) == 7925                                          # passes when set first
+print('silent-failure checks passed')
+
+print('\n-- Nearest neighbours: the range of each share over every way of breaking ties --')
+# Hi holds height and weight in tenths (exact integers). A share of "nearest neighbour changes" depends on
+# which of several equally near neighbours argmin picks (the first); the range below covers every choice.
+def nn_sets(wh, ww):
+    dh = Hi[:, 0][:, None] - Hi[:, 0][None, :]
+    dw = Hi[:, 1][:, None] - Hi[:, 1][None, :]
+    D = wh * dh * dh + ww * dw * dw
+    if D.dtype.kind == 'f':
+        np.fill_diagonal(D, np.inf)
+        return D <= D.min(1)[:, None] * (1 + 1e-12)
+    np.fill_diagonal(D, np.iinfo(np.int64).max)
+    return D == D.min(1)[:, None]
+
+
+S_cm = nn_sets(1, 1)                                     # centimetres and kilograms
+S_m = nn_sets(1, 10 ** 4)                                # metres and kilograms (distance scaled by 10^6)
+S_z = nn_sets(1 / X.height_cm.var(), 1 / X.weight_kg.var())   # standardized (common factor 1/100 dropped)
+
+
+def share_range(A, B):
+    meet = (A & B).any(1)
+    single_same = meet & (A.sum(1) == 1) & (B.sum(1) == 1)
+    return 100 * (~meet).mean(), 100 * (1 - single_same.mean())
+
+
+r_m, r_z = share_range(S_cm, S_m), share_range(S_cm, S_z)
+print('ties: cm %.1f%%, m %.1f%%, standardized %.1f%%' % (100 * (S_cm.sum(1) > 1).mean(), 100 * (S_m.sum(1) > 1).mean(),
+                                                            100 * (S_z.sum(1) > 1).mean()))
+print('cm vs m: %.1f%% to %.1f%% (argmin %.1f%%); cm vs standardized: %.1f%% to %.1f%% (argmin %.1f%%)' % (
+    r_m[0], r_m[1], 100 * (nn_cm != nn_m).mean(), r_z[0], r_z[1], 100 * (nn_cm != nn_z).mean()))
+assert [rhu(v, 1) for v in r_m] == [83.4, 84.7] and [rhu(v, 1) for v in r_z] == [27.6, 33.2]
+assert rhu(100 * (S_cm.sum(1) > 1).mean(), 1) == 7.0 and rhu(100 * (S_m.sum(1) > 1).mean(), 1) == 2.0
+assert rhu(100 * (nn_cm != nn_m).mean(), 1) == 84.0 and rhu(100 * (nn_cm != nn_z).mean(), 1) == 30.0
+assert rhu(100 * (nn4_raw != nn4_z).mean(), 1) == 34.8
+print('tie ranges checked')
+
+print('\n-- Page values printed above, asserted (Dec 2026) --')
+sym = [col for col in count_cols if col.startswith('Symptoms')][0]
+assert w[sym].max() == 827 and w[sym].isna().sum() == 8100
+for col in count_cols:   # a comma appears exactly in the counts of 1,000 or more
+    present = w[col].notna()
+    assert ((w[col] >= 1000) == raw[col].astype(str).str.contains(','))[present].all()
+with warnings.catch_warnings():
+    warnings.simplefilter('ignore')
+    allamb = pd.to_datetime(pd.Series(['01/02/2016', '03/04/2016']))
+assert allamb.dt.month.tolist() == [1, 3]          # day-first values with days up to 12 read month first, silently
+assert bool((oh.sum(axis=1) == 1).all()) and out['onehot'] == dict(cols=6, drop_first=5, dropped='race_Mexican American')
+assert out['tidy']['wide'] == [5247, 7] and out['tidy']['long'] == [15741, 4] and out['tidy']['long_obs'] == 15146
+assert out['tidy']['three'] == 4730 and out['tidy']['readings_per_adult'] == {1: 78, 2: 439, 3: 4730}
+assert out['tidy']['by_reading'] == {1: 125.74, 2: 125.4, 3: 124.96} and back.shape == (5247, 6)
+assert out['d12'] == dict(n=4811, mean=0.34, higher=44.9, equal=16.1)
+assert out['census']['shape'] == [236844, 12] and out['census']['per_state'] == 4644 == 3 * 3 * 6 * 86
+assert out['census']['sum_all'] == 1327574980 and out['census']['total'] == 331893745
+assert out['census']['melted'] == [473688, 7] and out['census']['detail'] == [210528, 7] and 210528 == 2 * 105264
+assert out['types_csv']['state_first'] == 1 and len(c19) == 57
+assert out['weekly']['shape'] == [16902, 30] and out['weekly']['causes'] == 11 and out['weekly']['long'] == [185922, 6]
+assert out['weekly']['double_space'] == ['All  Cause']
+assert (str(dt.min().date()), str(dt.max().date())) == ('2014-01-04', '2019-12-28')
+assert out['dates']['mismatched_rows'] == 108 and out['dates']['weeks'] == {2014: 53, 2015: 52, 2016: 52, 2017: 52, 2018: 52, 2019: 52}
+assert out['income']['code_mean'] == 12.5 and (out['income']['detailed'], out['income']['coarse'], out['income']['special'],
+                                               out['income']['blank']) == (7925, 448, 390, 491)
+assert out['income']['median'] == '$45,000-54,999'
+assert out['types']['mem_float'] == 222096 and out['types']['mem_typed'] == (55588 if PD3 else 55868)
+assert len(demo) == 9254 and demo.shape[1] == 46 and (demo.dtypes == 'float64').all()
+assert bpx.shape[1] == bmx.shape[1] == 21 and (bpx.dtypes == 'float64').all() and (bmx.dtypes == 'float64').all()
+assert len(X) == 5176 and out['scale_desc'] == {
+    'age': dict(mean=49.75, std=18.52, min=18.0, max=80.0, median=51.0, iqr=30.25),
+    'height_cm': dict(mean=166.47, std=10.04, min=139.0, max=197.7, median=166.0, iqr=14.72),
+    'weight_kg': dict(mean=82.54, std=22.89, min=36.2, max=219.6, median=79.0, iqr=28.12),
+    'sbp': dict(mean=126.19, std=19.9, min=72.67, max=238.0, median=123.33, iqr=24.67)}
+assert out['ddof_ratio'] == 1.000097
+assert out['scale_row'] == dict(raw=dict(age=66.0, height_cm=158.3, weight_kg=79.5, sbp=202.0),
+                                z=dict(age=0.878, height_cm=-0.814, weight_kg=-0.133, sbp=3.809),
+                                mm=dict(age=0.774, height_cm=0.329, weight_kg=0.236, sbp=0.782),
+                                rb=dict(age=0.496, height_cm=-0.523, weight_kg=0.018, sbp=3.189))
+assert out['minmax_weight'] == dict(max=219.6, below_half=0.957, median=0.233)
+assert out['nn']['nn_cm'] == dict(height_cm=158.2, weight_kg=79.9) and out['nn']['nn_m'] == dict(height_cm=159.8, weight_kg=79.5)
+assert rhu(100 * var_share['weight_kg'], 1) == 83.9 and rhu(100 * var_share_m['height_cm'], 4) == 0.0019
+assert out['split'] == dict(n_train=3623, n_test=1553, mu_tr=82.86, sd_tr=23.08, mu_all=82.54, sd_all=22.89)
+print('page values asserted')

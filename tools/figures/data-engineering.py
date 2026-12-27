@@ -22,9 +22,10 @@ def sizes():
     L = D['layout']
     items = [('CSV file as published', L['csv']),
              ('compressed as one stream of rows', L['row_z']),
+             ('rows quoted only where needed, compressed', L['row_mq']),
              ('each column compressed separately', L['col_z']),
              ('one column (All Cause), compressed', L['one_col'])]
-    fig, ax = new(7.0, 2.6)
+    fig, ax = new(7.0, 3.1)
     ax.grid(False)
     for i, (lab, b) in enumerate(items):
         y = len(items) - 1 - i
@@ -35,7 +36,7 @@ def sizes():
     ax.set_xticks([])
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_xlim(0, 2900)
+    ax.set_xlim(0, 3500)
     save(fig, SLUG, 'row-and-column-sizes.svg')
 
 
