@@ -16,7 +16,7 @@ import os
 import time
 from pathlib import Path
 
-LOCK = Path(os.environ.get('GPU_LOCK', r'C:\Users\mdelb\venvs\long-context\gpu.lock'))
+LOCK = Path(os.environ.get('GPU_LOCK', Path.home() / 'venvs' / 'long-context' / 'gpu.lock'))
 
 
 @contextlib.contextmanager

@@ -12,7 +12,7 @@ Your prompt names a batch file. It lists:
 
 ## Where things are
 
-**Worktree.** `C:\Users\mdelb\AppData\Local\Temp\claude\fd4543406a0af893\af94ea68-bddd-418a-a812-76c5e9873ded\scratchpad\wt-pass`
+**Worktree.** `<scratchpad>\wt-pass`
 (branch `site-pass-1`). Other agents are editing their own batches in it at the same time.
 
 **Pages.** `app/content/library/<slug>.md` and `app/content/wiki/<slug>.md`.

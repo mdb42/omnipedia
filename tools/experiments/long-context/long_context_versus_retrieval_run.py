@@ -25,7 +25,7 @@ work after BLOCK_SECONDS so other writers can use the GPU; rerun the command to 
     python long_context_versus_retrieval_run.py timing --model qwen2.5-3b
     python long_context_versus_retrieval_run.py tokens          # token counts only, no GPU
 
-Run with the CUDA environment (C:/Users/mdelb/venvs/long-context/Scripts/python.exe).
+Run with the CUDA environment (~/venvs/long-context/Scripts/python.exe).
 """
 import argparse
 import contextlib

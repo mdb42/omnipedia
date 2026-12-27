@@ -1,7 +1,7 @@
 # Brief: apply your second-opinion findings
 
 You may now EDIT the pages you reviewed. Work in the same worktree:
-`C:\Users\mdelb\AppData\Local\Temp\claude\fd4543406a0af893\af94ea68-bddd-418a-a812-76c5e9873ded\scratchpad\wt-review`
+`<scratchpad>\wt-review`
 (branch `site-review-pilot`). Other reviewers are editing their own pages in the same worktree at the same time.
 
 ## Rules

@@ -215,7 +215,7 @@ for _ in range(10):
 print('running total in a loop:', [repr(s) for s in steps[-3:]])
 assert loop == 1 - 2 ** -53 and repr(loop) == '0.9999999999999999'
 assert sum([0.1] * 10) == 1.0   # this interpreter, 3.12 or later
-py311 = r'C:/Users/mdelb/AppData/Local/Programs/Python/Python311/python.exe'
+py311 = os.environ.get('PY311') or os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'Python', 'Python311', 'python.exe')
 if os.path.exists(py311):
     o = subprocess.run([py311, '-I', '-c', 'import sys; print(sys.version.split()[0], repr(sum([0.1] * 10)))'],
                        capture_output=True, text=True).stdout.strip()

@@ -28,7 +28,7 @@ SEEDS=0,1,2 (the default); DENSE_DRAFT=1 reports mismatches instead of stopping.
 (recomputing what it allows, listing what it does not) and the JSON is not written. Sections 1 to 3 run as usual.
 
 Needs the repository environment (PyTorch CPU, transformers, sentence-transformers, scikit-learn, ir_datasets, NLTK,
-SciPy): c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe or C:/Users/mdelb/AppData/Local/Temp/rag-venv. Run
+SciPy): c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe or <temp>/rag-venv. Run
 from this directory with PYTHONIOENCODING=utf-8. Set DENSE_DRAFT=1 to report mismatches instead of stopping.
 """
 import os

@@ -375,9 +375,9 @@ Other reviewers were editing at the same time, so these results are a snapshot. 
 7. **A small inconsistency.** The skeptic section says to find a published critique if one exists, but sets no search budget. One quick search found nothing usable, and I stopped there.
 
 ### Files
-- C:/Users/mdelb/AppData/Local/Temp/claude/fd4543406a0af893/d21cb9d9-61d0-433c-8459-f05e206c062d/scratchpad/wt-library-pilot/app/content/library/collective-constitutional-ai.md
-- C:/Users/mdelb/AppData/Local/Temp/claude/fd4543406a0af893/d21cb9d9-61d0-433c-8459-f05e206c062d/scratchpad/wt-library-pilot/app/content/library/specific-versus-general-principles-for-constitutional-ai.md
-- Downloaded sources (scratchpad only): C:/Users/mdelb/AppData/Local/Temp/claude/fd4543406a0af893/d21cb9d9-61d0-433c-8459-f05e206c062d/scratchpad/rev-ccai/dl/faact.pdf (arXiv 2406.07814) and C:/Users/mdelb/AppData/Local/Temp/claude/fd4543406a0af893/d21cb9d9-61d0-433c-8459-f05e206c062d/scratchpad/rev-ccai/dl2/c3.pdf (Claude 3 model card)
+- <scratchpad>/wt-library-pilot/app/content/library/collective-constitutional-ai.md
+- <scratchpad>/wt-library-pilot/app/content/library/specific-versus-general-principles-for-constitutional-ai.md
+- Downloaded sources (scratchpad only): <scratchpad>/rev-ccai/dl/faact.pdf (arXiv 2406.07814) and <scratchpad>/rev-ccai/dl2/c3.pdf (Claude 3 model card)
 
 ## Reviewer 4: Claude's Character and the persona selection model
 

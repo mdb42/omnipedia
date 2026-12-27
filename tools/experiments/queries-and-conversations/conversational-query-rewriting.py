@@ -19,7 +19,7 @@ without the model; `--rewrite` regenerates missing ones (1,142 prompts took abou
 Per-rewrite measures are cached in <temp>/conv-rewrite-cache/results/ (keyed by the texts); MiniLM vectors in the
 cache of tools/experiments/dense/encode.py. A full run takes about 15 minutes from a cold cache and about 6 with warm caches.
 
-Environment: C:/Users/mdelb/AppData/Local/Temp/rag-venv/Scripts/python.exe (Python 3.11: NumPy, NLTK,
+Environment: <temp>/rag-venv/Scripts/python.exe (Python 3.11: NumPy, NLTK,
 ir_datasets, torch, transformers, sentence-transformers), or the repository's .venv. Run from this folder:
 
     python conversational-query-rewriting.py            # evaluate (replays stored rewrites; MiniLM vectors cached)

@@ -72,7 +72,7 @@ time. Therefore:
    and run EVERY script of the unit there in full (system `python`, or
    `c:\Dropbox\omniverse-web\.venv\Scripts\python.exe` when a script needs `ir_datasets` or the site's own
    code; NLTK data for Reuters and others is at
-   `C:\Users\mdelb\AppData\Local\Temp\claude\fd4543406a0af893\af94ea68-bddd-418a-a812-76c5e9873ded\scratchpad\nltk_data`:
+   `<scratchpad>\nltk_data`:
    set `NLTK_DATA` to it). Scripts that take long run in the background while you do the rest; give any
    single script up to 90 minutes, and say which you stopped. Do not run scripts that fetch from the live
    web (crawlers, monitors) or that need hardware timing; list them as not run. Then:

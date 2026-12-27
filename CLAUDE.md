@@ -30,6 +30,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
 - Hosting: App Service plan B1 (1 CPU, 1.75 GB). The Startup Command is empty, so App Service runs its
   default gunicorn with one worker. Each process uses about 1 GB (pages, search index, bibliography), so
   do not add workers or change the command until the index is smaller (code review, step 2).
+- The repository is public: CI fails on a committed path naming a home folder (`C:\Users\<name>`, `/home/<name>/`;
+  `tools/check_personal_paths.py`). Write local paths as an environment variable, `Path.home()`, `~/...` or
+  `<scratchpad>/...`.
 - `tools/` is left out of the deploy (the deploy job checks out the commit and removes it). A newer push to main cancels an older run, and a deploy runs only for the current head of main.
 
 ## Layout

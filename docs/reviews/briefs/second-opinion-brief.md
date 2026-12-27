@@ -20,7 +20,7 @@ Your prompt names your pages and the findings file you write.
 ## Where things are
 
 **Worktree.** The pages are in the read-only worktree
-`C:\Users\mdelb\AppData\Local\Temp\claude\fd4543406a0af893\af94ea68-bddd-418a-a812-76c5e9873ded\scratchpad\wt-review`:
+`<scratchpad>\wt-review`:
 - course articles are in `app/content/wiki/<slug>.md`;
 - library pages are in `app/content/library/<slug>.md`.
 
