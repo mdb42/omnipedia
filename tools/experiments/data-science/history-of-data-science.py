@@ -62,7 +62,7 @@ out['timeline'] = [
     (1855, 'Snow: cholera and water supply', 1),
     (1858, 'Nightingale: army mortality', 0),
     (1962, 'Tukey: "The Future of Data Analysis"', 1),
-    (1966, 'Naur: "datalogy"', 0),
+    (1968, 'Naur: "datalogy"', 0),
     (1974, 'Naur: "data science" (dealing with data)', 1),
     (1993, 'Chambers: "greater statistics"', 0),
     (1997, 'Wu: "Statistics = Data Science?"', 1),
@@ -165,5 +165,26 @@ assert r(F(zymotic, disease), 3) == 0.896 and r(F(zymotic, deaths), 3) == 0.833
 assert disease - zymotic == 521 and r(F(disease, wounds), 1) == 13.4
 rev['nightingale'] = {'non_zymotic_disease': disease - zymotic}
 out['review'] = rev
+
+# ---- Fix round (Dec 2026): asserts for numbers the page states, and a page check ------------
+_ratio_printed = F(315, 37)
+assert _n == 1361
+assert r(F(d_lb * 10000, h_lb), 1) == 37.5
+assert r(_ratio_printed, 2) == 8.51 and r(F(snow['ratio_printed']).limit_denominator(10 ** 6), 2) == 8.51
+assert int(snow['Southwark and Vauxhall']['recomputed_rate']) == 315 and int(snow['Lambeth']['recomputed_rate']) == 37
+assert int(snow['Rest of London']['recomputed_rate']) != 59
+print(f'Fix round: deaths in the two companies\' houses {_n}; Lambeth recomputed {r(F(d_lb * 10000, h_lb), 1)}; '
+      f'printed-rate ratio {r(_ratio_printed, 2)}')
+_page = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'app', 'content', 'library',
+                     'history-of-data-science.md')
+if os.path.exists(_page):
+    _text = open(_page, encoding='utf-8').read()
+    _on_page = ['8.40', '6.84 to 10.32', '10.43', '315.4', '37.5', '55.5', '8.51', '1,361', '150.3', '1,113',
+                '1{,}513', '241{,}000', '5.69', '0.68', '0.552', '35.3, 19.5, 10.8, 5.9, 3.3 and 1.8',
+                '0.625, 0.625, 0.64, 0.625, 0.6, 0.5 and 0.333', '2.4', '1{,}822', '18.22', '15.88',
+                '0.896', '0.833', '89.6%', '83.3%', '13.4', '0.105']
+    _missing = [v for v in _on_page if v not in _text]
+    assert not _missing, _missing
+    print(f'Fix round: page check, {len(_on_page)} values found on the page')
 
 save('history-of-data-science', out)

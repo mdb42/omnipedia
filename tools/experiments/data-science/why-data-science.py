@@ -118,3 +118,13 @@ assert round(cx['q1'], 3) == -0.105 and round(cx['q3'], 3) == -0.088 and cx['q1'
 out['review'] = rev
 
 save('why-data-science', out)
+
+# ---- Writer pass (Dec 2026): the remaining simulated values the page prints --------------------
+# Rounded as printed (three decimals), from the unrounded percentiles.
+_r = lambda v: round(v, 3)  # noqa: E731
+assert [_r(out['naive'][k]) for k in ('median', 'q1', 'q3')] == [1.631, 1.596, 1.665]
+assert [_r(out['adjusted'][k]) for k in ('median', 'q1', 'q3')] == [-0.492, -0.518, -0.473]
+assert [_r(out['r2_x'][k]) for k in ('q1', 'q3')] == [0.140, 0.153]
+assert [_r(out['r2_xz'][k]) for k in ('q1', 'q3')] == [0.776, 0.782]
+assert round(1 - 1 / 1.25, 12) == round(k, 12) == 0.2  # Problem 3: the residual variance 0.2
+print('writer pass (Dec 2026): simulated table and interquartile ranges asserted')

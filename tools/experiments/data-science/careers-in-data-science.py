@@ -88,4 +88,14 @@ assert gap == 13160 and r(F(gap, jobs) * 100, 1) == 4.8
 assert p75 - p25 == 73220 and p75 - p50 == 38650 and p50 - p25 == 34570
 assert r(bowley, 3) == 0.056 and r(F(p90, p10), 2) == 2.96 and r(F(p50, 50980), 2) == 2.36
 
+# Fix round (Dec 2026): the opening's ranges and the comparisons the page states in words.
+pcts = [e[3] for e in eds]
+growth_exact = [F(eds[i + 1][1], eds[i][1]) * 100 - 100 for i in range(3)]
+print(f'fix round: projected change {min(pcts)} to {max(pcts)}% across editions; base-year rises '
+      f'{float(min(growth_exact)):.1f} to {float(max(growth_exact)):.1f}%; 2025 estimate {jobs:,} vs 2032 level of the '
+      f'2022-32 edition {first[1] + first[2]:,}; openings from turnover {float(replace):,.0f} vs growth {float(growth_per_year):,.0f}')
+assert (min(pcts), max(pcts)) == (34, 36)
+assert r(min(growth_exact), 0) == 12 and r(max(growth_exact), 0) == 21
+assert jobs > first[1] + first[2] and replace > growth_per_year
+
 save('careers-in-data-science', out)

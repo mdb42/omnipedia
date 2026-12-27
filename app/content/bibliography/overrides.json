@@ -49,6 +49,12 @@
   "merge": [],
   "split": [],
   "fields": {
+    "brynjolfsson-2026-canaries-coal-mine": {
+      "title": "Canaries in the coal mine? Six facts about the recent employment effects of artificial intelligence",
+      "container": "Working paper, Stanford Digital Economy Lab",
+      "source": "https://digitaleconomy.stanford.edu/",
+      "reason": "the parser ends the title at its question mark; title as on the paper (August 2026 version, cited by careers-in-data-science)"
+    },
     "he-2024-understanding-minimising-outlier-features-transformer-training": {
       "container": "Advances in Neural Information Processing Systems 37 (NeurIPS 2024)",
       "container_type": "proceedings",
@@ -57,6 +63,7 @@
     }
   },
   "aliases": {
+    "code-of-federal-regulations-nd-other-requirements-relating-uses-disclosures-protected": "code-of-federal-regulations-nd-definitions-uses-disclosures-protected-health-information",
     "google-search-central-nd-understand-javascript-seo-basics": "google-search-central-2026-understand-javascript-seo-basics",
     "sitemaps-org-nd-sitemaps-xml-format": "sitemaps-org-2016-sitemaps-xml-format",
     "croft-1979-using-probabilistic-models-information-retrieval-without": "croft-1979-using-probabilistic-models-document-retrieval-without",
@@ -403,6 +410,10 @@
     }
   },
   "removed": {
+    "naur-1966-science-datalogy-letter": {
+      "reason": "Cited only by the history page for Naur's 1966 letter, which could not be read (the publisher refused automated access); the page's revision of December 2026 dates datalogy from Cao (2017), who gives 1968, and removed the entry.",
+      "date": "2026-12-26"
+    },
     "each-article-lists-its-own-references-nd-sources-unit-draws-throughout": {
       "reason": "Not a work: a prose line under the References heading of the Artificial Neural Networks page, parsed as an entry; the page's revision of December 2026 removed the line.",
       "date": "2026-12-26"

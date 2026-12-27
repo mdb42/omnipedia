@@ -1,8 +1,9 @@
 """Numbers for the Library article data-science-lifecycle.
 
-The worked walk-through maps the Applied Statistics unit Screening and Diagnostic Tests (HbA1c as
-a screen for a diabetic fasting glucose in NHANES 2017-2018 adults) onto the phases of CRISP-DM.
-It reuses that unit's data code, tools/experiments/applied-statistics/screendata.py, which
+The worked walk-through maps the screening project of the Library pages under Screening and
+Diagnostic Tests (HbA1c as a screen for a diabetic fasting glucose in NHANES 2017-2018 adults)
+onto the phases of CRISP-DM. It reuses those pages' data code,
+tools/experiments/applied-statistics/screendata.py, which
 downloads the CDC files once and checks each against a pinned SHA-256 hash.
 
 1. Data understanding and preparation: the rows kept at each step from the raw files to the
@@ -211,3 +212,85 @@ assert round((p0 - need[0.03]['p1']) * 100, 1) == 1.3
 out['review'] = rev
 
 save('data-science-lifecycle', out)
+
+# ---- Data understanding: the stored zeros read without the helper (added 2026-12-26) ---------
+# The fasting weight WTSAF2YR is stored as 0 for the 325 participants of the fasting subsample with
+# no blood specimen (145) or who had not fasted 8 to less than 24 hours (180, whose glucose values
+# are in the file). pandas up to 3.1.1 reads those zeros as 2**-260 (about 5.4e-79), so the filter
+# "fasting weight above zero" keeps everyone. The failure is simulated by putting 2**-260 back in
+# place of the restored zeros, so the numbers do not depend on the installed pandas; the raw read
+# by the installed pandas is reported beside them. Printed after save(): the JSON is unchanged.
+print('\n== Silent failure: the fasting weights without the restored zeros')
+import pandas as pd  # noqa: E402
+raw_w = pd.read_sas(sd._fetch('GLU_J.xpt'), format='xport').WTSAF2YR
+n_raw_zero = int((raw_w == 0).sum())
+n_raw_tiny = int(((raw_w > 0) & (raw_w < 1e-30)).sum())
+print(f'pandas {pd.__version__}, raw read of WTSAF2YR: exact zeros {n_raw_zero}, values below 1e-30 '
+      f'{n_raw_tiny} (smallest positive {raw_w[raw_w > 0].min()!r})')
+if pd.__version__ == '2.2.3':
+    assert (n_raw_zero, n_raw_tiny) == (0, 325) and raw_w[raw_w > 0].min() == 2.0 ** -260
+zero_w = glu.WTSAF2YR == 0
+nz_glu, nz_noglu = int((zero_w & glu.LBXGLU.notna()).sum()), int((zero_w & glu.LBXGLU.isna()).sum())
+print(f'zero fasting weight: {int(zero_w.sum())}, of whom {nz_noglu} have no glucose result and '
+      f'{nz_glu} have one')
+assert (int(zero_w.sum()), nz_noglu, nz_glu) == (325, 145, 180)
+glu_bad = glu.copy()
+glu_bad.loc[zero_w, 'WTSAF2YR'] = 2.0 ** -260
+
+
+def population(g):
+    """The screening population built by the steps of section 1 from a glucose table g."""
+    x = demo[['SEQN', 'RIDAGEYR', 'RIDEXPRG']].merge(g, on='SEQN')
+    x = x[(x.WTSAF2YR > 0) & x.LBXGLU.notna() & (x.RIDAGEYR >= 18) & (x.RIDEXPRG != 1)]
+    x = x.merge(ghb, on='SEQN')
+    x = x[x.LBXGH.notna()]
+    x = x.merge(diq[['SEQN', 'DIQ010']], on='SEQN', how='left')
+    return x[x.DIQ010.isin([2, 3])]
+
+
+good, bad = population(glu), population(glu_bad)
+kept_bad = int((demo[['SEQN']].merge(glu_bad, on='SEQN').WTSAF2YR > 0).sum())
+assert len(good) == n and set(good.SEQN) == set(u.SEQN)
+Db = (bad.LBXGLU >= scd.FPG_CUT).to_numpy()
+Pb = (bad.LBXGH.round(1) >= scd.A1C_CUT - 1e-9).to_numpy()
+tp_b, fp_b = int((Pb & Db).sum()), int((Pb & ~Db).sum())
+fn_b, tn_b = int((~Pb & Db).sum()), int((~Pb & ~Db).sum())
+extra = bad[~bad.SEQN.isin(good.SEQN)]
+n_extra, extra_cases = len(extra), int((extra.LBXGLU >= scd.FPG_CUT).sum())
+se_b, sp_b, ppv_b = tp_b / (tp_b + fn_b), tn_b / (tn_b + fp_b), tp_b / (tp_b + fp_b)
+print(f'filter "fasting weight above zero" keeps {kept_bad} of {len(glu)}; screening population '
+      f'{len(bad)} ({n_extra} more, all with a zero fasting weight; {extra_cases} of them with FPG >= 126); '
+      f'FPG >= 126: {int(Db.sum())}; 2x2 at 6.5%: TP {tp_b} FP {fp_b} FN {fn_b} TN {tn_b}; '
+      f'sensitivity {se_b:.3f}, specificity {sp_b:.3f}, PPV {ppv_b:.3f}, positive rate {Pb.mean():.4f}')
+assert kept_bad == 3036 and len(bad) == 2098 and n_extra == 123 and extra_cases == 13
+assert set(good.SEQN) <= set(bad.SEQN) and bool(extra.SEQN.isin(glu.SEQN[zero_w]).all())
+assert int(Db.sum()) == 128 and (tp_b, fp_b, fn_b, tn_b) == (57, 27, 71, 1943)
+assert round(se_b, 3) == 0.445 and round(sp_b, 3) == 0.986 and round(ppv_b, 3) == 0.679
+
+# ---- Fix round (2026-12-26): asserts for the page's numbers printed above -------------------
+# Appended after every earlier output line; values rounded as the page prints them, from the
+# unrounded results.
+print('\n== Fix round: page numbers asserted')
+assert [k for _, k in steps] == [9254, 3036, 2711, 2711, 2387, 2371, 2368, 2366, 1975]
+assert out['diabetic_fpg'] == 115 and round(out['prevalence'] * 100, 1) == 5.8
+assert round(auc, 3) == 0.889
+assert round(best[1], 1) == 6.0 and round(best[2], 3) == 0.748 and round(best[3], 3) == 0.883
+assert (tp, fp, fn, tn) == (54, 25, 61, 1835)
+assert round(se, 3) == 0.470 and round(sp, 3) == 0.987 and round(ppv_, 3) == 0.684 and round(npv_, 3) == 0.968
+assert round(P.mean() * 100, 1) == 4.0 and round(P.mean() * 100, 2) == 4.00
+assert [round(r['pos_rate'] * 100, 2) for r in shift] == [2.26, 4.00, 8.19]
+assert [round(r['ppv'], 3) for r in shift] == [0.416, 0.684, 0.860]
+assert [round(r['npv'], 3) for r in shift] == [0.989, 0.968, 0.913]
+y, o = groups['18-39'], groups['60 and over']
+assert (y['n'], y['cases'], y['positives'], y['true_pos']) == (743, 12, 10, 6)
+assert (o['n'], o['cases'], o['positives']) == (604, 62, 40)
+assert round(y['prevalence'] * 100, 1) == 1.6 and round(o['prevalence'] * 100, 1) == 10.3
+assert round(y['pos_rate'] * 100, 2) == 1.35 and round(o['pos_rate'] * 100, 2) == 6.62
+assert round(y['rogan_gladen'] * 100, 1) == 0.0 and round(o['rogan_gladen'] * 100, 1) == 11.6
+assert round(y['ppv_observed'], 3) == 0.600 and round(o['ppv_observed'], 3) == 0.750
+assert round(y['ppv_predicted'], 3) == 0.364 and round(o['ppv_predicted'], 3) == 0.800
+assert round(y['se_group'], 3) == 0.500 and round(o['se_group'], 3) == 0.484
+assert round(y['sp_group'], 4) == 0.9945 and round(o['sp_group'], 4) == 0.9815
+# the worked failure: positive rate 84/2,098, printed on the page as 4.0% "under either reading"
+assert round(Pb.mean(), 3) == 0.040 and tp_b + fp_b == 84
+print('fix-round asserts passed: 57 values')

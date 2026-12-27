@@ -244,4 +244,47 @@ rev['unequal_zips'] = {'shares': [float(q) for q in Q], 'per_zip': per_zip, 'ove
 rev['k_year_release'] = {'median': kmed, 'q1': kq1, 'q3': kq3, 'min': int(min(kmin)), 'max': int(max(kmin))}
 out['review'] = rev
 
+# ---- Fix round (Dec 2026): asserts for page values printed above but not yet checked -----------
+print('\n== Fix round (Dec 2026): page values asserted')
+def r(v, n):
+    return round(float(v), n)
+U = out['uniqueness']
+assert [r(U[k]['median'], 3) for k in ('ZIP, sex, date of birth', 'ZIP, date of birth', 'sex, date of birth',
+                                       'ZIP, sex, year of birth')] == [0.861, 0.741, 0.472, 0.0]
+assert [r(U[k]['expected'], 3) for k in ('ZIP, sex, date of birth', 'ZIP, date of birth', 'sex, date of birth',
+                                         'ZIP, sex, year of birth')] == [0.861, 0.741, 0.472, 0.0]
+assert r(N / (ZIPS * 2 * YEARS), 0) == 55                     # "about 55 per combination"
+# single fields: date of birth alone, ZIP alone, sex alone (expected share unique, same formula as `expected`)
+dob_only = float(np.exp(-(N - 1) / (DAYS * YEARS)))
+dob_only_exact = (1 - 1 / (DAYS * YEARS)) ** (N - 1)
+assert r(dob_only, 3) == 0.223 and r(dob_only_exact, 3) == 0.223
+assert np.exp(-(N - 1) / ZIPS) == 0.0 and np.exp(-(N - 1) / 2) == 0.0
+print(f'date of birth alone: expected unique {dob_only_exact:.4f}; ZIP or sex alone: 0')
+# e^-1 bound: rows with K >= N have expected share > 1/e, and (1 - 1/K)^(K-1) > 1/e
+for k, rec in U.items():
+    K = rec['combinations']
+    if K >= N:
+        assert (1 - 1 / K) ** (N - 1) > math.exp(-1) and (1 - 1 / K) ** (K - 1) > math.exp(-1)
+print('e^-1 bound holds for every row with K >= N')
+# fairness table medians (also in the opening)
+FA, FB = out['fairness']['A'], out['fairness']['B']
+tab = {'A': [0.286, 0.109, 0.594, 0.062, 0.774, 0.250, 0.375], 'B': [0.500, 0.500, 0.637, 0.363, 0.364, 0.444, 0.556]}
+keys6 = ('base', 'flagged', 'ppv', 'fpr', 'fnr', 'mean_score_neg', 'mean_score_pos')
+for g, vals in tab.items():
+    assert [r(out['fairness'][g][k]['median'], 3) for k in keys6] == vals
+    assert all(out['fairness'][g][k]['q3'] - out['fairness'][g][k]['q1'] <= 0.01 for k in keys6)   # IQR <= 0.01
+    assert out['fairness'][g]['identity_gap']['median'] < 1e-12
+ratio = FB['fpr']['median'] / FA['fpr']['median']
+assert r(ratio, 1) == 5.8 and ratio < 6                         # "almost six times"
+gap = max(abs(exact[g][k] - out['fairness'][g][k]['median']) for g in GROUPS for k in ('ppv', 'fpr', 'fnr'))
+assert gap < 0.003
+assert (r(exact['A']['ppv'], 3), r(exact['A']['fpr'], 4), r(exact['A']['fnr'], 3)) == (0.592, 0.0625, 0.773)
+E = out['equal_fpr']
+assert (r(E['t_B']['median'], 3), r(E['ppv_B']['median'], 3), r(E['fnr_B']['median'], 3),
+        r(E['flagged_B']['median'], 3)) == (0.694, 0.767, 0.794, 0.135)
+assert (r(E['ppv_B']['median'], 2), r(FA['ppv']['median'], 2), r(E['fnr_B']['median'], 2)) == (0.77, 0.59, 0.79)  # caption
+assert (r(cnt['A']['flagged'], 2), r(cnt['B']['flagged'], 2)) == (0.30, 0.50)                    # Problem 2
+assert r(2 * C / N, 2) == 2.66                                  # Problem 3: 2C/(M + 1) with M = N - 1
+print(f'fairness table, IQRs, ratio {ratio:.2f}, exact gap {gap:.4f}, equal-FPR line, Problem 2 and 3 values asserted')
+
 save('ethics-in-data-science', out)

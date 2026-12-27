@@ -20,7 +20,7 @@ Articles not yet written appear below as plain text.
 
 What the field is, where it came from and how a project runs, from the first question to a deployed model, along with the people who do the work and the obligations that come with handling data about people. These articles orient a reader to the rest of the collection and link into it rather than teaching methods. The history goes back to sources that can be checked: Graunt's bills of mortality, Snow's cholera table, whose printed rate for the rest of London does not follow from its own counts, Nightingale's army returns, Tukey's 1962 paper, Breiman's two cultures and Donoho's six divisions of the field. A seeded simulation shows a model that predicts an outcome while giving the wrong sign for the effect of an exposure. The careers article reports official Bureau of Labor Statistics figures with their dates. The lifecycle follows CRISP-DM through the site's own NHANES screening project, from 9,254 survey participants to a deployed test whose positive rate signals a change in the population. The ethics article recomputes how quickly ordinary fields make people unique, covers the Netflix de-anonymization, and derives why calibrated risk scores give unequal error rates when base rates differ.
 
-- [[history-of-data-science|A Historical Overview of Data Science]]
+- [[history-of-data-science|History of Data Science]]
 - [[why-data-science|Why Data Science]]
 - [[careers-in-data-science|Careers in Data Science]]
 - [[data-science-lifecycle|The Data Science Lifecycle]]
