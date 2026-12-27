@@ -1,6 +1,6 @@
 """The GPU run for measuring-long-context-use: three Qwen2.5 instruction models on seven seeded tasks at six lengths.
 
-    C:/Users/mdelb/venvs/long-context/Scripts/python.exe measuring_long_context_use_run.py --model 0.5b --seeds 1-30
+    ~/venvs/long-context/Scripts/python.exe measuring_long_context_use_run.py --model 0.5b --seeds 1-30
 
 For each seed s in 1..30, length L in LENGTHS and task t, PER examples are built by measuring_long_context_use_tasks
 (seeded by (s, t, L, index)) and answered greedily. Every answer is appended to

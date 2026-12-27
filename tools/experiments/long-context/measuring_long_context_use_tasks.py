@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-CACHE = Path(r'C:\Users\mdelb\venvs\long-context\cache')
+CACHE = Path.home() / 'venvs' / 'long-context' / 'cache'
 PG_DIR = CACHE / 'pg'                  # Paul Graham essays from Kamradt's repository at commit 7ffcec17ea (6 Dec 2023)
 SQUAD_FILE = CACHE / 'squad_v1.1_validation.json'
 

@@ -19,7 +19,7 @@ What is computed (and asserted):
     iterations, and with q = 1 power iteration): the Frobenius error of the rank-100 approximation from
     Q Q^T D truncated to rank 100, against the optimum of the Eckart-Young theorem, seeds 1-30.
 
-Needs ir_datasets and NLTK (the repository environment, or C:/Users/mdelb/AppData/Local/Temp/rag-venv), about 1 min:
+Needs ir_datasets and NLTK (the repository environment, or <temp>/rag-venv), about 1 min:
     .venv/Scripts/python.exe tools/experiments/statistics/svd_cranfield.py
 """
 import json

@@ -22,14 +22,29 @@ sys.path.insert(0, str(HERE.parent / 'experiments' / 'long-context'))
 from gpulock import gpu  # noqa: E402
 
 DISTRO = os.environ.get('VLLM_WSL_DISTRO', 'Ubuntu')
-PYTHON = os.environ.get('VLLM_WSL_PYTHON', '/home/mdelb/venvs/vllm/bin/python')
-HF_HUB = os.environ.get('VLLM_WSL_HF_HUB', '/home/mdelb/.cache/huggingface/hub')
 MODELS = json.loads((HERE / 'models.json').read_text(encoding='utf-8'))
+
+
+def wsl_home(_cache=[]):
+    """The WSL user's home folder, asked of WSL once (kept out of the code, which is public)."""
+    if not _cache:
+        out = subprocess.run(['wsl.exe', '-d', DISTRO, '-e', 'sh', '-c', 'printf %s "$HOME"'],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        _cache.append(out)
+    return _cache[0]
+
+
+def python_path():
+    return os.environ.get('VLLM_WSL_PYTHON') or wsl_home() + '/venvs/vllm/bin/python'
+
+
+def hf_hub():
+    return os.environ.get('VLLM_WSL_HF_HUB') or wsl_home() + '/.cache/huggingface/hub'
 
 
 def snapshot(name):
     m = MODELS[name]
-    return f"{HF_HUB}/models--{m['repo'].replace('/', '--')}/snapshots/{m['revision']}"
+    return f"{hf_hub()}/models--{m['repo'].replace('/', '--')}/snapshots/{m['revision']}"
 
 
 def wsl_path(p):
@@ -52,7 +67,7 @@ def main(argv):
         print(snapshot(argv[1]))
         return 0
     if argv[0] == 'script':
-        return wsl([PYTHON, wsl_path(argv[1]), *argv[2:]], f'vllm script {Path(argv[1]).name}')
+        return wsl([python_path(), wsl_path(argv[1]), *argv[2:]], f'vllm script {Path(argv[1]).name}')
     name, rest = argv[1], argv[2:]
     if name not in MODELS:
         print(f'unknown model {name}; known: {", ".join(MODELS)}')
@@ -62,7 +77,7 @@ def main(argv):
         port, rest = rest[1], rest[2:]
     if rest[:1] == ['--']:
         rest = rest[1:]
-    vllm = PYTHON.rsplit('/', 1)[0] + '/vllm'
+    vllm = python_path().rsplit('/', 1)[0] + '/vllm'
     return wsl([vllm, 'serve', snapshot(name), '--served-model-name', name, '--host', '127.0.0.1', '--port', port,
                 '--seed', '0', '--enable-prefix-caching', *rest], f'vllm serve {name}')
 

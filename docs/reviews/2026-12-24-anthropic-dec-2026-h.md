@@ -1,6 +1,6 @@
 ## Batch H review: 7 corporate announcement notes
 
-I applied guide v5's "Essays, policy posts and filings" section. I compared the writer's saved copies with the live pages: all ten main URLs (including the four IPO posts) returned 200 on 23–24 December and contained every key figure. My copies are in `C:/Users/mdelb/AppData/Local/Temp/claude/fd4543406a0af893/af94ea68-bddd-418a-a812-76c5e9873ded/scratchpad/anth/review/H/`.
+I applied guide v5's "Essays, policy posts and filings" section. I compared the writer's saved copies with the live pages: all ten main URLs (including the four IPO posts) returned 200 on 23–24 December and contained every key figure. My copies are in `<scratchpad>/anth/review/H/`.
 
 **Checks that apply to all seven notes:**
 - **Form:** no banned words, no em dashes and no CR line endings. Every `[[link]]` target exists, and each References section holds entries only.

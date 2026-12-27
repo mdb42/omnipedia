@@ -37,6 +37,12 @@ jobs:
       - name: Page text and tree check (no tab, lone CR or control character, the mark of a LaTeX escape mangled by a shell; no unpaired $ splitting a formula; one parent per page, every page reaching a root)
         run: python tools/analysis/check_text.py
 
+      # The repository is public: no committed file names a person's home folder (C:\Users\<name>, /home/<name>).
+      - name: Home folder paths check (tools/check_personal_paths.py)
+        run: |
+          python tools/check_personal_paths.py --self-test
+          python tools/check_personal_paths.py
+
       # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
       - name: Build the page dates for the sitemap, the revision counts and the render and search caches (app/lastmod.py, app/render_cache.py)
         run: |

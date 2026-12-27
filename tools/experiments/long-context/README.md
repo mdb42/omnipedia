@@ -28,7 +28,7 @@ Models (Hugging Face, pinned): `Qwen/Qwen2.5-3B-Instruct` at `aa8e72537993ba99e6
 
 **Attention kernel (applies to every script on this GPU).** With torch 2.11 on the RTX 5060 Ti (sm 12.0), transformers passes `enable_gqa=True` to SDPA for grouped-query models (Qwen2.5: 16 query heads, 2 key-value heads) when there is no mask; the fused flash and memory-efficient kernels refuse unequal head counts, so SDPA falls back to the math kernel, which materializes the n-by-n score matrix. At 8,192 tokens that took 18.3 s and 15.8 GiB, and past that the GPU pages into system memory (Windows does not fail, it slows down). The runner patches `transformers.integrations.sdpa_attention.use_gqa_in_sdpa` to return False, so the keys and values are repeated to 16 heads and the fused kernels run; `check_fused_attention` compares logits on 1,024 tokens with and without the patch at load time (same argmax, maximum difference 0.0938 in bfloat16 logits) and stores the difference in each record's `env`. The runner also empties the allocator's cache before each long-context prefill, because a fragmented cache made one block page to system memory, and it prints peak memory per run (8.7 GiB for the 3B model).
 
-Environment: `C:/Users/mdelb/venvs/long-context/Scripts/python.exe`: Python 3.11.0, torch 2.11.0+cu128, transformers 5.23.0, sentence-transformers 6.3.0, numpy 2.4.6; GPU NVIDIA GeForce RTX 5060 Ti (16 GB). Data: Liu et al.'s repository at commit `29b8a6d0` (downloaded and hash-checked by `../rag/ragdata.py`).
+Environment: `~/venvs/long-context/Scripts/python.exe`: Python 3.11.0, torch 2.11.0+cu128, transformers 5.23.0, sentence-transformers 6.3.0, numpy 2.4.6; GPU NVIDIA GeForce RTX 5060 Ti (16 GB). Data: Liu et al.'s repository at commit `29b8a6d0` (downloaded and hash-checked by `../rag/ragdata.py`).
 
 Seeds: run r draws its 40 questions and shuffles each collection with `random.Random(20261216 + r)`; timing lengths are shuffled per repetition with `random.Random(20261216 * 7 + rep)`.
 
@@ -50,9 +50,9 @@ Article: `app/content/library/measuring-long-context-use.md`. Figures: `tools/fi
 
 Models (Hugging Face, pinned): `Qwen/Qwen2.5-0.5B-Instruct` at `7ae557604adf67be50417f59c2c2f167def9a775` (Apache 2.0), `Qwen/Qwen2.5-1.5B-Instruct` at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` (Apache 2.0), `Qwen/Qwen2.5-3B-Instruct` at `aa8e72537993ba99e69dfaafa59ed015b17504d1` (Qwen Research License, non-commercial research use). bfloat16, SDPA attention, greedy decoding, new-token budgets by task in `MAX_NEW` (16 for the single needle, 32 multi-key, 128 multi-value and multi-query, 64 variable tracking, 160 common words, 64 QA). The first run used `MAX_NEW_FIRST` (16, 16, 48, 48, 32, 48, 24, 24), which cut off most multi-value and multi-query answers and many common-words answers; all tasks but the single needle were rerun.
 
-Inputs (not committed; cached in `C:/Users/mdelb/venvs/long-context/cache/`): the 49 Paul Graham essays of Kamradt's needle repository at commit `7ffcec17ea` (the haystack; its SHA-256 over the sorted files is recorded in every run record), and SQuAD v1.1 dev (`dev-v1.1.json` from the SQuAD explorer site, CC BY-SA 4.0, SHA-256 `95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9`).
+Inputs (not committed; cached in `~/venvs/long-context/cache/`): the 49 Paul Graham essays of Kamradt's needle repository at commit `7ffcec17ea` (the haystack; its SHA-256 over the sorted files is recorded in every run record), and SQuAD v1.1 dev (`dev-v1.1.json` from the SQuAD explorer site, CC BY-SA 4.0, SHA-256 `95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9`).
 
-Environment: `C:/Users/mdelb/venvs/long-context/Scripts/python.exe`: torch 2.11.0+cu128, transformers 5.23.0, accelerate 1.16.0, huggingface_hub 2.7.0, tokenizers 0.23.3, numpy 2.4.6; GPU NVIDIA GeForce RTX 5060 Ti (16 GB). Analysis and figures: system Python 3.11 with numpy 2.2.5 and matplotlib 3.10.1.
+Environment: `~/venvs/long-context/Scripts/python.exe`: torch 2.11.0+cu128, transformers 5.23.0, accelerate 1.16.0, huggingface_hub 2.7.0, tokenizers 0.23.3, numpy 2.4.6; GPU NVIDIA GeForce RTX 5060 Ti (16 GB). Analysis and figures: system Python 3.11 with numpy 2.2.5 and matplotlib 3.10.1.
 
 Seeds: example (s, t, L, i) uses `numpy.random.default_rng([s, task_id, L, i])`, seeds 1 to 30. The bootstrap draws 2,000 resamples of the seeds with generator seed 20261216 and recomputes the threshold (the 0.5B suite at 1k) from each resample's seeds; the shares with the threshold held fixed are also written to `summary.json` (`boot_fixed_share`). The per-seed analysis holds the threshold at its pooled value.
 
@@ -65,7 +65,7 @@ Order to reproduce: `measuring_long_context_use_run.py` for each model (the need
 Scripts and data for the library article `compressing-retrieved-context` (part page `long-context-and-context-management`).
 
 - `compressing_retrieved_context_run.py` - the GPU runs, in the long-context CUDA environment
-  (`C:/Users/mdelb/venvs/long-context/Scripts/python.exe`, run from this folder). Steps, each resumable and each GPU
+  (`~/venvs/long-context/Scripts/python.exe`, run from this folder). Steps, each resumable and each GPU
   block under `gpulock.gpu('compressing-retrieved-context')` for at most 25 minutes:
   `prep` (300 questions, seed 20261216, from the 2,345 clean examples of Liu et al.'s 20-passage NQ-Open data, read
   through `../rag/ragdata.py`; gold passage at a seeded uniform position), `compress` (one-pass surprisal, iterative
@@ -121,7 +121,7 @@ Scripts behind `app/content/library/compacting-conversation-history.md`. Run fro
                                                                  # problems; writes data/compacting-conversation-history/
                                                                  # summary.json for tools/figures/compacting-conversation-history.py
 
-`<venv>` is the long-context CUDA environment, `C:/Users/mdelb/venvs/long-context/Scripts/python.exe`: Python 3.11,
+`<venv>` is the long-context CUDA environment, `~/venvs/long-context/Scripts/python.exe`: Python 3.11,
 torch 2.11.0+cu128, transformers 5.23.0, accelerate 1.16.0, huggingface_hub 2.7.0, on an RTX 5060 Ti 16 GB shared
 through `gpulock.py` (the `all` command polls the lock every second instead of five). Models, pinned by revision,
 both Apache-2.0: `Qwen/Qwen2.5-1.5B-Instruct` at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and

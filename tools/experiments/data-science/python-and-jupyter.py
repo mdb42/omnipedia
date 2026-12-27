@@ -107,7 +107,7 @@ for v in (m_exact / k, m_exact / k ** 2, m_exact):
 print('\n-- Worked problem 2: the same function, different bytecode by version --')
 print('this interpreter', platform.python_version(), ':', len(ins), 'instructions')
 assert platform.python_version().startswith('3.13') and len(ins) == 6
-py311 = r'C:/Users/mdelb/AppData/Local/Programs/Python/Python311/python.exe'
+py311 = os.environ.get('PY311') or os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'Python', 'Python311', 'python.exe')
 code311 = ('import dis, sys\ndef avg(a, b):\n    return (a + b) / 2\n'
            'print(sys.version.split()[0], [i.opname for i in dis.get_instructions(avg)])')
 if os.path.exists(py311):

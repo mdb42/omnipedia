@@ -1,6 +1,6 @@
 """GPU runs for the library article `compressing-retrieved-context` (unit `long-context-and-context-management`).
 
-Run with the long-context CUDA environment (C:/Users/mdelb/venvs/long-context/Scripts/python.exe) from this
+Run with the long-context CUDA environment (~/venvs/long-context/Scripts/python.exe) from this
 directory. Every block that puts a model on the GPU holds `gpulock.gpu('compressing-retrieved-context')` for at most
 LOCK_MINUTES and frees the GPU before leaving it; long steps resume from what is already written.
 

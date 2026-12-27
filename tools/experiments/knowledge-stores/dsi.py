@@ -27,7 +27,7 @@ scoring a hypothesis by the sum of its tokens' log-probabilities under the full 
 renormalizing, as De Cao et al. 2021 do); and an exact best-first search for the top k, used to check beam search.
 
 Needs the repository environment (PyTorch CPU, transformers, sentence-transformers, scikit-learn, ir_datasets):
-c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe or the copy at C:/Users/mdelb/AppData/Local/Temp/rag-venv.
+c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe or the copy at <temp>/rag-venv.
 Run with PYTHONIOENCODING=utf-8 on Windows. Four torch threads.
 
     python dsi.py train SCHEME VARIANT SEED [SEED ...]    # e.g. train semantic qg 0 1 2; cached per run
