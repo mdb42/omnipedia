@@ -33,7 +33,7 @@ out = {}
 print('=== Files and hashes ===')
 paths = {'DEMO_J.xpt': ds.nhanes_path('DEMO_J.xpt'), 'BPX_J.xpt': ds.nhanes_path('BPX_J.xpt'),
          'nst-est2019-alldata.csv': ds.census_2019_path()}
-wpath = ds.Path(ds.tempfile.gettempdir()) / 'nchs-weekly-deaths-2014-2019-3yf8-kanr.csv'
+wpath = distdata.weekly_path()
 ds.weekly_deaths_raw()
 paths['weekly deaths CSV'] = wpath
 files = {}

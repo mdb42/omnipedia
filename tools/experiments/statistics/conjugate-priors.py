@@ -77,7 +77,7 @@ for name, (a, b) in rows.items():
     mean = F(A_) / F(A_ + B_)
     sdv = math.sqrt(float(A_ * B_) / (float(A_ + B_) ** 2 * (float(A_ + B_) + 1)))
     lo, hi = stats.beta.ppf([0.025, 0.975], float(A_), float(B_))
-    sec = 'The beta–binomial model'
+    sec = 'The beta-binomial model'
     show(name + ' w', w, 4, section=sec)
     show(name + ' mean', mean, 4, section=sec)
     show(name + ' sd', sdv, 4, section=sec)
@@ -126,7 +126,7 @@ y14 = io[io.year == 2014].cancer.to_numpy().astype(int)
 y15 = io[io.year == 2015].cancer.to_numpy().astype(int)
 assert len(y14) == 53 and len(y15) == 52
 a0, b0 = 50, F(2, 5)
-sec = 'The gamma–Poisson model'
+sec = 'The gamma-Poisson model'
 show('prior mean', a0 / b0, 0, section=sec, near='its mean is')
 show('prior sd', math.sqrt(a0) / float(b0), 2, section=sec)
 text('2014 total', f'{int(y14.sum()):,}', section=sec)
@@ -265,7 +265,7 @@ print('== 5. Dirichlet')
 a = [c + 1 for c in le.CHINA.values()]
 assert a == [6, 2, 2, 2, 1, 1]
 Aa = sum(a)
-sec = 'The Dirichlet–multinomial model'
+sec = 'The Dirichlet-multinomial model'
 show('mean chinese', F(6, 14), 4, section=sec)
 show('sd chinese', math.sqrt(F(a[0] * (Aa - a[0]), Aa * Aa * (Aa + 1))), 4, section=sec)
 text('cov', '2{,}940', section=sec)
