@@ -442,6 +442,11 @@ Add them by need, not by quota.
   Scripts assert the headline numbers they print. (script)
 - **Exact or simulated.** Say which: "by exact calculation", or "in 300,000 simulated samples".
   The script records the number of trials and the seed. (review)
+- **Synthetic data says so.** Data a script generates is called synthetic (or simulated) wherever
+  its numbers appear, with the generator and seed beside it ("a synthetic sample of 200, NumPy's
+  `default_rng(742)`"), and is never presented as measured. A reader who regenerates the numbers
+  from the stated seed should find them, as intended; values that match a seeded generator but are
+  presented as observations are how fabricated data has been found in published papers. (review)
 - **Rounding stated.** State the rounding of worked numbers. (review)
 - **Running example.** Carry one small example through an article, or one or two datasets through
   a collection, and name it the same way each time ("the ten sleep patients"). Show intermediate

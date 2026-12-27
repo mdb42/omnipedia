@@ -1,0 +1,10 @@
+date	machine	python	numpy	ratio_standardize	ratio_sum_a_times_a	ratio_dot	loop_ms	source
+not recorded	Intel Core i9-9900K (machine string not recorded)	3.13.5	2.2.5	30.4	12.2	522.5	0.985	data/numpy.json as committed (unrounded values; date and machine string not recorded; NumPy version from the page, not the file)
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	30	13	341	0.966	script output, baseline run of the Data Science part 2 revision
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	31	14	330	0.957	script output, writer's run 1
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	30	12	327	0.970	script output, writer's run 2
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	29	13	327	0.950	script output, writer's run 3
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	27	13	372	0.947	script output, writer's fix-round run
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	30	13	330	0.953	script output, writer's second fix-round run
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	29	12	335	0.949	script output, reviewer's run (first review)
+2026-12-26	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	3.13.5	2.2.5	32	13	340	0.975	script output, reviewer's re-check run

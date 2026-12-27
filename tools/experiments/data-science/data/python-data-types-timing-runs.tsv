@@ -1,0 +1,9 @@
+date	run_by	python	machine_as_printed	list_membership_us	set_membership_ns	ratio	source
+2026-12-26	main session (baseline run)	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	35.49	36.2	980	output of python-data-types.py (baseline)
+2026-12-26	writer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	36.75	36.2	1016	output of python-data-types.py (writer run 1)
+2026-12-26	writer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	34.11	35.6	958	output of python-data-types.py (writer run 2)
+2026-12-26	writer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	35.72	36.5	979	output of python-data-types.py (writer run 3)
+2026-12-26	writer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	35.97	36.2	993	output of python-data-types.py (writer run 4)
+2026-12-26	writer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	35.21	38.5	915	output of python-data-types.py (writer run 5)
+2026-12-26	reviewer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	35.64	37.1	962	output of python-data-types.py (reviewer run 1)
+2026-12-26	reviewer	3.13.5	Intel64 Family 6 Model 158 Stepping 13, GenuineIntel	36.09	36.6	986	output of python-data-types.py (reviewer run 2)

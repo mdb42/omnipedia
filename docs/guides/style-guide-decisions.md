@@ -213,6 +213,12 @@ Decided (owner, 2026-12-20), on the memo's pre-pilot items:
   only at about twice the siblings' median.
 - **Lists (item 20):** when in doubt, prose; consider a table, diagram or demo before a list.
 
+Decided (owner, 2026-12-27): synthetic data says so. Data a script generates is called synthetic or simulated
+wherever its numbers appear, with its generator and seed, and is never presented as measured (new rule in "Numbers,
+examples, figures, tables, demos and video"). Prompted by a December 2026 scan that found published papers reporting
+the output of seeded random generators as data (Blacklight, "Hundreds of papers report randomly generated numbers as
+data", 10 December 2026, https://blacklight.science/posts/papers-report-rng-data/).
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are

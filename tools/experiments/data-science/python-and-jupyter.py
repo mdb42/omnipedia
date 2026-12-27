@@ -143,3 +143,117 @@ for (order, doc), exp in zip(cases, expected):
     res = diagnose(counts)
     print(f'  run {"".join(order)}: saved counts {counts} -> out of order {res[0]}, missing counts {res[1]}')
     assert res == exp
+
+print('\n== Checks that catch hidden state, and what each misses (Dec 2026)')
+
+
+def run_cells(cell_texts, order, label, ns_extra=None):
+    """Execute cell texts in one fresh namespace, in `order`; return the printed result or the
+    name of the exception raised."""
+    ns = {'adults': adults, 'KPA': kpa}
+    ns.update(ns_extra or {})
+    for c in order:
+        try:
+            exec(cell_texts[c], ns)
+        except Exception as e:  # noqa: BLE001
+            print(f'  {label}: cell {c} raised {type(e).__name__}: {e}')
+            return type(e).__name__
+    print(f'  {label}: order {"".join(order)} -> {ns.get("result")}')
+    return ns.get('result')
+
+
+print('\n-- Check 1: restart the kernel and run every cell of the saved document in order --')
+# history run in the live kernel, the document as saved, and the output the document stores
+histories = [('top to bottom', 'ABC', 'ABC'), ('cell B run twice', 'ABBC', 'ABC'),
+             ('C before B', 'ACB', 'ABC'), ('helper cell D deleted', ['A', 'D', 'B2', 'C'], ['A', 'B2', 'C'])]
+caught = []
+for label, order, doc in histories:
+    stored = run_cells(cells, order, label + ' (live kernel, stored output)')
+    fresh = run_cells(cells, doc, label + ' (fresh kernel, saved document)')
+    caught.append(stored != fresh)
+    print(f'    stored {stored} | fresh run {fresh} | caught: {stored != fresh}')
+assert caught == [False, True, True, True]
+
+print('\n-- Check 2: an assertion in cell C that the mean is a plausible systolic mean in kPa --')
+# Bounds chosen by the site: a mean systolic pressure between 90 and 180 mm Hg.
+checked = dict(cells)
+checked['C'] = ('m = bp["sbp"].mean()\n'
+                'assert 90 / KPA < m < 180 / KPA, f"mean {m:.2f} is not a systolic mean in kPa"\n'
+                'result = round(m, 2)')
+print('  bounds in kPa:', 90 / kpa, 180 / kpa)
+r_assert = [run_cells(checked, order, label) for label, order, _ in histories]
+assert r_assert == [16.85, 'AssertionError', 'AssertionError', 16.85]
+# what it cannot see: a wrong constant that keeps the mean inside the bounds
+wrong = run_cells(checked, 'ABC', 'conversion constant typed as 7.0', {'KPA': 7.0})
+assert wrong == 18.05
+
+print('\n-- Check 3: a cell that writes to a new name instead of changing its input --')
+idem = {'A': cells['A'], 'B': 'sbp_kpa = bp["sbp"] / KPA', 'C': 'result = round(sbp_kpa.mean(), 2)'}
+r_idem = [run_cells(idem, o, lab) for lab, o in [('top to bottom', 'ABC'), ('cell B run twice', 'ABBC'),
+                                                ('C before B', 'ACB')]]
+assert r_idem == [16.85, 16.85, 'NameError']
+
+print('\n-- Versions: behaviour that changed between Python versions without an error --')
+print('7 / 2 =', 7 / 2, '| 7 // 2 =', 7 // 2)
+assert 7 / 2 == 3.5 and 7 // 2 == 3
+s313 = repr(sum([0.1] * 10))
+print('sum([0.1] * 10) under', platform.python_version(), '=', s313)
+assert s313 == '1.0'
+if os.path.exists(py311):
+    s311 = subprocess.run([py311, '-I', '-c', 'print(repr(sum([0.1] * 10)))'],
+                          capture_output=True, text=True).stdout.strip()
+    print('sum([0.1] * 10) under Python 3.11.0 =', s311)
+    assert s311 == '0.9999999999999999'
+print('version check this script makes: Python', sys.version_info[:2], '== (3, 13)')
+assert sys.version_info[:2] == (3, 13)
+
+print('\n-- Check 1b: "Run All" without restarting the kernel, after helper cell D was deleted --')
+ns_live = {'adults': adults, 'KPA': kpa}
+for c in ['A', 'D', 'B2', 'C']:          # the live session, D still defined in it
+    exec(cells[c], ns_live)
+for c in ['A', 'B2', 'C']:               # Run All on the saved document, same kernel
+    exec(cells[c], ns_live)
+counts_run_all = saved_counts(['A', 'D', 'B2', 'C', 'A', 'B2', 'C'], ['A', 'B2', 'C'])
+diag_run_all = diagnose(counts_run_all)
+print('  result', ns_live['result'], '| saved counts', counts_run_all, '| out of order, missing:', diag_run_all)
+assert ns_live['result'] == 16.85 and counts_run_all == [5, 6, 7] and diag_run_all == (False, [1, 2, 3, 4])
+
+print('\n-- Asserts for statements the page makes about the language (Dec 2026) --')
+try:
+    exec(compile(src, '<script>', 'exec'), {})
+    raise RuntimeError('compiled')
+except SyntaxError as e:
+    assert e.lineno == 2 and e.msg == "'(' was never closed"
+assert ins == ['RESUME', 'LOAD_FAST_LOAD_FAST', 'BINARY_OP', 'LOAD_CONST', 'BINARY_OP', 'RETURN_VALUE']
+a2 = [120, 135]
+b2 = a2
+b2.append(150)
+assert a2 == [120, 135, 150] and a2 is b2
+b2 = b2 + [160]
+assert a2 == [120, 135, 150] and a2 is not b2
+try:
+    "120" + 1
+except TypeError as e:
+    print('TypeError:', e)
+    assert str(e) == 'can only concatenate str (not "int") to str'
+try:
+    compile('print x\n', '<python 2 print>', 'exec')
+    raise RuntimeError('compiled')
+except SyntaxError as e:
+    print('Python 2 print statement under Python 3: SyntaxError:', e.msg)
+
+print('\n-- Fix round (Dec 2026): an edited cell not re-run, and the printed bounds --')
+# A clean run A, B, C; then cell B's text is edited (constant changed) and not run again.
+ns_edit = {'adults': adults, 'KPA': kpa}
+for c in 'ABC':
+    exec(cells[c], ns_edit)
+edited_doc_B = 'bp["sbp"] = bp["sbp"] / 7.0   # edited after it ran, not re-run'
+counts_edit = saved_counts('ABC', 'ABC')       # the edit changes no count
+diag_edit = diagnose(counts_edit)
+fresh_edit = run_cells({'A': cells['A'], 'B': edited_doc_B, 'C': cells['C']}, 'ABC', 'edited document, fresh kernel')
+print('  stored output', ns_edit['result'], '| saved counts', counts_edit, '| out of order, missing:', diag_edit,
+      '| fresh run of the edited document', fresh_edit)
+assert ns_edit['result'] == 16.85 and counts_edit == [1, 2, 3] and diag_edit == (False, []) and fresh_edit == 18.05
+assert round(90 / kpa, 3) == 11.999 and round(180 / kpa, 3) == 23.998
+if not os.path.exists(py311):
+    print('  no Python 3.11 interpreter here: the 3.11.0 sum and bytecode asserts were skipped')

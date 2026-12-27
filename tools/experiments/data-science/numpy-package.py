@@ -271,3 +271,164 @@ assert f'{kA:.3f}' == '152.375' and f'{kAtA:.1f}' == '23218.2' and f'{kA ** 2:.1
 assert half_up(err_a, 3) == '-419.356' and half_up(err_b, 3) == '-329.651' and half_up(err_a - err_b, 3) == '-89.704'
 assert sys.getsizeof(sbp_list) == 47160 and (sys.getsizeof(sbp_list) - sys.getsizeof([])) // 8 == 5888
 print('kappa 152.375, squared 23218.2; errors -419.356, -329.651, total -89.704; list of', len(sbp_list), 'floats has 5,888 slots')
+
+print('\n== Checks for silent failures (Dec 2026)')
+# Each silent failure on the page, the check that catches it, and what the check cannot see.
+
+print('\n-- Overflow: a bound check before, a float64 recomputation after --')
+bound = int(seqn.max()) ** 2
+print('largest square', bound, '> int32 max', np.iinfo(np.int32).max, ':', bound > np.iinfo(np.int32).max)
+assert bound == 10599937936 and bound > np.iinfo(np.int32).max      # the bound check fires before computing
+sum_f64 = float((s64 * s64).sum())
+print('float64 sum of squares', sum_f64, '| equals the exact sum:', sum_f64 == exact, '| exact < 2**53:', exact < 2 ** 53)
+assert sum_f64 == exact and exact < 2 ** 53                        # every square < 2**34 and every partial sum < 2**53
+assert int((sq32 < 0).sum()) == 0                                  # a search for negative values finds nothing
+
+print('\n-- Promotion rules of NumPy 2 (NEP 50) --')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    r_u8 = np.uint8(100) + 200
+print('np.uint8(100) + 200 ->', repr(r_u8), '| warning:', [str(x.message) for x in w])
+assert r_u8.dtype == np.uint8 and int(r_u8) == 44 and any('overflow' in str(x.message) for x in w)
+try:
+    np.array([1], dtype=np.uint8) + 300
+    raise AssertionError('expected OverflowError')
+except OverflowError as e:
+    print('np.array([1], dtype=np.uint8) + 300 -> OverflowError:', e)
+assert np.array([1]).dtype == np.int64                             # default integer, NumPy 2 on 64-bit Windows
+
+print('\n-- float32: a float64 reference catches the shortcut, and only an exact one the two-pass error --')
+var32 = float(np.var(s32f))
+print('np.var in float32', var32, '| two-pass float32', two32, '| shortcut float32', naive32, '| float64', var_exact)
+assert var32 == two32 == 7211098.0
+assert f'{var_exact:,.2f}' == '7,211,097.70' and f'{naive64:,.2f}' == '7,211,097.70'
+assert half_up(Fraction(two32) - ex_var, 2) == '0.30'             # the two-pass float32 result is 0.30 above the exact
+assert abs(naive32 - two32) == 90.0
+
+print('\n-- NaN: comparisons are False, so missing values fall on the "below" side --')
+hi, lo, na = s_all >= 130, s_all < 130, np.isnan(s_all)
+print('n', len(s_all), '| >= 130:', int(hi.sum()), '| < 130:', int(lo.sum()), '| NaN:', int(na.sum()),
+      '| not (>= 130):', int((~hi).sum()))
+share_all, share_present = Fraction(int(hi.sum()), len(s_all)), Fraction(int(hi.sum()), int((~na).sum()))
+print('share >= 130 over all 5,533:', half_up(100 * share_all, 1), '% | over the', int((~na).sum()), 'present:',
+      half_up(100 * share_present, 1), '%')
+assert (int(hi.sum()), int(lo.sum()), int(na.sum())) == (1900, 3347, 286)
+assert int(hi.sum()) + int(lo.sum()) + int(na.sum()) == len(s_all) == 5533   # the count check
+assert int((~hi).sum()) == 3633 == 3347 + 286
+assert half_up(100 * share_all, 1) == '34.3' and half_up(100 * share_present, 1) == '36.2'
+assert int((~na).sum()) == 5247 and half_up(Fraction(float(np.nanmean(s_all))), 2) == '126.36'
+
+print('\n-- Broadcasting: a column minus a row vector gives a square table --')
+fitted = A @ coef
+good = X[:, 1] - fitted
+bad = X[:, 1:2] - fitted
+print('y (5232,) - fitted:', good.shape, '| y (5232, 1) - fitted:', bad.shape, bad.nbytes, 'bytes')
+rms_good = math.sqrt(float((good * good).mean()))
+rms_bad = math.sqrt(float(np.einsum('ij,ij->', bad, bad)) / bad.size)
+print('RMS residual', round(rms_good, 4), 'against', round(rms_bad, 4), '| mean residual', float(good.mean()), 'and', float(bad.mean()))
+assert bad.shape == (5232, 5232) and bad.nbytes == 218_990_592
+assert f'{rms_good:.2f}' == '17.55' and f'{rms_bad:.2f}' == '22.30'
+assert abs(float(good.mean())) < 1e-12 and abs(float(bad.mean())) < 1e-12    # both "average zero": that check sees nothing
+del bad
+S = X[:3]
+wrong, right = S - S.mean(axis=1), S - S.mean(axis=1, keepdims=True)
+print('first three rows', S.tolist(), '| wrong shape', wrong.shape, 'row sums', wrong.sum(axis=1).round(2),
+      '| keepdims row sums', right.sum(axis=1))
+assert wrong.shape == S.shape == (3, 3)                            # a shape check passes the wrong answer
+assert [half_up(Fraction(float(v)), 2) for v in wrong.sum(axis=1)] == ['57.78', '-69.56', '11.78']
+assert np.allclose(right.sum(axis=1), 0)                           # centered rows sum to zero: this check fires
+
+print('\n-- Views: a read-only flag turns a silent change into an error; a count checks a write --')
+Yr = X.copy()
+Yr.flags.writeable = False
+try:
+    Yr[:, 1][0] = 0.0
+    raise AssertionError('expected ValueError')
+except ValueError as e:
+    print('write through a view of a read-only array -> ValueError:', e)
+    assert str(e) == 'assignment destination is read-only'
+Yc = X.copy()
+Yc[Yc[:, 0] >= 60][:, 1] = -1                                      # writes into a temporary copy
+print('rows changed by the chained write:', int((Yc[:, 1] == -1).sum()), '| expected', int(mask.sum()))
+assert int((Yc[:, 1] == -1).sum()) == 0 and int(mask.sum()) == 1912
+
+print('\n-- Random numbers: a hidden draw from the global generator --')
+np.random.seed(742)
+g_first = float(np.random.random())
+np.random.seed(742)
+np.random.normal()                                                 # a draw made somewhere else in the program
+g_after = float(np.random.random())
+r1 = np.random.default_rng(742)
+r2 = np.random.default_rng(742)
+np.random.default_rng(1).normal()                                  # another generator's draw does not touch r2
+print('global: first draw', round(g_first, 4), '| after a hidden draw', round(g_after, 4),
+      '| Generator: ', round(float(r1.random()), 4), round(float(r2.random()), 4))
+assert round(g_first, 4) == 0.0013 and round(g_after, 4) == 0.7509
+
+print('\n-- Numbers stated in the body (asserted here) --')
+assert list_bytes == 172_728 and arr.nbytes == 41_856 and len(sbp_list) == 5232 and X.shape == (5232, 3)
+assert x.strides == (24, 8) and x.T.strides == (8, 24) and X.strides == (8, 41856)
+assert [f'{v:.2f}' for v in mu] == ['49.83', '126.31', '72.49'] and [f'{v:.2f}' for v in sd] == ['18.56', '20.07', '12.01']
+assert above.sum(axis=1).tolist() == [3026, 1889, 1104]
+assert [half_up(Fraction(int(c), len(sbp)) * 100, 1) for c in above.sum(axis=1)] == ['57.8', '36.1', '21.1']
+assert int(mask.sum()) == 1912 and int((Y[:, 1] == -1).sum()) == 1912
+assert f'{coef[0]:.2f}' == '100.17' and f'{coef[1]:.3f}' == '0.525' and f'{ageX.mean():.2f}' == '49.83'
+assert f'{coef_c[0]:.2f}' == '126.31' and f'{kAc:.2f}' == '18.56'
+assert f'{se1:.4f}' == '0.2728' and f'{se2:.4f}' == '0.2728' and f'{se3:.4f}' == '0.2812' and f'{s_formula:.4f}' == '0.2774'
+assert [round(float(np.random.default_rng(s).random()), 4) for s in children] == [0.7101, 0.1077, 0.6156]
+assert (int(seqn.min()), int(seqn.max())) == (93705, 102956) and exact == 53478211860392 and len(seqn) == 5533
+assert (a8 + 10).tolist() == [110, -126] and (np.array([200], dtype=np.uint8) + 100).tolist() == [44]
+assert [1, 2] + [10, 20] == [1, 2, 10, 20] and (np.array([1, 2]) + np.array([10, 20])).tolist() == [11, 22]
+assert float(np.abs(zl - zv).max()) < 2e-15
+assert round(min(ses), 4) == 0.2658 and round(max(ses), 4) == 0.2843 and half_up(q3 - q1, 4) == '0.0062'
+with warnings.catch_warnings(record=True) as w_arr:
+    warnings.simplefilter('always')
+    _ = a8 + 10, np.array([200], dtype=np.uint8) + 100
+assert w_arr == []                                                 # array overflow: no warning
+
+print('\n-- Fix round (Dec 2026): centering in float32, the Generator demonstration, printed values --')
+assert half_up(Fraction(wrapped_total, exact), 4) == '0.1113'
+m32 = s32f.mean()                                                  # float32 mean
+dev32 = s32f - m32
+assert m32.dtype == np.float32 and dev32.dtype == np.float32
+assert float(s32f.min()) / float(m32) > 0.5 and float(s32f.max()) / float(m32) < 2   # Theorem 11 condition, every value
+assert all(Fraction(float(d)) == Fraction(float(v)) - Fraction(float(m32)) for d, v in zip(dev32, s32f))  # each deviation exact
+delta = Fraction(float(m32)) - ex_mean
+shifted = sum(((v - Fraction(float(m32))) ** 2 for v in ex_vals), Fraction(0)) / n_
+assert shifted == ex_var + delta ** 2                              # a constant shift changes the variance by its square only
+print('float32 mean', float(m32), '| exact mean', half_up(ex_mean, 4), '| delta', half_up(delta, 4),
+      '| delta squared', float(delta ** 2), '| two-pass float32 error', half_up(Fraction(two32) - ex_var, 2))
+assert half_up(delta, 4) == '-0.0028' and 5e-6 < float(delta ** 2) < 1e-5
+assert half_up(Fraction(two32) - ex_var - delta ** 2, 2) == '0.30'   # the 0.30 is not the mean's rounding
+g1, g2 = np.random.default_rng(742), np.random.default_rng(742)
+np.random.default_rng(1).normal()
+d1, d2 = float(g1.random()), float(g2.random())
+print('two default_rng(742) after another generator draws:', round(d1, 4), round(d2, 4))
+assert d1 == d2 and round(d1, 4) == 0.7295
+assert f'{float(np.finfo(np.float32).eps):.3g}' == '1.19e-07' and f'{float(np.finfo(np.float64).eps):.2g}' == '2.2e-16'
+assert float(np.float32(16777217)) == 16777216.0 and float(np.float32(0.1)) == 0.10000000149011612
+try:
+    np.array([[1, 2], [3]])
+except ValueError as e:
+    assert str(e).startswith('setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions')
+else:
+    raise AssertionError('expected ValueError')
+try:
+    X - X.mean(axis=1)
+except ValueError as e:
+    assert str(e).startswith('operands could not be broadcast together with shapes (5232,3) (5232,)')
+else:
+    raise AssertionError('expected ValueError')
+try:
+    np.array([120, 130])[0] = np.nan
+except ValueError as e:
+    assert str(e) == 'cannot convert float NaN to integer'
+else:
+    raise AssertionError('expected ValueError')
+with warnings.catch_warnings(record=True) as w8:
+    warnings.simplefilter('always')
+    r8 = np.int8(127) + np.int8(1)
+assert int(r8) == -128 and [str(x.message) for x in w8] == ['overflow encountered in scalar add']
+assert f'{1.349 * mc_sd:.4f}' == '0.0059' and f'{mc_sd * math.sqrt(2):.4f}' == '0.0062'
+assert float(m32) == 98275.671875 and (np.array([1], dtype=np.uint8) + 2.0).dtype == np.float64
+print('all checks passed')

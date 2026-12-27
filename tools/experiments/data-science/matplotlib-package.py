@@ -232,3 +232,236 @@ import dsdata as ds  # noqa: E402
 
 ds.save('matplotlib', dict(age=age.tolist(), sbp=np.round(sbp, 4).tolist(), fit=[float(b0), float(b1)],
                            artists=dict(counts), n_artists=len(objs)))
+
+
+print('\n== Silent failures and their checks (Dec 2026)')
+import gc  # noqa: E402
+import tempfile  # noqa: E402
+import weakref  # noqa: E402
+
+import pandas as pd  # noqa: E402
+from matplotlib.figure import Figure  # noqa: E402
+
+MPL = matplotlib.__version__
+print('matplotlib', MPL, '| pandas', pd.__version__)
+
+print('\n-- The title check --')
+plt.figure(figsize=(8, 3))
+plt.subplot(1, 2, 1)
+plt.scatter(age, sbp, s=2)
+plt.subplot(1, 2, 2)
+plt.hist(sbp, bins=40)
+plt.title('Systolic pressure against age')
+implicit = [a.get_title() for a in plt.gcf().axes]
+plt.close('all')
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3))
+left.scatter(age, sbp, s=2)
+left.set_title('Systolic pressure against age')
+right.hist(sbp, bins=40)
+explicit = [a.get_title() for a in fig.axes]
+plt.close(fig)
+wanted = ['Systolic pressure against age', '']
+print('pyplot order:', implicit, '| check passes:', implicit == wanted)
+print('explicit Axes:', explicit, '| check passes:', explicit == wanted)
+assert implicit == ['', 'Systolic pressure against age'] and explicit == wanted
+
+print('\n-- pandas plotting into the current Axes --')
+print('pandas plotting backend:', pd.get_option('plotting.backend'))
+assert pd.get_option('plotting.backend') == 'matplotlib'
+fig, (left, right) = plt.subplots(1, 2)
+s_ax = pd.Series(sbp[:50]).plot()
+print('Series.plot() without ax drew into the right (current) Axes:', s_ax is right,
+      '| lines left/right:', len(left.lines), len(right.lines))
+assert s_ax is right and len(left.lines) == 0 and len(right.lines) == 1
+assert pd.Series(sbp[:50]).plot(ax=left) is left
+d_ax = pd.DataFrame({'sbp': sbp[:50]}).plot()
+print('DataFrame.plot() without ax made a new figure:', d_ax.figure is not fig)
+assert d_ax.figure is not fig
+plt.close('all')
+
+print('\n-- plt.show() on Agg --')
+fig, ax = plt.subplots()
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    plt.show()
+show_msgs = [f'{x.category.__name__}: {x.message}' for x in w]
+print('plt.show() on Agg:', show_msgs)
+assert show_msgs == ['UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown']
+plt.close('all')
+
+print('\n-- The open-figure warning --')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    warned_at = []
+    for i in range(45):
+        before = len(w)
+        plt.figure()
+        if len(w) > before:
+            warned_at.append(len(plt.get_fignums()))
+print('of 45 figures, a warning when the open count reached:', warned_at)
+assert warned_at == [21]
+plt.close('all')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    for i in range(20):
+        plt.figure()
+print('20 figures: open', len(plt.get_fignums()), '| warnings', len(w))
+assert len(plt.get_fignums()) == 20 and len(w) == 0
+plt.close('all')
+assert plt.get_fignums() == []
+loose = Figure()
+loose.subplots().plot([1, 2])
+r_loose = weakref.ref(loose)
+tracked = plt.figure()
+r_tracked = weakref.ref(tracked)
+del loose, tracked
+gc.collect()
+print('after del: Figure() freed', r_loose() is None, '| plt.figure() freed', r_tracked() is None,
+      '| pyplot still holds', len(plt.get_fignums()))
+assert r_loose() is None and r_tracked() is not None and len(plt.get_fignums()) == 1
+plt.close('all')
+gc.collect()
+print('after plt.close("all"): plt.figure() freed', r_tracked() is None)
+assert r_tracked() is None
+
+print('\n-- Backslashes in mathtext strings --')
+cases = [('raw', r'$\nu$'), ('not raw', '$\nu$'), ('raw', r'$\bar{x}$'), ('not raw', '$\bar{x}$')]
+math_out = {}
+for kind, s in cases:
+    fig, ax = plt.subplots()
+    t2 = ax.set_title(s)
+    try:
+        fig.canvas.draw()
+        res2 = ('drew', float(round(t2.get_window_extent().height, 1)))
+    except ValueError:
+        res2 = ('ValueError', None)
+    plt.close(fig)
+    math_out[(kind, s)] = res2
+    print(f'{kind:8} {s!r:14} isprintable={s.isprintable()!s:5} -> {res2[0]}' + (f', {res2[1]} px tall' if res2[1] else ''))
+assert math_out[('not raw', '$\nu$')][0] == 'drew' and math_out[('not raw', '$\bar{x}$')][0] == 'ValueError'
+assert math_out[('raw', r'$\nu$')][0] == 'drew' and math_out[('raw', r'$\bar{x}$')][0] == 'drew'
+assert math_out[('not raw', '$\nu$')][1] > 1.5 * math_out[('raw', r'$\nu$')][1]
+assert not '$\nu$'.isprintable() and not '$\bar{x}$'.isprintable() and r'$\nu$'.isprintable()
+
+print('\n-- The same code on the 5,232 adults with both pressures --')
+fig, ax = plt.subplots(figsize=(6.4, 4.8))
+ax.scatter(both.age, both.sbp, s=2)
+fig.canvas.draw()
+p5232 = ax.transData.transform((50, 120))
+print('5,232 adults: ylim', np.round(ax.get_ylim(), 2), '| data (50, 120) ->', np.round(p5232, 1),
+      '| highest sbp', both.sbp.max(), 'against', only_sbp.sbp.max())
+assert f'{p5232[0]:.1f} {p5232[1]:.1f}' == '335.3 168.2' and both.sbp.max() == 234.0
+plt.close(fig)
+
+print('\n-- Worked problem 3: one adult --')
+top = dropped.sbp.idxmax()
+fit = {k: np.polyfit(v.age, v.sbp, 1)[0] for k, v in [
+    ('5,247', only_sbp), ('5,232', both), ('5,247 less the top reading', only_sbp.drop(top)),
+    ('5,247 less the other 14', only_sbp.drop(dropped.index.drop(top)))]}
+print('top excluded reading: age', dropped.age[top], 'sbp', dropped.sbp[top],
+      '| readings of 238.0 among the 5,247:', int((only_sbp.sbp == 238.0).sum()))
+for k, v in fit.items():
+    print(f'slope, {k}: {half_up(Fraction(v), 4)}')
+assert dropped.sbp[top] == only_sbp.sbp.max() == 238.0 and dropped.age[top] == 80 and (only_sbp.sbp == 238.0).sum() == 1
+assert [half_up(Fraction(v), 4) for v in fit.values()] == ['0.5269', '0.5246', '0.5253', '0.5262']
+
+print('\n-- Version-dependent output --')
+fig, ax = plt.subplots(figsize=(6.4, 4.8))
+ax.scatter(age, sbp, s=2, label='adults')
+ax.plot([18, 80], [b0 + b1 * 18, b0 + b1 * 80], label='least squares')
+ax.set_xlabel('Age (years)')
+ax.set_ylabel('Mean systolic pressure (mm Hg)')
+ax.set_title(f'{len(age):,} NHANES adults')
+ax.legend()
+fig.canvas.draw()
+ax.set_ylim(60, 250)
+png = [png_size(fig, d)[2] for d in (100, 200)]
+plt.close(fig)
+small, sax = plt.subplots(figsize=(3, 2))
+sax.plot([1, 2, 3], [2, 1, 3])
+fixed = svg_hash(small, metadata={'Date': None})
+plt.close(small)
+fig, ax = plt.subplots()
+t3 = ax.set_title(r'$\bar{x} = \frac{1}{n}\sum_i x_i$')
+fig.canvas.draw()
+ext = tuple(float(v) for v in np.round(t3.get_window_extent().size, 1))
+plt.close(fig)
+print(f'matplotlib {MPL}: PNG bytes {png}, fixed SVG hash {fixed}, mathtext title {ext} px')
+expected = {'3.10.1': ([58648, 117315], 'a16b1cb97559', (70.3, 39.9)),
+            '3.11.2': ([60023, 118735], '71aec11fd610', (69.0, 34.0))}
+if MPL in expected:
+    assert (png, fixed, ext) == expected[MPL]
+
+print('\n-- Rerunning the figure script --')
+fig_script = os.path.abspath(os.path.join(fig_dir, 'matplotlib-package.py'))
+committed = os.path.abspath(os.path.join(fig_dir, '..', '..', 'app', 'static', 'wiki', 'matplotlib'))
+with tempfile.TemporaryDirectory() as tmp:
+    code = ('import sys, importlib.util, pathlib; sys.path.insert(0, sys.argv[1]); import wikifig; '
+            'wikifig.OUT = pathlib.Path(sys.argv[3]); '
+            'spec = importlib.util.spec_from_file_location("figs", sys.argv[2]); m = importlib.util.module_from_spec(spec); '
+            'spec.loader.exec_module(m); m.anatomy(); m.layers()')
+    res = subprocess.run([sys.executable, '-c', code, os.path.abspath(fig_dir), fig_script, tmp],
+                         capture_output=True, text=True)
+    same = {}
+    for name in ('anatomy.svg', 'layers.svg'):
+        new = open(os.path.join(tmp, 'matplotlib', name), 'rb').read()
+        old = open(os.path.join(committed, name), 'rb').read()
+        same[name] = hashlib.sha256(new).digest() == hashlib.sha256(old).digest()
+print(f'figure script rerun under matplotlib {MPL} (into a temporary folder), byte-identical to the committed files:', same)
+if MPL == '3.10.1':
+    assert all(same.values())
+
+print('\n-- Asserts for values printed above --')
+assert list(plt.rcParamsDefault['figure.figsize']) == [6.4, 4.8] and plt.rcParamsDefault['figure.dpi'] == 100
+assert plt.rcParamsDefault['text.usetex'] is False and plt.rcParamsDefault['figure.max_open_warning'] == 20
+assert dict(counts) == {'Line2D': 56, 'Text': 46, 'XTick': 9, 'YTick': 9, 'Spine': 4, 'TextArea': 3, 'HPacker': 3,
+                        'Rectangle': 2, 'PathCollection': 2, 'DrawingArea': 2, 'VPacker': 2, 'XAxis': 1, 'YAxis': 1,
+                        'FancyBboxPatch': 1, 'Legend': 1, 'Axes': 1, 'Figure': 1} and len(objs) == 144
+assert len(pts.get_offsets()) == 5247 and f'{b0:.2f} {b1:.3f}' == '100.09 0.527'
+assert [f'{v:.1f}' for v in (*p_data, *p_axes, *p_fig)] == ['335.3', '165.8', '576.0', '422.4', '640.0', '480.0']
+assert [f'{v:.2f}' for v in (*xl, *yl)] == ['14.90', '83.10', '64.40', '246.27']
+fig, ax = plt.subplots()
+line2, = plt.plot([0, 1], [0, 1])
+assert line2.axes is ax and plt.gcf() is fig
+plt.close(fig)
+fig, ax = plt.subplots(figsize=(6.4, 4.8))
+ax.scatter(age, sbp, s=2)
+fig.canvas.draw()
+q = ax.transData.transform((50, 120))
+assert np.allclose(ax.transData.inverted().transform(q), (50, 120))
+ax.set_ylim(60, 250)
+assert f'{ax.transData.transform((50, 120))[1]:.1f}' == '169.5'
+assert png_size(fig, 100)[:2] == (640, 480) and png_size(fig, 200)[:2] == (1280, 960)
+plt.close(fig)
+plt.rcParams['svg.hashsalt'] = None
+small, sax = plt.subplots(figsize=(3, 2))
+sax.plot([1, 2, 3], [2, 1, 3])
+assert svg_hash(small) != svg_hash(small)
+plt.rcParams['svg.hashsalt'] = 'fixed'
+assert svg_hash(small, metadata={'Date': None}) == svg_hash(small, metadata={'Date': None})
+plt.close('all')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    for i in range(25):
+        plt.figure()
+assert len(plt.get_fignums()) == 25 and len(w) == 1 and 'More than 20 figures' in str(w[0].message)
+plt.close('all')
+assert plt.get_fignums() == []
+print('all asserted')
+
+print('\n-- Fix-round asserts (Dec 2026) --')
+fig, ax = plt.subplots(figsize=(6.4, 4.8))
+ax.scatter(both.age, both.sbp, s=2)
+fig.canvas.draw()
+lim5232 = ax.get_ylim()
+plt.close(fig)
+print('5,232 adults, vertical limits:', [f'{v:.2f}' for v in lim5232])
+assert [f'{v:.2f}' for v in lim5232] == ['64.60', '242.07']
+assert np.allclose(lim5232, (both.sbp.min() - 0.05 * (both.sbp.max() - both.sbp.min()),
+                             both.sbp.max() + 0.05 * (both.sbp.max() - both.sbp.min())))
+heights = {'3.10.1': (18.0, 38.8), '3.11.2': (16.7, 40.7)}
+got = (math_out[('raw', r'$\nu$')][1], math_out[('not raw', '$\nu$')][1])
+print(f'mathtext heights under {MPL}: raw {got[0]}, not raw {got[1]}')
+if MPL in heights:
+    assert got == heights[MPL]
+print('fix-round asserts passed')

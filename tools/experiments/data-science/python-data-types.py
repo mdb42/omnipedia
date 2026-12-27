@@ -243,3 +243,144 @@ print('comprehension list of', len(ids), 'ids:', sys.getsizeof(ids), 'bytes =', 
       sys.getsizeof(adults.seqn.astype(int).tolist()), 'bytes')
 assert slots == 5888 and sys.getsizeof(lst) == sys.getsizeof(ids) == 47160
 assert sys.getsizeof(adults.seqn.astype(int).tolist()) == 44320
+
+print('\n== Silent failures and their checks (Dec 2026)')
+from decimal import ROUND_HALF_UP  # noqa: E402
+
+print('\n-- Counting with Booleans: the denominator --')
+all_sbp = [float(v) for v in adults.sbp]                    # 5,533 rows, NaN where no reading
+n_nan = sum(math.isnan(v) for v in all_sbp)
+n_high_all = sum(v >= 130 for v in all_sbp)                  # NaN >= 130 is False, silently
+print('rows', len(all_sbp), '| NaN', n_nan, '| with a reading', len(sbp), '| count >= 130 over all rows', n_high_all)
+print(f'share over all rows {n_high_all / len(all_sbp):.1%} | share over readings {n_high / len(sbp):.1%}')
+assert (float('nan') >= 130) is False and (float('nan') < 130) is False
+assert len(all_sbp) == 5533 and n_nan == 286 and len(sbp) == 5247 and len(sbp) + n_nan == len(all_sbp)
+assert n_high == n_high_all == 1900
+assert f'{n_high / len(sbp):.1%}' == '36.2%' and f'{n_high / len(all_sbp):.1%}' == '34.3%'
+assert half_up(Fraction(1900, 5247) * 100, 1) == '36.2' and half_up(Fraction(1900, 5533) * 100, 1) == '34.3'
+
+print('\n-- Tolerances: what isclose cannot see --')
+r = 0.1 + 0.2 - 0.3
+print('0.1 + 0.2 - 0.3 =', repr(r), '| isclose(r, 0):', math.isclose(r, 0.0),
+      '| isclose(r, 0, abs_tol=1e-12):', math.isclose(r, 0.0, abs_tol=1e-12))
+assert r == 5.551115123125783e-17 and not math.isclose(r, 0.0) and math.isclose(r, 0.0, abs_tol=1e-12)
+print('Decimal("2.675") half up to 0.01:', Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP),
+      '| Decimal(2.675) half up to 0.01:', Decimal(2.675).quantize(Decimal('0.01'), ROUND_HALF_UP))
+assert Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP) == Decimal('2.68')
+assert Decimal(2.675).quantize(Decimal('0.01'), ROUND_HALF_UP) == Decimal('2.67')
+assert math.isclose(0.1 + 0.2, 0.3) and not (0.1 + 0.2 == 0.3)
+
+print('\n-- Summation on the 5,247 readings --')
+loop_total = 0.0
+for reading in sbp:
+    loop_total += reading
+exact_total = sum(map(Fraction, sbp), Fraction(0))
+print('loop', repr(loop_total), '| sum()', repr(sum(sbp)), '| math.fsum', repr(math.fsum(sbp)))
+print('means at two decimals: loop', f'{loop_total / len(sbp):.2f}', '| fsum', f'{math.fsum(sbp) / len(sbp):.2f}')
+assert sys.version_info >= (3, 12)          # the version check that pins sum()'s algorithm
+assert repr(loop_total) == '663010.000000001' and sum(sbp) == math.fsum(sbp) == 663010.0
+assert math.fsum(sbp) == float(exact_total)                 # fsum is the correctly rounded total
+assert f'{loop_total / len(sbp):.2f}' == f'{math.fsum(sbp) / len(sbp):.2f}' == '126.36'
+assert sum([0.1] * 10) == math.fsum([0.1] * 10) != acc     # sum() agrees with fsum here; the loop does not
+
+print('\n-- Missing values the NaN test cannot see --')
+bpx = ed.sd.read_xpt('BPX_J.xpt')
+bpx = bpx[bpx.SEQN.isin(set(ids))]
+di = bpx[['BPXDI1', 'BPXDI2', 'BPXDI3']]
+zeros = int((di == 0).sum().sum())
+zero_adults = int((di == 0).any(axis=1).sum())
+print('adults in the BP file', len(bpx), '| diastolic readings of 0', zeros, 'in', zero_adults, 'adults',
+      '| math.isnan finds none of them:', not any(math.isnan(v) for v in di.to_numpy().ravel() if v == 0))
+assert len(bpx) == 5533 and zeros == 83 and zero_adults == 53
+
+print('\n-- Bytes against strings: a filter that matches nothing --')
+print('rows', len(rx), '| value types', dict(Counter(type(v).__name__ for v in rx)))
+n_str = int((rx == 'MELOXICAM').sum())
+n_bytes = int((rx == b'MELOXICAM').sum())
+n_dec = int((rx.map(lambda v: v.decode('latin-1')) == 'MELOXICAM').sum())
+print("rows == 'MELOXICAM'", n_str, "| rows == b'MELOXICAM'", n_bytes, '| decoded rows == MELOXICAM', n_dec,
+      "| empty b''", sum(v == b'' for v in rx))
+assert len(rx) == 19643 and all(type(v) is bytes for v in rx)
+assert n_str == 0 and n_bytes == n_dec == 94 and sum(v == b'' for v in rx) == 5209
+
+print('\n-- A misspelt key, caught --')
+d2 = {'never': 0, 'former': 0, 'current': 0}
+try:
+    d2['curent'] += 1
+except KeyError as e:
+    print("d['curent'] += 1 ->", type(e).__name__ + ':', e)
+assert set(d) - {'never', 'former', 'current'} == {'curent'}  # comparing keys with the expected set finds the typo
+
+print('\n-- Aliasing, caught by identity --')
+print('distinct row objects: [[0] * 3] * 3 ->', len({id(row) for row in grid}), '| comprehension ->',
+      len({id(row) for row in grid2}), "| shallow['readings'] is rec['readings']:", shallow['readings'] is rec['readings'],
+      "| deep:", deep['readings'] is rec['readings'])
+assert len({id(row) for row in grid}) == 1 and len({id(row) for row in grid2}) == 3
+assert shallow['readings'] is rec['readings'] and deep['readings'] is not rec['readings']
+
+print('\n-- Values the page prints, asserted --')
+assert 2 ** 100 == 1267650600228229401496703205376 and len(str(math.factorial(100))) == 158
+assert sys.getsizeof(1) == 28 and sys.getsizeof(2 ** 100) == 40
+assert (7 // 2, -7 // 2, 7 / 2, -7 % 2) == (3, -4, 3.5, 1)
+assert repr(0.1 + 0.2) == '0.30000000000000004' and 1e16 + 1 - 1e16 == 0.0
+assert float(2 ** 53 + 1) == float(2 ** 53) and sys.float_info.epsilon == 2 ** -52 and sys.float_info.dig == 15
+assert str(Decimal(2.675)) == '2.67499999999999982236431605997495353221893310546875'
+assert (round(0.5), round(1.5), round(2.5)) == (0, 2, 2)
+assert not (nan == nan) and (nan in [nan]) and not (float('nan') in [nan])
+mean_sbp = s3 / len(sbp)
+assert (f'{mean_sbp:.1f}', f'{len(adults):,}', f'{n_high / len(sbp):.1%}', f'{mean_sbp:.2f}') == ('126.4', '5,533', '36.2%', '126.36')
+assert first == b'ENALAPRIL; HYDROCHLOROTHIAZIDE' and (b'MELOXICAM' == 'MELOXICAM') is False
+assert len('café') == 4 and len('café'.encode('utf-8')) == 5 and '120' + '1' == '1201' and int('120') + 1 == 121
+assert [sys.getsizeof(o) for o in (ids, id_tuple, id_set, id_dict)] == [47160, 44304, 524504, 294992]
+assert sorted({int(r) for r in adults.race}) == [1, 2, 3, 4, 6, 7]
+assert dict(counts) == {'never': 3301, 'former': 1260, 'current': 972} and len(high) == 95
+assert sys.getsizeof(gen) == 200 and sys.getsizeof(lst) == 47160
+assert grid == [[1, 0, 0]] * 3 and t == (1, [130, 128, 200]) and y == [1, 2, 3] and v == (1, 2)
+print('all page values asserted')
+assert 1.79e308 < sys.float_info.max < 1.8e308 and 2.2e-308 < sys.float_info.min < 2.23e-308
+assert str(Decimal(0.1)) == '0.1000000000000000055511151231257827021181583404541015625'
+assert exact10 == 1 + Fraction(1, 2 ** 54) and 2 ** 55 == 36028797018963968
+assert Fraction(2 ** 56, 10) == Fraction(72057594037927936, 10) and math.floor(Fraction(2 ** 56, 10)) == 7205759403792793
+try:
+    '120' + 1
+except TypeError as e:
+    assert str(e) == 'can only concatenate str (not "int") to str'
+try:
+    hash((1, [2]))
+except TypeError as e:
+    assert str(e) == "unhashable type: 'list'"
+print('remaining page values asserted')
+import pandas  # noqa: E402
+print('pandas', pandas.__version__, '(reader of the prescription file)')
+assert Fraction(loop_total) - Fraction(math.fsum(sbp)) == Fraction(9, 2 ** 33)
+assert sum(counts.values()) == len(adults) == 5533
+assert True + True == 2 and isinstance(True, int)
+assert abs(float(Fraction(0.1) - Fraction(1, 10)) - 5.55e-18) < 5e-21
+assert abs(float(Fraction(2675, 1000) - Fraction(2.675)) - 1.78e-16) < 5e-19
+try:
+    word[0] = 'N'
+except TypeError as e:
+    assert str(e) == "'str' object does not support item assignment"
+
+print('\n-- Fix round (Dec 2026) --')
+# Exact systolic means from the raw readings: every reading is even, each mean averages one to three readings
+sy = bpx[['BPXSY1', 'BPXSY2', 'BPXSY3']]
+exact_means = []
+for row in sy.itertuples(index=False):
+    vals = [int(x) for x in row if x == x]
+    if vals:
+        assert all(x % 2 == 0 for x in vals)
+        exact_means.append(Fraction(sum(vals), len(vals)))
+denoms = Counter(q.denominator for q in exact_means)
+ties_1dp = sum((q * 10 - math.floor(q * 10)) == Fraction(1, 2) for q in exact_means)
+ties_int = sum((q - math.floor(q)) == Fraction(1, 2) for q in exact_means)
+print('exact systolic means', len(exact_means), '| denominators', dict(sorted(denoms.items())),
+      '| exact ties at one decimal', ties_1dp, '| at the integer', ties_int)
+assert len(exact_means) == 5247 and dict(denoms) == {1: 2055, 3: 3192} and ties_1dp == 0 and ties_int == 0
+assert all(abs(float(q) - x) < 1e-9 for q, x in zip(exact_means, sbp))   # same adults, same order as sbp
+if os.path.exists(py311):
+    o2 = subprocess.run([py311, '-I', '-c', 'import math, sys; print(sys.version.split()[0], repr(math.fsum([0.1] * 10)))'],
+                        capture_output=True, text=True).stdout.strip()
+    print('Python 3.11 interpreter, math.fsum([0.1] * 10):', o2)
+    assert o2 == '3.11.0 1.0'
+print('final page values asserted')

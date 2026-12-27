@@ -410,6 +410,10 @@
     }
   },
   "removed": {
+    "ieee-2019-ieee-standard-floating-point-arithmetic": {
+      "reason": "Cited only by the Python Data Types page, whose revision of December 2026 could not consult the standard; the binary64 format facts now rest on the Python tutorial (section 15.1) and Goldberg (1991), and the entry was removed.",
+      "date": "2026-12-27"
+    },
     "naur-1966-science-datalogy-letter": {
       "reason": "Cited only by the history page for Naur's 1966 letter, which could not be read (the publisher refused automated access); the page's revision of December 2026 dates datalogy from Cao (2017), who gives 1968, and removed the entry.",
       "date": "2026-12-26"
