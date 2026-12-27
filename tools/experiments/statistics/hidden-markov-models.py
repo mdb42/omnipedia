@@ -24,9 +24,7 @@ Sections:
 import math
 import os
 import sys
-import tempfile
 from fractions import Fraction as F
-from pathlib import Path
 
 import numpy as np
 from scipy import optimize
@@ -217,7 +215,8 @@ show('marginal t2 C', m2[2], 1, section='Worked problems', near='C')
 print('=== 3. Iowa ===')
 cancer, y = ledata.iowa_weekly()
 import pandas as pd  # noqa: E402  (system Python)
-raw = pd.read_csv(Path(tempfile.gettempdir()) / 'nchs-weekly-deaths-2014-2019-3yf8-kanr.csv')
+import distdata  # noqa: E402  (../applied-statistics, on the path above)
+raw = distdata.weekly_raw()
 io = raw[raw['Jurisdiction of Occurrence'] == 'Iowa'].sort_values(['MMWR Year', 'MMWR Week'])
 assert (io['All  Cause'].to_numpy() == y).all()
 dates = pd.to_datetime(io['Week Ending Date'], format='%m/%d/%Y').reset_index(drop=True)

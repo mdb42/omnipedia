@@ -37,8 +37,9 @@
   census_2021_path(): the Vintage 2021 state file by age, sex, race and Hispanic origin,
   sc-est2021-alldata6.csv, as pinned in the Applied Statistics helper ratedata.py.
   weekly_deaths_raw(): the NCHS file "Weekly Counts of Deaths by State and Select Causes,
-  2014-2019" (data.cdc.gov 3yf8-kanr) exactly as published, all 30 columns; the parsed table
-  is checked through distdata.weekly_deaths(), which pins it by SHA-256.
+  2014-2019" (data.cdc.gov 3yf8-kanr) as published, all 30 columns, read with thousands=','
+  (the portal's v3 export writes "3,381"; see distdata.py); the parsed table is checked
+  through distdata.weekly_deaths(), which pins it by SHA-256.
 """
 import csv
 import hashlib
@@ -290,4 +291,4 @@ def weekly_deaths_raw():
     _statdata()
     import distdata
     distdata.weekly_deaths()
-    return pd.read_csv(Path(tempfile.gettempdir()) / 'nchs-weekly-deaths-2014-2019-3yf8-kanr.csv')
+    return distdata.weekly_raw()
