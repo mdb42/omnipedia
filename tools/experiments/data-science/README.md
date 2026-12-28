@@ -14,6 +14,10 @@ NumPy 2.2.5, pandas 2.2.3, SciPy 1.15.2, scikit-learn 1.6.1 and matplotlib 3.10.
 2.5.x, SciPy 1.18.1), it says which results were checked under them; those runs used scratch
 environments built for the review, not this repository's.
 
+`data-visualization-tools.py` has sections that need seaborn and plotly, which the system Python lacks: there they
+print "skipped", and they assert only under the versions pinned in `requirements-data-visualization-tools.txt`
+(install them into a scratch venv).
+
 ## Data
 
 Shared loaders (those that download public files keep them in the system temporary directory):

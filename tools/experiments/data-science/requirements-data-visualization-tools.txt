@@ -1,0 +1,22 @@
+# Pinned environment for the seaborn and plotly sections of data-visualization-tools.py (sections B and
+# the fix-round block), which run only where seaborn and plotly are installed and assert only under these versions.
+# Python 3.13.5. Install into a scratch venv, never the system Python or the repository's .venv:
+#   py -3.13 -m venv <scratch>/viz && <scratch>/viz/Scripts/pip install -r requirements-data-visualization-tools.txt
+contourpy==1.3.2
+cycler==0.12.1
+fonttools==4.57.0
+kiwisolver==1.4.8
+matplotlib==3.10.1
+narwhals==2.31.0
+numpy==2.2.5
+packaging==25.0
+pandas==2.2.3
+pillow==11.2.1
+plotly==7.3.0
+pyparsing==3.2.3
+python-dateutil==2.9.0.post0
+pytz==2025.2
+scipy==1.15.2
+seaborn==0.13.2
+six==1.17.0
+tzdata==2025.2

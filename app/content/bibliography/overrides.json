@@ -96,7 +96,6 @@
     "scikit-learn-developers-nd-standardscaler": "scikit-learn-developers-2025-standardscaler",
     "scikit-learn-developers-2026-standardscaler": "scikit-learn-developers-2025-standardscaler",
     "scipy-developers-nd-scipy-stats-gaussian-kde-documentation": "scipy-developers-nd-scipy-stats-gaussian-kde-documentation-version",
-    "waskom-nd-seaborn-kdeplot-documentation": "waskom-nd-seaborn-kdeplot-seaborn-violinplot-documentation-version",
     "national-center-for-health-statistics-2020-weekly-counts-deaths-by-state-select": "national-center-for-health-statistics-2021-weekly-counts-deaths-by-state-select",
     "ram-2023-untitled": "ram-2023-context-retrieval-augmented-language-models",
     "pathak-1992-introduction-rao-1945-information-accuracy-attainable": "rao-1945-information-accuracy-attainable-estimation-statistical-parameters",
@@ -106,7 +105,9 @@
     "duchi-2021-asymptotic-testing-basics-relative-efficiencies-lecture": "van-der-vaart-1998-asymptotic-statistics",
     "o-dwyer-2026-minimal-model-forest-after-neutral-theory": "schwartz-2026-minimal-model-forest-after-neutral-theory",
     "the-metr-study-of-experienced-open-source-developers-2025-newsletter-article-cited-67-pull-request": "becker-2025-measuring-impact-early-2025-ai-experienced",
-    "scikit-learn-developers-2026-sklearn-decomposition-pca": "scikit-learn-developers-2025-sklearn-decomposition-pca"
+    "scikit-learn-developers-2026-sklearn-decomposition-pca": "scikit-learn-developers-2025-sklearn-decomposition-pca",
+    "waskom-nd-seaborn-kdeplot-documentation": "waskom-nd-seaborn-kdeplot-seaborn-violinplot-seaborn-stripplot",
+    "waskom-nd-seaborn-kdeplot-seaborn-violinplot-documentation-version": "waskom-nd-seaborn-kdeplot-seaborn-violinplot-seaborn-stripplot"
   },
   "verified": {
     "angeline-1996-investigation-into-sensitivity-genetic-programming-frequency": {
@@ -152,11 +153,6 @@
     "chamberlin-1974-sequel-structured-english-query-language": {
       "source": "https://research.ibm.com/publications/sequel-a-struciured-english-query-language",
       "reason": "IBM Research's record dates the paper to SIGFIDET 1974 (1 May 1974); the DOI's registered metadata (10.1145/800296.811515) misdates the proceedings 1976, so the page's 1974 stands",
-      "checked": "2026-11-14"
-    },
-    "chambers-1983-graphical-methods-data-analysis": {
-      "source": "https://doi.org/10.1201/9781351072304",
-      "reason": "the index holds a later reprint or e-book edition under another year (the publisher page gives copyright 1983)",
       "checked": "2026-11-14"
     },
     "chan-2019-lenia-biology-artificial-life": {
@@ -478,6 +474,42 @@
     "horn-1965-rationale-test-number-factors-factor-analysis": {
       "reason": "Cited only by the Principal Component Analysis page for an open question about parallel analysis; the page's revision of December 2026 folded the open question into a stated limit and dropped the reference, which had not been consulted.",
       "date": "2026-12-26"
+    },
+    "becker-1996-visual-design-control-trellis-display": {
+      "reason": "Cited only by Visualizing Data with Multiple Features until its revision of December 2026. The work could not be consulted in that revision (no readable copy was reached by an automated fetch, and no copy was used after a refusal), so the claims it supported were removed. It may return once it is read.",
+      "date": "2026-12-27"
+    },
+    "carr-1987-scatterplot-matrix-techniques-large-n": {
+      "reason": "Cited only by Visualizing Data with Multiple Features until its revision of December 2026. The work could not be consulted in that revision (no readable copy was reached by an automated fetch, and no copy was used after a refusal), so the claims it supported were removed. It may return once it is read.",
+      "date": "2026-12-27"
+    },
+    "chambers-1983-graphical-methods-data-analysis": {
+      "reason": "Cited only by Visualizing Data with Multiple Features until its revision of December 2026. The work could not be consulted in that revision (no readable copy was reached by an automated fetch, and no copy was used after a refusal), so the claims it supported were removed. It may return once it is read.",
+      "date": "2026-12-27"
+    },
+    "inselberg-1985-plane-parallel-coordinates": {
+      "reason": "Cited only by Visualizing Data with Multiple Features until its revision of December 2026. The work could not be consulted in that revision (no readable copy was reached by an automated fetch, and no copy was used after a refusal), so the claims it supported were removed. It may return once it is read.",
+      "date": "2026-12-27"
+    },
+    "wegman-1990-hyperdimensional-data-analysis-using-parallel-coordinates": {
+      "reason": "Cited only by Visualizing Data with Multiple Features until its revision of December 2026. The work could not be consulted in that revision (no readable copy was reached by an automated fetch, and no copy was used after a refusal), so the claims it supported were removed. It may return once it is read.",
+      "date": "2026-12-27"
+    },
+    "clauset-2009-power-law-distributions-empirical-data": {
+      "reason": "Cited only by Visualizing Data with One Feature for an open question about the tail of the medicine names; the page's revision of December 2026 dropped the open question and the reference, which had not been consulted.",
+      "date": "2026-12-27"
+    },
+    "harrower-2003-colorbrewer-org-online-tool-selecting-colour": {
+      "reason": "Cited only by Best Practices for Visualizing Data until its revision of December 2026, which removed the reference because it had not been consulted.",
+      "date": "2026-12-27"
+    },
+    "shiffler-1988-maximum-z-scores-outliers": {
+      "reason": "Cited only by Detecting Outliers for the bound on a z-score. The page's revision of December 2026 rests the bound on its own proof and the NIST/SEMATECH handbook; the paper had not been consulted, so the reference was removed.",
+      "date": "2026-12-27"
+    },
+    "tukey-1980-we-need-both-exploratory-confirmatory": {
+      "reason": "Cited only by Performing Exploratory Data Analysis until its revision of December 2026. The publishers refused automated access (a browser check and a 403) and no readable copy was found, so the reference was removed. It may return once the paper is read in a browser.",
+      "date": "2026-12-27"
     }
   }
 }

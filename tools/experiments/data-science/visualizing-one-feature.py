@@ -282,3 +282,130 @@ print('  review-pass asserts passed')
 print('== Review corrections (Nov 2026)')
 assert rh(lo_f, 2) == -1.27 and rh(hi_f, 2) == 7.89    # lower fence exactly -1.2745
 print('  correction asserts passed')
+
+# ------------------------------------------------------------------ revision (Dec 2026)
+# Numbers the revised page prints that the blocks above print but did not assert, and the new
+# checks of what each display hides: SciPy's 'silverman' option, ties behind the strip plots, the
+# filled-in CRP values and the near-empty stretch at 20 to 26 mg/L on the log histogram, the box
+# plot of the eruptions, and the medicine counts by product and by ingredient.
+print('\n== Revision (Dec 2026)')
+# 1. heights
+assert rh(mm, 1) == 173.5 and rh(mw, 1) == 159.7 and rh(sw, 2) == 7.03 and rh(sm, 2) == 7.68
+assert rh(100 * pm, 1) == 48.3 and rh(mm - mw, 2) == 13.77 and rh(sm + sw, 2) == 14.70
+assert rh(pooled, 3) == 7.347 and rh(pooled, 2) == 7.35 and rh((mm - mw) / pooled, 2) == 1.87
+assert modes(mix) == 1 and modes(curves['double']) == 1
+assert rh(grid[curves['scott'].argmax()], 1) == 163.8
+assert rh(n ** -0.2, 3) == 0.179 and rh(iqr / 1.34, 2) == 10.97
+assert rh(scott / 4, 2) == 0.45 and rh(scott / 2, 2) == 0.90 and rh(2 * scott, 2) == 3.60
+f_half = curves['half']
+pk_h = np.where((f_half[1:-1] > f_half[:-2]) & (f_half[1:-1] > f_half[2:]))[0] + 1
+tr_h = np.where((f_half[1:-1] < f_half[:-2]) & (f_half[1:-1] < f_half[2:]))[0] + 1
+assert len(pk_h) == 2 and len(tr_h) == 1
+dip = (f_half[pk_h[1]] - f_half[tr_h[0]]) / f_half[pk_h[1]]
+print(f'  half bandwidth: trough {grid[tr_h[0]]:.2f} cm ({f_half[tr_h[0]]:.5f}), second peak {grid[pk_h[1]]:.2f} cm '
+      f'({f_half[pk_h[1]]:.5f}); dip {dip:.4f} of the smaller peak')
+assert rh(f_half[tr_h[0]], 4) == 0.0315 and rh(f_half[pk_h[1]], 4) == 0.0321 and rh(100 * dip, 1) == 2.1
+# grid points 169.75 and 171.25 sit on the printed 169.8 and 171.2 (the grid's 0.05 cm steps)
+assert abs(grid[tr_h[0]] - 169.75) < 1e-9 and abs(grid[pk_h[1]] - 171.25) < 1e-9
+# SciPy's bw_method='silverman' is (3n/4)^(-1/5) s for one variable, not 0.9 min(s, IQR/1.34) n^(-1/5)
+bw_scipy_silv = stats.gaussian_kde(h, bw_method='silverman').factor * sd_
+print(f'  SciPy bw_method="silverman": {bw_scipy_silv:.3f} cm = {bw_scipy_silv / scott:.4f} x Scott; '
+      f'(4/3)^(1/5) = {(4 / 3) ** 0.2:.4f}')
+assert rh(bw_scipy_silv, 3) == 1.909 and rh(bw_scipy_silv / scott, 3) == 1.059
+assert abs(bw_scipy_silv / scott - (4 / 3) ** 0.2) < 1e-12
+hv, hc = np.unique(h, return_counts=True)
+print(f'  distinct heights {len(hv)}, most adults at one value {hc.max()}')
+assert len(hv) == 505 and hc.max() == 31
+
+# 2. CRP
+assert len(crp) == 5146 and rh(crp.min(), 2) == 0.11 and rh(crp.max(), 2) == 182.82
+assert rh(np.median(crp), 2) == 1.94 and rh(crp.mean(), 2) == 4.17 and rh(stats.skew(crp), 1) == 7.9
+assert [rh(v, 2) for v in q[[2, 4, 5, 6]]] == [0.88, 4.48, 13.17, 39.33]
+assert rh(100 * (crp > 10).mean(), 1) == 8.1 and rh(np.log10(crp.max() / crp.min()), 2) == 3.22
+assert rh(stats.skew(lc), 2) == 0.35 and rh(lc.mean(), 3) == 0.312 and rh(np.median(lc), 3) == 0.288
+assert int(A.crp_below.sum()) == 12 and int(np.isclose(crp, 0.11).sum()) == 12
+assert rh(ed.CRP_LOD / np.sqrt(2), 3) == 0.106 and int(np.isclose(crp, 0.15).sum()) == 2
+assert crp[crp > 0.11].min() == 0.15       # no recorded value between the fill and the limit
+lin_c = out['crp']['lin_counts']
+log_c = out['crp']['log_counts']
+print(f'  linear 5 mg/L bins: first bar {lin_c[0]} ({lin_c[0] / len(crp):.4f}), first two {lin_c[:2].sum() / len(crp):.4f}')
+assert rh(100 * lin_c[0] / len(crp), 1) == 77.7 and rh(100 * lin_c[:2].sum() / len(crp), 1) == 91.9
+print(f'  log bins: first two counts {log_c[0]}, {log_c[1]} (edges {log_edges[0]:.3f}, {log_edges[1]:.4f}, {log_edges[2]:.4f})')
+assert log_c[0] == 12 and log_c[1] == 2
+gap = np.sort(crp[(crp > 20) & (crp < 26)])
+b20 = int(np.searchsorted(log_edges, 20.0)) - 1        # the log bin that holds 20 mg/L
+print(f'  values strictly between 20 and 26 mg/L: {gap.tolist()}; [15, 20): {((crp >= 15) & (crp < 20)).sum()}; '
+      f'[30, 35): {((crp >= 30) & (crp < 35)).sum()}; log bin {log_edges[b20]:.2f} to {log_edges[b20 + 1]:.2f} '
+      f'holds {log_c[b20]} (neighbors {log_c[b20 - 1]} and {log_c[b20 + 1]})')
+assert gap.tolist() == [23.69, 24.93]
+assert ((crp >= 15) & (crp < 20)).sum() == 75 and ((crp >= 30) & (crp < 35)).sum() == 29
+assert log_c[b20] == 3 and log_c[b20 - 1] == 58 and log_c[b20 + 1] == 23
+m015 = stats.norm.cdf((np.log10(0.15) - lc) / bw_l).mean()
+print(f'  log-scale KDE: mass below 0.15 mg/L {m015:.5f}, between 0.11 and 0.15 {m015 - mass_below_011:.5f}; '
+      f'filled share {12 / len(crp):.5f}')
+assert rh(100 * m015, 2) == 0.32 and rh(100 * (m015 - mass_below_011), 2) == 0.20
+assert rh(100 * 12 / len(crp), 2) == 0.23
+assert rh(crp.std(ddof=1), 2) == 8.20 and rh(iqr_c, 2) == 3.60 and rh(iqr_c / 1.34, 2) == 2.69
+assert rh(bw_l, 5) == 0.08824 and rh(10 ** bw_l, 2) == 1.23   # 1.22 on the Nov 2026 page: rounded twice
+
+# 3. Old Faithful
+assert len(e) == 272 and rh(e.min(), 1) == 1.6 and rh(e.max(), 1) == 5.1
+assert rh(q1, 2) == 2.16 and rh(med, 2) == 4.00 and rh(q3, 2) == 4.45
+assert rh(q3 - med, 2) == 0.45 and rh(med - q1, 2) == 1.84 and rh(stats.skew(e), 2) == -0.42
+assert (e <= 2.5).sum() == 92 and (e >= 3.5).sum() == 168 and mid == 12
+long_q1 = np.percentile(e[e >= 3.5], 25)
+inbox = e[(e >= q1) & (e <= q3)]
+print(f'  long eruptions: lower quartile {long_q1:.3f}; inside the box {len(inbox)}, of them in the gap '
+      f'{((inbox > 2.5) & (inbox < 3.5)).sum()}')
+assert rh(long_q1, 2) == 4.08 and long_q1 > med
+assert len(inbox) == 136 and ((inbox > 2.5) & (inbox < 3.5)).sum() == 12
+pk_e = ge[np.where((fe[1:-1] > fe[:-2]) & (fe[1:-1] > fe[2:]))[0] + 1]
+assert rh(bw_e, 3) == 0.372 and [rh(v, 2) for v in pk_e] == [1.99, 4.36]
+assert rh(ge[0], 2) == 0.86 and rh(ge[-1], 2) == 5.84
+out_area = 1 - (stats.norm.cdf(e.max(), e, bw_e) - stats.norm.cdf(e.min(), e, bw_e)).mean()
+assert rh(100 * out_area, 1) == 10.2
+ev, ec = np.unique(e, return_counts=True)
+print(f'  distinct eruption times {len(ev)}, most at one value {ec.max()}')
+assert len(ev) == 126 and ec.max() == 8
+
+# 4. medicines
+assert total == 12699 and users == 3235 and rh(100 * users / len(A), 1) == 58.5 and len(A) == 5533
+assert len(named) == 635 and codes == {'55555': 7, '77777': 24, '99999': 70}
+multi = named[named.index.str.contains(';')]
+assert len(multi) == 112 and int(multi.sum()) == 914
+assert rh(100 * cum[19], 1) == 42.9 and rh(100 * cum[19], 0) == 43 and rh(100 * cum[9], 0) == 31
+assert rh(100 * cum[99], 0) == 77 and half == 29 and once == 165 and rh(100 * once / len(named), 0) == 26
+assert len(named) - 20 == 615
+assert int(named['ATORVASTATIN']) == 563 and rh(100 * 563 / total, 1) == 4.4
+assert int(named['METFORMIN']) == 547 and int(named['LISINOPRIL']) == 483
+assert sorted(named.index)[:3] == ['ABACAVIR; DOLUTEGRAVIR; LAMIVUDINE', 'ABACAVIR; LAMIVUDINE', 'ABATACEPT']
+assert [int(named[k]) for k in sorted(named.index)[:3]] == [3, 1, 1]
+ingr = D.loc[~D.drug.isin(list(codes)), 'drug'].str.split('; ').explode().value_counts()
+hctz_alone, hctz_any = int(named['HYDROCHLOROTHIAZIDE']), int(ingr['HYDROCHLOROTHIAZIDE'])
+rank_alone = int((named > hctz_alone).sum()) + 1
+rank_any = int((ingr > hctz_any).sum()) + 1
+print(f'  hydrochlorothiazide: {hctz_alone} reports as its own entry (rank {rank_alone} of {len(named)}), '
+      f'{hctz_any} in any product (rank {rank_any} of {len(ingr)} ingredients)')
+assert (named == hctz_alone).sum() == 1 and (ingr == hctz_any).sum() == 1      # no ties at these ranks
+assert hctz_alone == 207 and rank_alone == 11 and hctz_any == 452 and rank_any == 5 and len(ingr) == 587
+print('  revision asserts passed')
+
+# ------------------------------------------------------------------ fix round (Dec 2026)
+print('\n== Fix round (Dec 2026)')
+f_q = curves['quarter']
+pk_q = np.where((f_q[1:-1] > f_q[:-2]) & (f_q[1:-1] > f_q[2:]))[0] + 1
+print(f'  quarter bandwidth: {len(pk_q)} local maxima; one at 171.25 cm: '
+      f'{bool(np.any(np.abs(grid[pk_q] - 171.25) < 1e-9))}')
+assert len(pk_q) == 21 and np.any(np.abs(grid[pk_q] - 171.25) < 1e-9)
+f_sum_full = f_men + f_wom                 # the sexes' weighted estimates on the full grid
+f_sum = f_sum_full[::5]                    # as written to the figure's JSON (every 5th point)
+g5 = grid[::5]
+print(f'  sum of the sexes\' estimates: modes {modes(f_sum)} (JSON grid, peak {g5[f_sum.argmax()]:.2f}), '
+      f'{modes(f_sum_full)} (full grid, peak {grid[f_sum_full.argmax()]:.2f})')
+assert modes(f_sum) == 1 and modes(f_sum_full) == 1 and rh(grid[f_sum_full.argmax()], 1) == 163.8
+per_mg = [int(((crp >= a) & (crp < a + 1)).sum()) for a in (26, 27, 28, 29)]
+print(f'  CRP [26, 30): {sum(per_mg)} ({per_mg} per 1 mg/L); values exactly 20.00: {int(np.isclose(crp, 20.0).sum())}, '
+      f'exactly 26.00: {int(np.isclose(crp, 26.0).sum())}')
+assert sum(per_mg) == 14 and per_mg == [2, 1, 5, 6]
+assert int(np.isclose(crp, 20.0).sum()) == 1 and int(np.isclose(crp, 26.0).sum()) == 1
+print('  fix-round asserts passed')

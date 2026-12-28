@@ -316,3 +316,168 @@ for k_ in (1, 2, 3):
         formula = (19 * (20 - k_) ** 2 * (E_ - m0) ** 2 / 400) / (Q0 + k_ * (20 - k_) * (E_ - m0) ** 2 / 20)
         assert abs(z_exact - formula) < 1e-9 * formula
 print('  correction asserts passed')
+
+# ------------------------------------------------------------------ page values (Dec 2026)
+# Every number the revised page prints that the blocks above print without asserting, asserted here
+# (rounded half up from the unrounded value, as the page prints it), and the counts added in the
+# revision: the next-lowest diastolic means, the fourth reading column, and how many of the means
+# that the zero rule distorted any univariate rule can see.
+print('== Page values (Dec 2026)')
+# 1. the twenty pressures
+v0, v1, v2 = versions['clean'], versions['one error'], versions['two errors']
+assert (x0.min(), x0.max()) == (99.3, 188.0)
+assert (rh(x0.mean(), 1), rh(x0.std(ddof=1), 1), rh(np.median(x0), 1)) == (127.6, 20.7, 125.3)
+assert rh(np.median(np.abs(x0 - np.median(x0))), 1) == 13.7
+assert rh(np.abs(v0['z']).max(), 2) == 2.91 and int(np.argmax(v0['z'])) == int(np.argmax(x0))
+assert (rh(x1.mean(), 1), rh(x1.std(ddof=1), 1), rh(v1['z'][i1], 2)) == (185.8, 261.4, 4.24)
+assert (rh(x2.mean(), 1), rh(x2.std(ddof=1), 1)) == (244.9, 362.5)
+assert (rh(v2['z'][i1], 2), rh(v2['z'][i2], 2)) == (2.89, 2.95)
+assert (rh(v1['m'][i1], 1), rh(v2['m'][i1], 1), rh(v2['m'][i2], 1)) == (46.3, 46.2, 47.0)
+assert (rh(np.median(x1), 1), rh(np.median(x2), 1)) == (126.3, 128.0)
+assert rh(modz(x1)[2], 1) == 17.0 and rh(modz(x2)[2], 1) == 17.0
+i188 = int(np.argmax(x0))
+assert rh(v0['m'][i188], 2) == 3.09 and abs(v0['m']).max() == v0['m'][i188]
+assert rh(v0['fences'][1], 1) == 175.9 and ((x0 < v0['fences'][0]) | (x0 > v0['fences'][1])).sum() == 1
+assert rh(v2['fences'][1], 1) == 190.7 and x2[i188] < v2['fences'][1]
+assert (x2 > v2['fences'][1]).sum() == 2 and (x2[[i1, i2]] > v2['fences'][1]).all()
+print('  twenty pressures: asserted')
+# 2. whole columns
+tab2 = {'sbp': (5247, 1.04, 60, 66, 149, 11, 147), 'bmi': (5434, 1.26, 72, 78, 156, 21, 156),
+        'hdl': (5176, 1.31, 44, 36, 128, 19, 126), 'crp': (5146, 7.89, 104, 510, 422, 181, 422),
+        'log10 crp': (5146, 0.35, 23, 2, 32, 0, 32)}
+for name_, t_ in tab2.items():
+    r_ = rules[name_]
+    assert (r_['n'], rh(r_['skew'], 2), r_['z3'], r_['m35'], r_['iqr'], r_['iqr3'], r_['iqr_hi']) == t_, name_
+sh15 = 2 * stats.norm.sf(stats.norm.ppf(0.75) * 4)
+assert (rh(5000 * 2 * stats.norm.sf(3), 1), rh(5000 * 2 * stats.norm.sf(3.5), 1), rh(5000 * sh15, 1),
+        rh(5000 * 2 * stats.norm.sf(stats.norm.ppf(0.75) * 7), 1)) == (13.5, 2.3, 34.9, 0.0)
+assert rh(100 * sh15, 2) == 0.70 and rh(100 * 2 * stats.norm.sf(3), 2) == 0.27
+assert (rh(100 * 510 / 5146, 1), rh(100 * 422 / 5146, 1)) == (9.9, 8.2)
+assert rh(rules['crp']['skew'], 1) == 7.9
+print('  whole-column table: asserted')
+# 3. waist and BMI
+assert rh(r, 3) == 0.905 and (rh(b[0], 3), rh(b[1], 2)) == (2.170, 35.99)
+assert rh(np.polyval(b, 43.7), 1) == 130.8
+res_sd = np.std(X[:, 1] - np.polyval(b, X[:, 0]), ddof=2)
+assert rh(res_sd, 2) == 7.32 and rh(res_sd, 1) == 7.3
+assert (d2 > c975).sum() == 184 and (d2 > c999).sum() == 47
+assert (rh(100 * (d2 > c975).mean(), 1), rh(100 * (d2 > c999).mean(), 2)) == (3.6, 0.91)
+assert quiet.sum() == 1 and int((d2 > d2[iq]).sum()) + 1 == 8 and rh(d2[iq], 1) == 26.9
+top10 = tops.head(10)
+assert (top10.sex == 2).all() and int(top10.bmi.between(58, 68).sum()) == 8
+assert (top10.waist.to_numpy() < np.polyval(b, top10.bmi.to_numpy())).all()     # all ten below the line
+assert (d2l > c999).sum() == 10 and rh(100 * (d2l > c999).mean(), 2) == 0.19
+assert int((d2l > d2l[iq]).sum()) + 1 == 2
+mcd_sd = np.sqrt(np.diag(mcd.covariance_))
+assert (rh(mcd.location_[0], 1), rh(mcd.location_[1], 1), rh(mcd_sd[0], 1), rh(mcd_sd[1], 1)) == (28.1, 97.5, 5.3, 14.8)
+assert (rh(np.sqrt(S[0, 0]), 1), rh(np.sqrt(S[1, 1]), 1)) == (7.2, 17.2) and mcd.support_.sum() == 4700
+assert (d2r > c999).sum() == 207 and ((d2 > c999) & (d2r <= c999)).sum() == 0 and (d2lr > c999).sum() == 31
+ang = [np.degrees(np.arctan2(*np.linalg.eigh(M_)[1][:, -1][::-1])) % 180 for M_ in (S, mcd.covariance_)]
+print(f'  major-axis angle: classical {ang[0]:.1f} degrees, MCD {ang[1]:.1f} degrees')
+assert 1 < ang[1] - ang[0] < 5           # the MCD ellipse is turned slightly (about 3 degrees)
+print('  waist and BMI: asserted')
+# 4. isolation forest and LOF
+assert rh(cn, 3) == 10.245
+assert (rh(np.median(s_iso), 3), rh(s_iso.max(), 3), rh(np.median(s_lof), 3), rh(s_lof.max(), 2)) == (0.446, 0.770, 1.013, 3.42)
+assert rh(rho[0, 2], 3) == 0.923 and len(top['iso'] & top['maha']) == 3 and len(top['iso'] & top['lof']) == 0
+assert (rh(rho[0, 3], 3), rh(rho[1, 3], 3), rh(rho[2, 3], 3)) == (0.363, 0.366, 0.320)
+seed_rho, seed_ov, seed_lof = [], [], []
+for seed in (1, 2, 3, 4, 5):
+    s_k = -IsolationForest(n_estimators=100, max_samples=256, random_state=seed).fit(Z).score_samples(Z)
+    tk = set(np.argsort(-s_k)[:10])
+    seed_rho.append(stats.spearmanr(s_k, d2)[0])
+    seed_ov.append(len(tk & top['maha']))
+    seed_lof.append(len(tk & top['lof']))
+assert (rh(min(seed_rho), 3), rh(max(seed_rho), 3)) == (0.918, 0.928)
+assert (min(seed_ov), max(seed_ov), max(seed_lof)) == (2, 3, 0)
+lof10 = np.argsort(-s_lof)[:10]
+assert int(lof10[1]) == iq and int((X[lof10, 0] < 18).sum()) == 3
+assert any(rh(X[i, 0], 1) == 14.9 and rh(X[i, 1], 1) == 80.0 for i in lof10)
+assert rh(min(X[i, 0] for i in top['iso']), 1) == 57.7
+print(f'  iForest top 10: lowest BMI {min(X[i, 0] for i in top["iso"]):.1f}; LOF top 10 with BMI < 18: '
+      f'{int((X[lof10, 0] < 18).sum())}')
+print('  detectors: asserted')
+# 5. the diastolic zeros (first three reading columns), and what the rules see of them
+assert int(zero.any(axis=1).sum()) == 53 and int(zero.sum().sum()) == 83 and int(mixed) == 38
+assert int((zero | di.isna()).all(axis=1).sum() - di.isna().all(axis=1).sum()) == 15
+r102054 = b0[b0.SEQN == 102054]
+assert r102054[['BPXDI1', 'BPXDI2', 'BPXDI3']].to_numpy().tolist() == [[0.0, 0.0, 8.0]]
+assert r102054[['BPXSY4', 'BPXDI4']].isna().all(axis=None)        # no fourth reading
+n4 = int(b0.BPXDI4.notna().sum())
+dbp = A.dbp.dropna().to_numpy()
+low3 = np.sort(dbp)[:3]
+print(f'  diastolic means: {len(dbp)}; lowest three {low3.tolist()}; adults with a fourth diastolic reading: {n4}')
+assert len(dbp) == 5232 and low3.tolist() == [8.0, 12.0, 27.0] and n4 == 454
+mixed_seqn = b0.SEQN[zero.any(axis=1) & (di > 0).any(axis=1)]
+mv = A.set_index('seqn').dbp.loc[mixed_seqn].to_numpy()
+zd = zs(dbp)
+md_, med_d, mad_d = modz(dbp)
+lo_d, hi_d = fences(dbp)
+lab = dict(z=int((np.abs((mv - dbp.mean()) / dbp.std(ddof=1)) > 3).sum()),
+           m=int((np.abs(0.6745 * (mv - med_d) / mad_d) > 3.5).sum()),
+           f=int(((mv < lo_d) | (mv > hi_d)).sum()))
+allab = dict(z=int((np.abs(zd) > 3).sum()), m=int((np.abs(md_) > 3.5).sum()), f=int(((dbp < lo_d) | (dbp > hi_d)).sum()))
+one_rd = int((zero.any(axis=1) & ((di > 0).sum(axis=1) == 1)).sum())
+print(f'  of the 38 adults with zero and nonzero readings, labeled by |z|>3 {lab["z"]}, |M|>3.5 {lab["m"]}, '
+      f'fences {lab["f"]}; resting on one nonzero reading {one_rd}; whole column {allab}')
+assert lab == dict(z=6, m=4, f=8) and allab == dict(z=33, m=22, f=85) and one_rd == 11
+# influence of extremes on a mean
+assert len(w) == 5444 and w.max() == 242.6 and (rh(w.mean(), 3), rh(np.sort(w)[:-1].mean(), 3)) == (82.469, 82.440)
+assert k == 51 and (rh(c.mean(), 3), rh(c[:-k].mean(), 3)) == (4.170, 3.554)
+assert (rh(np.median(c), 3), rh(np.median(c[:-k]), 3)) == (1.940, 1.910)
+assert (rh(10 ** np.log10(c).mean(), 3), rh(10 ** np.log10(c[:-k]).mean(), 3)) == (2.050, 1.982)
+assert rh(100 * (c.mean() - c[:-k].mean()) / c.mean(), 0) == 15
+# worked problem 3: the MAD at k = 10
+assert rh(tab3[9][5], 1) == 486.0
+print('  page-values asserts passed')
+# the three lowest diastolic means (8, 12, 27) all belong to adults with a zero among their first three readings
+assert set(low3.tolist()) <= set(mv.tolist()) and sorted(mv.tolist())[:3] == [8.0, 12.0, 27.0]
+print('  lowest three diastolic means all from adults with zero readings: asserted')
+# no rule labels 30 of the 38 changed means (the union of the three rules labels 8); the mean of 8 mm Hg is
+# labeled by all three; the quiet adult's height and weight; worked problem 2's z-scores at four decimals
+union = (np.abs((mv - dbp.mean()) / dbp.std(ddof=1)) > 3) | (np.abs(0.6745 * (mv - med_d) / mad_d) > 3.5) | (mv < lo_d) | (mv > hi_d)
+assert int(union.sum()) == 8 and int((~union).sum()) == 30
+assert abs((8 - dbp.mean()) / dbp.std(ddof=1)) > 3 and abs(0.6745 * (8 - med_d) / mad_d) > 3.5 and 8 < lo_d
+assert (rh(W.height.to_numpy()[iq], 1), rh(W.weight.to_numpy()[iq], 1)) == (165.1, 119.0)
+assert (rh(z1, 4), rh(z2, 4)) == (1.9665, -0.2593)
+print('  union, 8 mm Hg, quiet adult, WP2 z-scores: asserted')
+# Standardizing matters only for LOF: the Mahalanobis distance and the isolation forest's scores are the same
+# on the raw and the standardized pair; LOF's ranking changes.
+d2z = np.einsum('ij,jk,ik->i', Z - Z.mean(0), np.linalg.inv(np.cov(Z, rowvar=False)), Z - Z.mean(0))
+assert np.allclose(d2z, d2, rtol=1e-9, atol=1e-9)
+s_iso_raw = -IsolationForest(n_estimators=100, max_samples=256, random_state=645).fit(X).score_samples(X)
+assert np.abs(s_iso_raw - s_iso).max() < 1e-12
+s_lof_raw = -LocalOutlierFactor(n_neighbors=20).fit(X).negative_outlier_factor_
+rho_lof_raw = stats.spearmanr(s_lof_raw, s_lof)[0]
+ov_lof_raw = len(set(np.argsort(-s_lof_raw)[:10]) & top['lof'])
+print(f'  raw against standardized: Mahalanobis and iForest unchanged; LOF Spearman {rho_lof_raw:.3f}, top-10 overlap {ov_lof_raw}')
+assert rh(rho_lof_raw, 3) == 0.799 and ov_lof_raw == 9
+print('  scaling asserts passed')
+
+# ------------------------------------------------------------------ fix round (Dec 2026)
+# scikit-learn 1.6.1's MinCovDet returns the plain mean and divisor-n covariance of the reweighted support,
+# with no final consistency factor. The factor of Hubert, Debruyne and Rousseeuw's c0 formula at alpha = 0.975,
+# c1 = 0.975 / F_{chi2(p+2)}(chi2_{p,0.975}), gives the consistent version's counts.
+print('== Fix round (Dec 2026)')
+sup_ = mcd.support_
+assert np.allclose(mcd.covariance_, np.cov(X[sup_], rowvar=False, bias=True)) and np.allclose(mcd.location_, X[sup_].mean(0))
+c1 = 0.975 / stats.chi2.cdf(c975, 4)
+n_c1, n_c1_log = int((d2r / c1 > c999).sum()), int((d2lr / c1 > c999).sum())
+print(f'  c1 = {c1:.4f}; 0.999 contour with c1: {n_c1} (raw scale), {n_c1_log} (log scale); '
+      f'without: {(d2r > c999).sum()}, {(d2lr > c999).sum()}; sds with c1 {mcd_sd[0] * np.sqrt(c1):.2f}, {mcd_sd[1] * np.sqrt(c1):.2f}')
+assert rh(c1, 3) == 1.104 and n_c1 == 178 and n_c1_log == 18 and (d2r > c999).sum() == 207 and (d2lr > c999).sum() == 31
+assert ((d2 > c999) & (d2r / c1 <= c999)).sum() == 0        # still includes all 47 classical labels
+assert (rh(mcd_sd[0] * np.sqrt(c1), 1), rh(mcd_sd[1] * np.sqrt(c1), 1)) == (5.6, 15.6)
+# adult 97450's BMI and waist; the expected count beyond the 0.999 contour; the 15 adults with only zeros
+assert (rh(X[iq, 0], 1), rh(X[iq, 1], 1)) == (43.7, 95.7)
+assert rh(0.001 * n, 1) == 5.2
+only0 = b0.SEQN[(zero | di.isna()).all(axis=1) & ~di.isna().all(axis=1)]
+Ai = A.set_index('seqn')
+assert len(only0) == 15 and Ai.sbp.loc[only0].notna().all() and Ai.dbp.loc[only0].isna().all()
+# worked problem 2 displayed inputs, unrounded: residual -35.12, residual sd 7.318, ratio squared 23.04
+assert (rh(res_, 2), rh(s_res, 3), rh((res_ / s_res) ** 2, 2)) == (-35.12, 7.318, 23.04)
+print('  fix-round asserts passed')
+assert rh(1 - r ** 2, 5) == 0.18055 and (rh(res_, 3), rh(s_res, 4)) == (-35.123, 7.3176)
+assert rh(abs(rh(res_, 3)) / rh(s_res, 4), 6) > 0 and rh((rh(res_, 3) / rh(s_res, 4)) ** 2, 2) == 23.04   # displayed inputs give the result
+assert rh(rh(z1 ** 2 - 2 * r * z1 * z2 + z2 ** 2, 3) / rh(1 - r ** 2, 5), 2) == 26.91
+print('  worked problem 2 displayed values: asserted')

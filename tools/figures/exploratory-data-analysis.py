@@ -64,7 +64,10 @@ def univariate():
         x = np.array(U[c])
         if c in LOG:
             bins = np.logspace(np.log10(x.min()), np.log10(x.max()), 40)
-            ax.hist(x, bins=bins, color=C.series[1])
+            # Pin the end edges to the data: 10**log10(m) can land a hair above m and drop the minimum.
+            bins[0], bins[-1] = x.min(), x.max()
+            n, _, _ = ax.hist(x, bins=bins, color=C.series[1])
+            assert n.sum() == len(x), (c, n.sum(), len(x))
             ax.set_xscale('log')
             tk = [t for t in (0.1, 1, 10, 100) if x.min() * 0.9 <= t <= x.max() * 1.1]
             ax.set_xticks(tk)
@@ -73,7 +76,10 @@ def univariate():
             v, k = np.unique(x, return_counts=True)
             ax.bar(v, k, width=0.8, color=C.series[0])
         else:
-            ax.hist(x, bins=40, color=C.series[0])
+            # Whole-number ages get one bin per year; 40 equal bins over 63 ages would draw a comb.
+            bins = np.arange(x.min() - 0.5, x.max() + 1.0, 1.0) if c == 'age' else 40
+            n, _, _ = ax.hist(x, bins=bins, color=C.series[0])
+            assert n.sum() == len(x), (c, n.sum(), len(x))
         ax.set_title(NAMES[c], fontsize=10)
         ax.set_yticks([])
         ax.tick_params(labelsize=8)
