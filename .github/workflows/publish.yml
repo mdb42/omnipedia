@@ -4,6 +4,10 @@
 # builds each new content state in the background (app/reconcile.py). Hourly too, so a run lost to a failure or a
 # cancellation is made up without another push. Ordering is by git ancestry and the pointer is a compare-and-swap,
 # so parallel or repeated runs are safe; the group only avoids wasted work.
+# A newer run cancels an older one (pipeline redesign, change 5): every run publishes the tip of main, and one cut short
+# leaves only blobs named by their hash (objects, the warehouse snapshot, the manifest), which nothing reads until a
+# pointer names them; the pointer is one conditional write, last. A cancelled run saves no cache (the next restores
+# the one before), and the hourly run makes up any run lost.
 name: Publish content to the store
 
 on:
@@ -15,7 +19,7 @@ on:
 
 concurrency:
   group: publish-content
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read

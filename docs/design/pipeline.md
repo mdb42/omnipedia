@@ -170,8 +170,17 @@ dropped connection to the store (a HEAD of one object), with no retry.
 - `HttpStore` retries a read (GET, HEAD) whose connection fails, twice, after 2 and 5 seconds; never a write, since a
   conditional PUT whose answer was lost would return as a conflict.
 
-Still open: the pointer-first option (a protocol change, for review before it is built), cancelling an older publish
-run, and a measurement of the site's own build on App Service. Noted while measuring: the first publish in CI (a cold
+In CI (2026-12-29): the first run after the merge had no cache (parse 337 s, Publish step 363 s); the next, from its
+cache, read every page history from the cache (parse 38.5 s, Publish step 136 s).
+
+**Part 2, shipped: a newer publish run cancels an older one** (`cancel-in-progress: true` in `publish.yml`). Checked
+first: every run publishes the tip of main; everything `BP.publish` writes before the pointer is named by its hash
+(objects, the warehouse snapshot, the manifest), so a run cut short leaves only blobs nothing reads; the pointer is one
+conditional write, last, so it happened or it did not. A cancelled run saves no cache, and the next restores the one
+before (time only); the hourly run makes up a lost run.
+
+Still open: the pointer-first option (a protocol change, for review before it is built) and a measurement of the
+site's own build on App Service. Noted while measuring: the first publish in CI (a cold
 cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
 cache) count 7136. No content changed between the commits compared, so it is a difference in how the two git versions
 follow renames, older than the cache; the history cache keys on the parser version, not the git version, so a cache
