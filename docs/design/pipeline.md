@@ -151,6 +151,28 @@ Shipped in #18 and #20 (a request timing out during the restart is one failed pr
 - Before choosing between the two options, measure the publish (it varies) and the site's build, and give this change
   its own target.
 
+**Measured (2026-12-29).** The Publish step took 5.5-9 minutes on the pushes of the day (334-528 s); the snapshot was
+237 s of one of them in CI and 155 s locally, and the page dates 0.5 s. A profile of the snapshot: about two thirds
+waiting on one `git log --follow` per page (970), one third rendering every page. One run (c67c48f9) failed on a single
+dropped connection to the store (a HEAD of one object), with no retry.
+
+**Part 1, shipped: the snapshot reuses earlier work, and reads retry.**
+- `tools/db/load.py --cache DIR` keeps the page histories and a render cache between runs; the publishing job restores
+  and saves the directory with `actions/cache` (`publish.py --cache`). A page's history at a commit equals its history
+  at a cached commit P when P is an ancestor and no commit in P..commit lists its path (with `file_history`'s own
+  `--diff-merges=combined`), so only touched pages are read again; a cache of another parser version, or from a commit
+  that is not an ancestor, is not used. The render cache is the site's own (`app/render_cache.py`).
+- Verified on the real history: snapshots of HEAD built from caches at f437470d (3 pages read again), d2690798 (530
+  read again, 3 renames between) and HEAD itself are identical to one built without a cache, apart from the header's
+  `built_at`. Locally 155 s without a cache, 52 s for a typical merge, 32 s with the cache at HEAD. Tests:
+  `tools/db/test_snapshot.py` (HistoryCache: merges that combine and that take one side, a rename, a cache not an
+  ancestor, another parser version).
+- `HttpStore` retries a read (GET, HEAD) whose connection fails, twice, after 2 and 5 seconds; never a write, since a
+  conditional PUT whose answer was lost would return as a conflict.
+
+Still open: the pointer-first option (a protocol change, for review before it is built), cancelling an older publish
+run, and a measurement of the site's own build on App Service.
+
 ### 6. Source monitoring (a new component)
 
 The experiment scripts fetch public data: 48 scripts name a URL; 29 fetch from real hosts (CDC 27 references, Hugging

@@ -46,9 +46,12 @@ rollback), and that load becomes the watermark. --backfill-depth fills the depth
 """
 import argparse
 import datetime as dt
+import gzip
 import hashlib
 import html as htmllib
 import importlib
+import json
+import os
 import re
 import subprocess
 import sys
@@ -512,8 +515,67 @@ def parse_search(repo, commit):
     return {'queries': queries, 'judgment_sets': sets, 'judgments': judgments}, problems
 
 
-def parse(repo, commit):
-    """The whole source at one commit, validated: a dict of rows for the stage tables."""
+HISTORY_FORMAT = 1
+
+
+def touched_paths(repo, base, commit):
+    """Every path under app/content/ that a commit in base..commit lists, with the flags `file_history` reads
+    history with (`--diff-merges=combined`: a merge lists a path only when its text matches no parent), both sides of
+    a rename included."""
+    out = git(repo, 'log', '--diff-merges=combined', '--raw', '--no-abbrev', '--format=', f'{base}..{commit}',
+              '--', 'app/content/').decode('utf-8')
+    return {path for line in out.splitlines() if line.startswith(':') for path in line.split('\t')[1:]}
+
+
+def page_histories(repo, commit, pages, cache=None):
+    """{slug: file_history} for the pages, reusing a cached history wherever it must be the same.
+
+    `git log --follow commit -- path` lists the commits reachable from `commit` that change the file. When the cached
+    commit P is an ancestor of `commit`, those are P's own plus any in P..commit; a path that no commit in P..commit
+    lists (touched_paths) has none there, so its history at `commit` is its history at P. Every other page, and every
+    page when the cache is missing, unreadable, of another parser version or not an ancestor, is read again with one
+    `git log --follow` per file, several at once. parse() still checks that each history's newest revision holds the
+    page's current text."""
+    path = Path(cache) / 'history.json.gz' if cache else None
+    key = hashlib.sha256((parser_version() + _LOG_FORMAT).encode('utf-8')).hexdigest()[:16]
+    reuse = {}
+    if path is not None and path.exists():
+        try:
+            with gzip.open(path, 'rt', encoding='utf-8') as f:
+                data = json.load(f)
+            if data.get('format') == HISTORY_FORMAT and data.get('key') == key:
+                base = data['commit']
+                if base == commit:
+                    reuse = data['pages']
+                else:
+                    git(repo, 'merge-base', '--is-ancestor', base, commit)   # raises when it is not
+                    touched = touched_paths(repo, base, commit)
+                    reuse = {p: h for p, h in data['pages'].items() if p not in touched}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, LoadError) as e:
+            print(f'history cache: not used ({type(e).__name__})')
+            reuse = {}
+    todo = [p for p in pages if not isinstance(reuse.get(p['path']), list)]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        computed = dict(zip([p['slug'] for p in todo], pool.map(lambda p: file_history(repo, commit, p['path']), todo)))
+    histories = {p['slug']: computed[p['slug']] if p['slug'] in computed else reuse[p['path']] for p in pages}
+    if path is not None:
+        print(f'  history: {len(pages) - len(todo)} pages from the cache, {len(todo)} read from git')
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + '.tmp')
+            with gzip.open(tmp, 'wt', encoding='utf-8', compresslevel=6) as f:
+                json.dump({'format': HISTORY_FORMAT, 'key': key, 'commit': commit,
+                           'pages': {p['path']: histories[p['slug']] for p in pages}}, f, separators=(',', ':'))
+            os.replace(tmp, path)
+        except OSError as e:   # the cache only saves time
+            print(f'history cache: not written ({type(e).__name__})')
+    return histories
+
+
+def parse(repo, commit, cache=None):
+    """The whole source at one commit, validated: a dict of rows for the stage tables. `cache`: a directory kept
+    between runs (the publishing job's, pipeline redesign change 5) for the render cache and the page histories;
+    either only saves time, and a missing or unusable one gives the same rows."""
     W, _ = _wiki_module()
     problems = []
     tree = git(repo, 'ls-tree', '-r', commit, '--', *[f'app/content/{s}/' for s in SECTIONS]).decode()
@@ -539,10 +601,17 @@ def parse(repo, commit):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content[blob])
         W.SECTIONS = {s: Path(tmp) / 'app' / 'content' / s for s in SECTIONS}
+        render = Path(cache) / 'render.json.gz' if cache else None
         try:
-            articles = W.Wiki(cache=None).articles
+            wiki = W.Wiki(cache=render)
         except ValueError as e:
             raise LoadError(f'the site cannot load the pages: {e}')
+        articles = wiki.articles
+        if render is not None:
+            try:
+                W.render_cache.write_pages(wiki, render)
+            except Exception as e:   # noqa: BLE001 - the cache only saves time
+                print(f'render cache: not written ({type(e).__name__})', file=sys.stderr)
         raw_meta = {slug: W._parse((Path(tmp) / f'app/content/{a["section"]}/{slug}.md')
                                    .read_text(encoding='utf-8'))[0] for slug, a in articles.items()}
 
@@ -614,10 +683,7 @@ def parse(repo, commit):
     if problems:
         raise LoadError('validation failed:\n  ' + '\n  '.join(problems))
 
-    # History, one `git log --follow` per file; they are independent, so several run at once.
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        histories = dict(zip([p['slug'] for p in pages],
-                             pool.map(lambda p: file_history(repo, commit, p['path']), pages)))
+    histories = page_histories(repo, commit, pages, cache)
     blob_bytes = blobs(repo, {r['git_blob_sha'] for h in histories.values() for r in h})
     revisions, routes = [], {}
     for p in pages:
@@ -728,7 +794,7 @@ def main_depth(repo, commit):
     return None
 
 
-def build_snapshot(repo=REPO, commit='HEAD', say=print):
+def build_snapshot(repo=REPO, commit='HEAD', say=print, cache=None):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
         raise LoadError('shallow clone: page histories would be cut short (fetch the full history)')
@@ -736,7 +802,7 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
     compatibility = compatibility_version(repo, sha)
     refuse_unparseable(sha, compatibility)
     t0 = time.perf_counter()
-    src = parse(repo, sha)
+    src = parse(repo, sha, cache)
     say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
         f'{len(src["passages"])} passages, {len(src["revisions"])} revisions, {len(src["works"])} works, '
         f'{len(src["citations"])} References entries, {len(src["ledger"])} ledger rows, '
@@ -863,6 +929,8 @@ def main(argv=None):
     ap.add_argument('--allow-mass-retire', action='store_true',
                     help=f'allow a load to retire more than {RETIRE_LIMIT * 100:.0f}%% of the active pages')
     ap.add_argument('--snapshot', metavar='FILE', help='parse only: write the snapshot to FILE (no database)')
+    ap.add_argument('--cache', metavar='DIR', help='with --snapshot: a directory kept between runs for the render '
+                                                   'cache and the page histories (only saves time)')
     ap.add_argument('--from-snapshot', metavar='FILE', help='apply the snapshot in FILE instead of parsing')
     ap.add_argument('--allow-rollback', action='store_true',
                     help='load even a commit older than the latest successful load (the commit-depth watermark)')
@@ -875,7 +943,7 @@ def main(argv=None):
     try:
         if args.snapshot:
             t0 = time.perf_counter()
-            head, rows = build_snapshot(args.repo, args.commit)
+            head, rows = build_snapshot(args.repo, args.commit, cache=args.cache)
             # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
             # A rewritten page's text is refused too when its previous text is redacted (hash_predecessors).
             # (the commit's map united with this checkout's: an older commit may lack it; WL.refusal_set)

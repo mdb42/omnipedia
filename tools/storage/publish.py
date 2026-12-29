@@ -54,7 +54,7 @@ def is_ancestor(a, b):
     raise RuntimeError(f'git cannot compare {a[:12]} and {b[:12]} (fetch more history): {r.stderr.strip()[:200]}')
 
 
-def warehouse_snapshot(head, record=None, skip=False):
+def warehouse_snapshot(head, record=None, skip=False, cache=None):
     """The warehouse load's snapshot of the commit (tools/db/load.py --snapshot: the parse, which needs git), without
     the text of pages the suppression `record` (the union published) redacts; None when it cannot be built: the content
     is published anyway, and the warehouse keeps its last load."""
@@ -68,12 +68,18 @@ def warehouse_snapshot(head, record=None, skip=False):
         rec.write_bytes(suppression.to_bytes(record or (0, frozenset())))
         env = {k: v for k, v in os.environ.items() if k not in ('STORE_SAS_URL', 'STORE_DIR')}   # the record given
         r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'db' / 'load.py'), '--snapshot', str(out),
-                            '--commit', head, '--suppressed', str(rec)], cwd=ROOT, capture_output=True, text=True,
-                           env=env)
+                            '--commit', head, '--suppressed', str(rec),
+                            *(['--cache', str(Path(cache).resolve())] if cache else [])],
+                           cwd=ROOT, capture_output=True, text=True, env=env)
         if r.returncode != 0 or not out.exists():
             print(f'publish: no warehouse snapshot ({(r.stderr or r.stdout).strip()[-300:]})', file=sys.stderr)
             return None
-        print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else 'publish: warehouse snapshot built')
+        lines = r.stdout.strip().splitlines()
+        for line in lines:
+            if line.strip().startswith(('history', 'parsed')) or line.startswith('snapshot:'):
+                print(line.strip())
+        if not lines:
+            print('publish: warehouse snapshot built')
         return out.read_bytes()
 
 
@@ -174,6 +180,8 @@ def main(argv=None):
     p.add_argument('--skip-dates', action='store_true', help='do not recompute the git dates (tests)')
     p.add_argument('--dry-run', action='store_true', help='validate and list, write nothing')
     p.add_argument('--skip-warehouse', action='store_true', help='publish no warehouse snapshot (tests)')
+    p.add_argument('--cache', help="a directory kept between runs for the snapshot's render cache and page histories "
+                                   '(the publishing job restores it; only saves time)')
     args = p.parse_args(argv)
 
     from app import blob_provider as BP
@@ -271,7 +279,7 @@ def main(argv=None):
         return 4
     have = (ptr is not None and ptr['git_commit'] == head and ptr['content_state'] == M.content_state(man)
             and ptr.get('warehouse_sha256'))
-    warehouse = None if have else warehouse_snapshot(head, record, args.skip_warehouse)
+    warehouse = None if have else warehouse_snapshot(head, record, args.skip_warehouse, args.cache)
     missing = not have and warehouse is None and not args.skip_warehouse
     for attempt in range(5):
         try:
