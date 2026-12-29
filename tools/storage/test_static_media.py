@@ -2,7 +2,8 @@
 
     python tools/storage/test_static_media.py
 
-1. The URL choice: blob only when the manifest's hash matches the local file, else /static.
+1. The URL choice: blob only when the manifest's hash matches the local file, else /static; a blob's path names
+   its hash (manifest format 2), and a manifest in any other format reads as empty.
 2. The committed manifest against the local files. Entries whose file is missing or changed are
    reported, not failed: those files fall back to /static until tools/storage/sync_static.py runs.
 """
@@ -16,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from app.static_media import (  # noqa: E402
-    DEFAULT_BASE_URL, MANIFEST, STATIC_DIR, StaticMedia, file_sha256, load_manifest, media)
+    DEFAULT_BASE_URL, MANIFEST, STATIC_DIR, StaticMedia, blob_name, file_sha256, load_manifest, manifest_objects,
+    media)
 
 
 def test_url_choice():
@@ -42,7 +44,7 @@ def test_url_choice():
         }
         base = 'https://example.blob.core.windows.net/images'  # no trailing slash: one is added
         m = StaticMedia(base, manifest, static)
-        assert m.url('wiki/demo-slug/a.svg') == f'{base}/wiki/demo-slug/a.svg?v={h_fig[:12]}'
+        assert m.url('wiki/demo-slug/a.svg') == f'{base}/wiki/demo-slug/{h_fig[:16]}/a.svg'
         assert m.url('wiki/demos/d.js') == '/static/wiki/demos/d.js'            # changed since the sync
         assert m.url('wiki/demo-slug/new.svg') == '/static/wiki/demo-slug/new.svg'  # never synced
         assert m.url('wiki/demo-slug/gone.svg') == '/static/wiki/demo-slug/gone.svg'  # no local file
@@ -61,6 +63,22 @@ def test_url_choice():
             if saved is not None:
                 os.environ['STATIC_MEDIA_BASE_URL'] = saved
     print('URL choice: ok')
+
+
+def test_manifest_format():
+    """Format 2 only: format 1 named overwritten blobs (wiki/<slug>/<name>), and code that knows only format 1 reads
+    format 2 as empty (its entries are under 'objects', not 'files'), so either mismatch serves /static."""
+    h = 'ab' * 32
+    assert blob_name('wiki/s/fig.svg', h) == f'wiki/s/{h[:16]}/fig.svg'
+    assert blob_name('wiki/demos/d.js', h) == f'wiki/demos/{h[:16]}/d.js'
+    assert manifest_objects({'format': 2, 'objects': {'wiki/s/fig.svg': h}}) == {'wiki/s/fig.svg': h}
+    for old in ({'files': {'wiki/s/fig.svg': h}}, {'format': 3, 'objects': {}}, {'format': 2, 'objects': []}, [], None):
+        assert manifest_objects(old) == {}, old
+    assert {'format': 2, 'objects': {}}.get('files', {}) == {}   # what format 1 code reads from a format 2 manifest
+    import json
+    data = json.loads(MANIFEST.read_text(encoding='utf-8'))
+    assert data.get('format') == 2 and 'files' not in data, 'the committed manifest is format 2'
+    print('manifest format: ok')
 
 
 def test_manifest():
@@ -107,7 +125,7 @@ def test_published_tree():
         tree = Path(tmp) / 'tree'
         (tree / 'app' / 'content').mkdir(parents=True)
         (tree / 'app' / 'static' / 'wiki').mkdir(parents=True)
-        (tree / 'app' / 'static' / 'wiki' / 'blob-manifest.json').write_text(json.dumps({'files': {
+        (tree / 'app' / 'static' / 'wiki' / 'blob-manifest.json').write_text(json.dumps({'format': 2, 'objects': {
             'wiki/s/old.svg': new_hash,                   # changed and synced: blob, though the deployed copy differs
             'wiki/s/new.svg': new_hash,                   # new and synced: blob, though /static lacks it
             'wiki/s/stale.svg': new_hash}}))              # changed after the sync: /static (a deploy brings it)
@@ -118,8 +136,8 @@ def test_published_tree():
         m = StaticMedia(base, {}, static)
         assert use_tree(Tree(tree), m) is True
         m.add_known_hashes({'wiki/s/unsynced.svg': new_hash})   # local hashes are ignored for a published tree
-        assert m.url('wiki/s/old.svg') == f'{base}wiki/s/old.svg?v={new_hash[:12]}'
-        assert m.url('wiki/s/new.svg') == f'{base}wiki/s/new.svg?v={new_hash[:12]}'
+        assert m.url('wiki/s/old.svg') == f'{base}wiki/s/{new_hash[:16]}/old.svg'
+        assert m.url('wiki/s/new.svg') == f'{base}wiki/s/{new_hash[:16]}/new.svg'
         assert m.url('wiki/s/stale.svg') == '/static/wiki/s/stale.svg'
         assert m.url('wiki/s/unsynced.svg') == '/static/wiki/s/unsynced.svg'
         assert use_tree(Tree(Path(tmp) / 'working-tree'), m) is False   # no committed hashes: the deployed manifest
@@ -129,6 +147,7 @@ def test_published_tree():
 
 if __name__ == '__main__':
     test_url_choice()
+    test_manifest_format()
     test_published_tree()
     test_manifest()
     print('static media tests passed')

@@ -243,7 +243,7 @@ class DeployNeeded(unittest.TestCase):
             (wiki / 'a' / 'synced.svg').write_bytes(b'<svg>\r\n1</svg>')     # CRLF hashed as LF
             (wiki / 'a' / 'unsynced.svg').write_bytes(b'<svg>2</svg>')
             (wiki / 'a' / 'raster.png').write_bytes(b'\x89PNG\r\n')           # binary: hashed as is
-            (wiki / 'blob-manifest.json').write_text(json.dumps({'files': {
+            (wiki / 'blob-manifest.json').write_text(json.dumps({'format': 2, 'objects': {
                 'wiki/a/synced.svg': hashlib.sha256(b'<svg>\n1</svg>').hexdigest(),
                 'wiki/a/unsynced.svg': hashlib.sha256(b'<svg>old</svg>').hexdigest(),
                 'wiki/a/raster.png': hashlib.sha256(b'\x89PNG\r\n').hexdigest()}}))
@@ -256,6 +256,12 @@ class DeployNeeded(unittest.TestCase):
             self.assertEqual(deploy_needed.needs_deploy(changed, store_live=False, root=root), changed)
             self.assertEqual(deploy_needed.needs_deploy(['app/static/artifacts/p.html'], store_live=True, root=root),
                              ['app/static/artifacts/p.html'])   # only wiki/ is synced
+            # A format 1 manifest named overwritten blobs, which the site no longer serves: its figures deploy.
+            (wiki / 'blob-manifest.json').write_text(json.dumps({'files': {
+                'wiki/a/synced.svg': hashlib.sha256(b'<svg>\n1</svg>').hexdigest()}}))
+            deploy_needed.synced_asset.__defaults__[1].clear()
+            self.assertEqual(deploy_needed.needs_deploy(['app/static/wiki/a/synced.svg'], store_live=True, root=root),
+                             ['app/static/wiki/a/synced.svg'])
 
     def test_decisions(self):
         head = deploy_needed._git('rev-parse', 'HEAD').stdout.strip()

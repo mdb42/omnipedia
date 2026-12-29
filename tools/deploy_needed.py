@@ -74,8 +74,11 @@ def synced_asset(f, root=ROOT, _manifest={}):
         return True
     if root not in _manifest:
         try:
-            _manifest[root] = json.loads((Path(root) / 'app/static/wiki/blob-manifest.json').read_text(encoding='utf-8'))['files']
-        except (OSError, ValueError, KeyError):
+            data = json.loads((Path(root) / 'app/static/wiki/blob-manifest.json').read_text(encoding='utf-8'))
+            # Format 2 only (blobs by hash, app/static_media.py manifest_objects): a format 1 manifest names
+            # overwritten blobs, which the site no longer serves, so its figures need /static and a deploy.
+            _manifest[root] = data['objects'] if data.get('format') == 2 and isinstance(data.get('objects'), dict) else {}
+        except (OSError, ValueError, KeyError, AttributeError):
             _manifest[root] = {}
     try:
         return _manifest[root].get(m.group(1)) == asset_sha256(file)

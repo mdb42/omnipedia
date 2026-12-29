@@ -1,11 +1,18 @@
 """Where wiki figures and demos are served from: Azure blob storage when it holds the same file, else /static.
 
-`tools/storage/sync_static.py` uploads app/static/wiki/** to the public `images` container under the
-same paths they have below app/static (`wiki/<slug>/<name>.svg`, `wiki/demos/<name>.js`) and records the
-SHA-256 of each uploaded file in `app/static/wiki/blob-manifest.json`. A path is served from blob only
-when the manifest lists it with the hash of the local file, so a figure added or changed after the last
-sync falls back to /static until the next one. Blob URLs carry `?v=<first 12 hex of the hash>`, so a
-changed file gets a new URL past any cache.
+`tools/storage/sync_static.py` uploads app/static/wiki/** to the public `images` container and records the SHA-256 of
+each uploaded file in `app/static/wiki/blob-manifest.json`. A path is served from blob only when the manifest lists it
+with the hash of the local file, so a figure added or changed after the last sync falls back to /static until the next
+one.
+
+**Blobs by hash** (manifest format 2; fix 2 of the review of 2026-12-29, docs/design/pipeline.md): a file's blob lives
+at a path that names its hash, `wiki/<slug>/<first 16 hex>/<name>` (`blob_name`), written once and never overwritten.
+A sync before a pull request therefore adds new blobs beside the live ones and changes nothing the live site shows; a
+rollback serves the old bytes again; and the year of `immutable` caching is true of every URL. Format 1 kept one blob
+per path (`wiki/<slug>/<name>`, overwritten by each sync, with `?v=` only to pass caches), so a figure synced for a pull
+request replaced the live one at once. Its blobs are left in place for cached and older pages. A manifest in format 1
+reads as empty here (everything from /static), and format 2 keeps its entries under a new key (`objects`), so code
+that knows only format 1 reads it as empty too: either way a mismatch falls back to /static, never to a wrong blob.
 
 STATIC_MEDIA_BASE_URL overrides the base URL; set it empty to serve everything from /static.
 
@@ -50,11 +57,27 @@ def asset_hashes(static_dir=STATIC_DIR):
             for f in sorted((static_dir / 'wiki').rglob('*')) if f.is_file() and f != manifest}
 
 
+MANIFEST_FORMAT = 2
+
+
+def manifest_objects(data):
+    """{path below app/static: sha256} from a parsed manifest; empty for any format but 2 (above)."""
+    if not isinstance(data, dict) or data.get('format') != MANIFEST_FORMAT or not isinstance(data.get('objects'), dict):
+        return {}
+    return data['objects']
+
+
 def load_manifest(path=MANIFEST):
     try:
-        return json.loads(Path(path).read_text(encoding='utf-8')).get('files', {})
+        return manifest_objects(json.loads(Path(path).read_text(encoding='utf-8')))
     except (OSError, ValueError):
         return {}
+
+
+def blob_name(path, sha256):
+    """The blob of a file at app/static/<path> with this hash: `wiki/<slug>/<first 16 hex>/<name>`."""
+    parent, _, name = path.rpartition('/')
+    return f'{parent}/{sha256[:16]}/{name}'
 
 
 class StaticMedia:
@@ -104,7 +127,7 @@ class StaticMedia:
     def url(self, path):
         """The URL for a file at app/static/<path>."""
         if self.on_blob(path):
-            return f'{self.base_url}{path}?v={self.manifest[path][:12]}'
+            return self.base_url + blob_name(path, self.manifest[path])
         return f'/static/{path}'
 
 
@@ -117,8 +140,8 @@ def use_tree(tree, m=None):
     m = media if m is None else m
     try:
         hashes = json.loads(Path(tree.asset_hashes).read_text(encoding='utf-8'))
-        manifest = json.loads(Path(tree.blob_manifest).read_text(encoding='utf-8')).get('files', {})
-        if not (isinstance(hashes, dict) and isinstance(manifest, dict)):
+        manifest = manifest_objects(json.loads(Path(tree.blob_manifest).read_text(encoding='utf-8')))
+        if not isinstance(hashes, dict):
             raise ValueError('not a mapping')
     except (OSError, ValueError, AttributeError):
         m.use_deployed()
