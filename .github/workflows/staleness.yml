@@ -1,6 +1,6 @@
 # The staleness check (content store step 4; docs/design/content-store.md, section 7.2): hourly, whether the store
 # keeps up with main, the site with the store, the site with the suppression record, and whether the SAS needs
-# renewing (tools/storage/staleness.py). A problem opens one issue per category unless one is open; GitHub
+# renewing, and whether a deploy due for main was done (tools/storage/staleness.py). A problem opens one issue per category unless one is open; GitHub
 # emails it. The job itself fails only when the check could not run.
 name: Staleness check
 
@@ -45,14 +45,15 @@ jobs:
           run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           # One issue per category, opened only when none with that exact title is open (one email, not hourly).
           open=$(gh issue list --state open --limit 200 --json title -q '.[].title')
-          for category in publication site redaction SAS store; do
+          for category in publication site redaction SAS store deploy; do
             lines=$(grep "^$category: " staleness.out || true)
             [ -z "$lines" ] && continue
             title="Content store: $category"
+            [ "$category" = "deploy" ] && title="Deploy: behind main"
             if ! printf '%s\n' "$open" | grep -qxF "$title"; then
               gh issue create --title "$title" --body "$lines
 
           Run: $run"
             fi
           done
-          if ! grep -qE "^(publication|site|redaction|SAS|store): " staleness.out; then exit 1; fi   # an unexpected failure
+          if ! grep -qE "^(publication|site|redaction|SAS|store|deploy): " staleness.out; then exit 1; fi   # an unexpected failure

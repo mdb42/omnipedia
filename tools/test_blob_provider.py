@@ -423,6 +423,37 @@ class Staleness(unittest.TestCase):
             st.sas_expiry('https://h/store?se=2027-01-01T00:00:00Zsig=SECRET', now)
         self.assertNotIn('SECRET', str(e.exception))
 
+    def test_a_deploy_due_and_not_done(self):
+        """Finding A of the review of fix 2: a deploy lost in the queue (or failed) is reported after 90 minutes."""
+        st, now = self.st, 1_000_000
+        live, docs, code, tip = 'a' * 40, 'b' * 40, 'c' * 40, 'd' * 40
+        times = {docs: now - 5 * 3600, code: now - 2 * 3600, tip: now - 600}
+        version = {'commit': live, 'store': {'status': 'current'}}
+
+        def fake_git(*args, ancestor=0):
+            if args[0] == 'merge-base':
+                return subprocess.CompletedProcess(args, ancestor, '', '')
+            if args[0] == 'rev-list':
+                return subprocess.CompletedProcess(args, 0, f'{docs}\n{code}\n{tip}\n', '')
+            return subprocess.CompletedProcess(args, 0, str(times[args[-1]]), '')
+
+        def decide(head, base, store_live):
+            self.assertTrue(store_live)
+            return head != docs, 'why'
+        found = st.deploy_problems(tip, version, now, fake_git, decide)
+        self.assertEqual(len(found), 1)
+        # Due since the code commit (2 h), not the older documentation commit (5 h).
+        self.assertTrue(found[0].startswith(f'deploy: main has needed a deploy for 2.0 h, since {code[:12]}'), found[0])
+        self.assertEqual(st.deploy_problems(tip, version, now - 3600, fake_git, decide), [])   # due 1 h: a run may be on
+        self.assertEqual(st.deploy_problems(tip, version, now, fake_git, lambda h, b, s: (False, 'x')), [])
+        self.assertEqual(st.deploy_problems(tip, {'error': 'URLError'}, now, fake_git, decide), [])   # the site's case
+        off = st.deploy_problems(tip, version, now, lambda *a: fake_git(*a, ancestor=1), decide)
+        self.assertIn('not an ancestor', off[0])
+        seen = []
+        st.deploy_problems(tip, {'commit': live, 'store': {'status': 'failed'}}, now, fake_git,
+                           lambda h, b, s: seen.append(s) or (False, 'x'))
+        self.assertEqual(seen, [False])   # the store not live: published content needs a deploy too
+
     def test_the_warehouse_behind_the_site(self):
         st, now = self.st, 1_000_000
         ptr = {'git_commit': 'a' * 40, 'content_state': 'c' * 64, 'state_version': 3, 'published_at': now - 7200,
