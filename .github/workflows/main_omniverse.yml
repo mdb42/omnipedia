@@ -340,11 +340,49 @@ jobs:
         if: steps.newest.outputs.deploy == 'yes'
         run: rm -rf tools .git
 
+      # Azure-side failures (Oryx creating the virtual environment, OneDeploy not reading the runtime; #7, #9, #14 in
+      # December 2026) each succeeded on a plain rerun, so the deploy is retried once after a minute (pipeline
+      # redesign, change 4; docs/design/pipeline.md). A failure partway can leave App Service's default page, so the
+      # probe below checks the site itself either way.
       - name: Deploy to Azure Web App
         if: steps.newest.outputs.deploy == 'yes'
         uses: azure/webapps-deploy@v3
         id: deploy-to-webapp
+        continue-on-error: true
         with:
           app-name: 'Omniverse'
           slot-name: 'Production'
           publish-profile: ${{ secrets.AZURE_PUBLISH_PROFILE }}
+
+      - name: Wait a minute before the retry
+        if: steps.newest.outputs.deploy == 'yes' && steps.deploy-to-webapp.outcome == 'failure'
+        run: |
+          echo "::warning::the deploy failed on the Azure side; retrying once"
+          sleep 60
+
+      - name: Deploy to Azure Web App (retry)
+        if: steps.newest.outputs.deploy == 'yes' && steps.deploy-to-webapp.outcome == 'failure'
+        uses: azure/webapps-deploy@v3
+        id: deploy-retry
+        with:
+          app-name: 'Omniverse'
+          slot-name: 'Production'
+          publish-profile: ${{ secrets.AZURE_PUBLISH_PROFILE }}
+
+      # The site itself: /api/version reports this commit, and the home page and one page answer 200, within 15
+      # minutes (startup loads the shipped generation in seconds; a refused one rebuilds in the background and
+      # answers 503 meanwhile). Fails the job, and so emails the owner, when the site does not come up.
+      - name: Probe the live site (this commit, the home page and one page)
+        if: steps.newest.outputs.deploy == 'yes'
+        run: |
+          site=https://omnipedia.tech
+          for i in $(seq 1 30); do
+            commit=$(curl -s --max-time 20 "$site/api/version" | python3 -c "import json,sys; print(json.load(sys.stdin).get('commit',''))" 2>/dev/null || true)
+            home=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/")
+            page=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/library/pagerank")
+            echo "probe $i: commit ${commit:0:12}, / $home, /library/pagerank $page"
+            if [ "$commit" = "${{ github.sha }}" ] && [ "$home" = "200" ] && [ "$page" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::the site did not come up on ${{ github.sha }} within 15 minutes of the deploy"
+          exit 1
