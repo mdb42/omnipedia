@@ -311,7 +311,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - `tools/sources/` — the external data the experiment scripts fetch: `sources.tsv` (URL, scripts, licence, what
     was last seen) and `monitor.py`, run weekly by `.github/workflows/sources.yml` (HEAD requests only; one issue per
     host, "Sources: <host>"). After a reviewed change, `monitor.py --update` and commit the list; add a new source's
-    URL to it. Tests: `tools/sources/test_monitor.py`. Copies of sources wait on the owner (pipeline decision 3).
+    URL to it. `copies.py` keeps private copies of the sources classed copy OK or private only (owner, decision 3,
+    2026-12-29) in the private container `sources` (`objects/<sha256>`, never overwritten, read back after upload;
+    record `copies.tsv`, committed); after a reviewed change, run it again and commit the record. Tests:
+    `tools/sources/test_monitor.py`, `test_copies.py`.
   - `tools/vllm/` — a vLLM server in WSL (Ubuntu, `~/venvs/vllm`) for generation-only experiments, with pinned
     models (`models.json`); `run.py` starts it from Windows under the shared GPU lock. Clients use `127.0.0.1`,
     not `localhost`. Experiments needing probabilities or exact timing keep transformers. See its README.
