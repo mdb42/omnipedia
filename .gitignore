@@ -47,3 +47,5 @@ app/content/.dense/
 # The shipped generation (app/builder.py, app/startup.py) and what failed or crashed runs leave beside it
 app/content/.generation
 app/content/.generation.*
+# the publishing job's snapshot cache (tools/storage/publish.py --cache)
+.publish-cache/

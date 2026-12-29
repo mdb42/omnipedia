@@ -138,10 +138,18 @@ class HttpStore:
         url = f'{self.base}/{urllib.parse.quote(name)}'
         return f'{url}?{self.query}' if self.query else url
 
+    READ_RETRIES = (2, 5)   # seconds before each retry of a read whose connection failed
+
     def _request(self, method, name, data=None, headers=None):
         """(status, body, etag). Never lets an exception carry the URL (it may hold the SAS): transport errors are
-        re-raised as OSError naming only the method, the blob and the kind of error."""
-        for attempt in (0, 1):
+        re-raised as OSError naming only the method, the blob and the kind of error.
+
+        A read (GET, HEAD) whose connection fails is tried again, twice: one dropped connection stopped a publication
+        (2026-12-29, pipeline redesign change 5). A write is not: a conditional PUT whose answer was lost would come
+        back as a conflict on the retry, which its caller would read as another writer."""
+        retries = list(self.READ_RETRIES) if method in ('GET', 'HEAD') else []
+        attempt = 0
+        while True:
             try:
                 auth = self._auth()
             except Exception as e:   # noqa: BLE001 - the token endpoint's URL is not secret, but keep messages flat
@@ -154,9 +162,13 @@ class HttpStore:
             except urllib.error.HTTPError as e:
                 if e.code == 401 and not self.query and attempt == 0:
                     self._token = None   # revoked or skewed: fetch a fresh token once
+                    attempt += 1
                     continue
                 return e.code, None, None
             except (urllib.error.URLError, http.client.HTTPException, ValueError, OSError) as e:
+                if retries and not isinstance(e, ValueError):
+                    time.sleep(retries.pop(0))
+                    continue
                 raise OSError(f'blob {method} {name}: {type(e).__name__}') from None
 
     def get(self, name):

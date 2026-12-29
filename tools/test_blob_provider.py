@@ -667,6 +667,52 @@ class FakeAzure(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
 
+class Retries(unittest.TestCase):
+    def test_reads_retry_and_writes_do_not(self):
+        """A read whose connection fails is tried twice more (one dropped connection stopped a publication,
+        2026-12-29); a write is not, since a conditional PUT whose answer was lost would return as a conflict."""
+        import urllib.error
+        from unittest import mock
+        store = BP.HttpStore(sas_url='https://h/store?sig=secret')
+        calls, sleeps = [], []
+
+        class Answer:
+            status = 200
+            headers = {'ETag': '"e"'}
+
+            def read(self):
+                return b'ok'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def flaky(failures):
+            def urlopen(req, timeout):
+                calls.append(req.get_method())
+                if len(calls) <= failures:
+                    raise urllib.error.URLError('dropped')
+                return Answer()
+            return urlopen
+        with mock.patch.object(BP.time, 'sleep', sleeps.append):
+            with mock.patch.object(BP.urllib.request, 'urlopen', flaky(2)):
+                self.assertEqual(store.get('current.json'), (b'ok', '"e"'))
+            self.assertEqual((calls, sleeps), (['GET'] * 3, [2, 5]))
+            calls.clear()
+            with mock.patch.object(BP.urllib.request, 'urlopen', flaky(3)):
+                with self.assertRaises(OSError) as e:
+                    store.get('current.json')
+            self.assertEqual(len(calls), 3)
+            self.assertNotIn('secret', str(e.exception))
+            calls.clear()
+            with mock.patch.object(BP.urllib.request, 'urlopen', flaky(1)):
+                with self.assertRaises(OSError):
+                    store._request('PUT', 'objects/x', data=b'x')
+            self.assertEqual(calls, ['PUT'])
+
+
 class Http(unittest.TestCase):
     def setUp(self):
         FakeAzure.blobs = {}
@@ -700,6 +746,7 @@ class Http(unittest.TestCase):
         port = closed.server_port
         closed.server_close()
         gone = BP.HttpStore(sas_url=f'http://127.0.0.1:{port}/store?sig=secret', timeout=5)
+        gone.READ_RETRIES = (0, 0)   # retried, then raised (test_reads_retry_and_writes_do_not)
         with self.assertRaises(OSError) as e:
             gone.get('current.json')
         self.assertNotIn('secret', str(e.exception) + repr(e.exception.__cause__) + repr(e.exception.__context__))

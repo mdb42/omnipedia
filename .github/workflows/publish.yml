@@ -42,6 +42,17 @@ jobs:
         continue-on-error: true
         run: pip install -r requirements.txt
 
+      # The warehouse snapshot's render cache and page histories from the last run (pipeline redesign, change 5):
+      # tools/db/load.py reuses a page's history when no commit since the cached one touched it, and a rendered page
+      # when its source and links are unchanged. Only saves time: a missing or stale cache gives the same snapshot.
+      # Saved under this run's id and restored from the newest; only runs on main write it.
+      - name: Restore the snapshot cache
+        uses: actions/cache@v4
+        with:
+          path: .publish-cache
+          key: publish-cache-${{ github.run_id }}
+          restore-keys: publish-cache-
+
       # Skipped until the container's SAS is stored as the STORE_SAS_URL secret.
       - name: Publish
         env:
@@ -50,7 +61,7 @@ jobs:
         run: |
           if [ -z "$STORE_SAS_URL" ]; then echo "no STORE_SAS_URL secret: nothing to publish to"; exit 0; fi
           set +e
-          python tools/storage/publish.py 2> publish.err
+          python tools/storage/publish.py --cache .publish-cache 2> publish.err
           code=$?
           set -e
           cat publish.err

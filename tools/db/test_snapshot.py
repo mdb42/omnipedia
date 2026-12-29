@@ -422,6 +422,86 @@ class MergeHistory(unittest.TestCase):
         self.assertEqual(len(beta), 1)
 
 
+class HistoryCache(unittest.TestCase):
+    """The publishing job's cache (load.py --cache, pipeline redesign change 5): a parse that reuses histories cached at
+    an earlier commit gives exactly the rows of a parse without a cache, across a merge that combines both sides, a
+    merge that takes one side, a move to another directory (a rename the history follows) and an untouched page; a
+    cache from a commit that is not an ancestor, or of another parser version, is not used."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = r = T.base_repo()
+        cls.base = r.git('rev-parse', 'HEAD').decode().strip()
+        day = load.dt.date.today() + load.dt.timedelta(1)
+        stamp = lambda n: {'GIT_AUTHOR_DATE': f'{day + load.dt.timedelta(n)}T12:00:00',   # noqa: E731
+                           'GIT_COMMITTER_DATE': f'{day + load.dt.timedelta(n)}T12:00:00'}
+        lines = T.ALPHA.split('\n')
+        r.git('checkout', '-q', '-b', 'topic')
+        r.write('alpha', '\n'.join(['Alpha, edited on the branch, links to [[beta]].'] + lines[1:]),
+                summary='First.', tags='x, Y, y', parent='topic-page')
+        r.commit('Edit alpha on the branch', date=day)
+        r.git('checkout', '-q', 'main')
+        r.write('alpha', '\n'.join(lines[:-2] + ['Back to [[topic-page|the topic page]].', '']),
+                summary='First.', tags='x, Y, y', parent='topic-page')
+        r.commit('Edit alpha on main', date=day + load.dt.timedelta(1))
+        r.git('checkout', '-q', 'topic')
+        r.git('merge', '-q', '--no-ff', 'main', '-m', 'Merge main into topic', env=stamp(2))
+        r.git('checkout', '-q', 'main')
+        r.git('merge', '-q', '--no-ff', 'topic', '-m', 'Merge pull request from topic', env=stamp(3))
+        r.move('beta', 'beta', section='library', new_section='wiki')
+        r.commit('Move beta to the wiki directory', date=day + load.dt.timedelta(4))
+        cls.head = r.git('rev-parse', 'HEAD').decode().strip()
+        cls.plain = load.parse(r.root, cls.head)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.repo.close()
+
+    def cached(self, base, head=None):
+        with tempfile.TemporaryDirectory() as d:
+            with contextlib.redirect_stdout(io.StringIO()):
+                load.parse(self.repo.root, base, cache=d)            # the cache, made at the base
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    src = load.parse(self.repo.root, head or self.head, cache=d)
+            return src, out.getvalue()
+
+    def test_a_parse_from_the_cache_equals_one_without(self):
+        src, said = self.cached(self.base)
+        self.assertEqual(src, self.plain)
+        self.assertRegex(said, r'history: [1-9]\d* pages from the cache, [1-9]\d* read from git')   # some of each
+        moved = next(p for p in src['pages'] if p['slug'] == 'beta')
+        self.assertEqual(moved['path'], 'app/content/wiki/beta.md')
+
+    def test_a_cache_at_the_same_commit_reads_nothing_from_git(self):
+        src, said = self.cached(self.head)
+        self.assertEqual(src, self.plain)
+        self.assertIn(' 0 read from git', said)
+
+    def test_a_cache_that_is_not_an_ancestor_is_not_used(self):
+        topic = self.repo.git('rev-parse', 'topic').decode().strip()
+        r = self.repo
+        r.git('checkout', '-q', '-b', 'elsewhere', self.base)
+        r.write('gamma-side', 'A page only on this branch.', summary='Side.', tags='x', parent='topic-page')
+        side = r.commit('A side page')
+        r.git('checkout', '-q', 'main')
+        self.assertNotEqual(side, topic)
+        src, said = self.cached(side)
+        self.assertEqual(src, self.plain)
+        self.assertIn('history cache: not used', said)
+        self.assertIn(' 0 pages from the cache', said)
+
+    def test_a_cache_of_another_parser_version_is_not_used(self):
+        with tempfile.TemporaryDirectory() as d:
+            with contextlib.redirect_stdout(io.StringIO()):
+                load.parse(self.repo.root, self.head, cache=d)
+            with mock.patch.object(load, 'parser_version', return_value='another'):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    load.page_histories(self.repo.root, self.head, self.plain['pages'], d)
+        self.assertIn(' 0 pages from the cache', out.getvalue())
+
+
 class BuiltSnapshot(unittest.TestCase):
     """The snapshot the CI build (and the deploy) wrote with `load.py --snapshot`."""
 
