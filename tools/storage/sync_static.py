@@ -2,14 +2,19 @@
 
     .venv\\Scripts\\python.exe tools\\storage\\sync_static.py            # upload new and changed files
     .venv\\Scripts\\python.exe tools\\storage\\sync_static.py --dry-run  # list what would be uploaded
-    .venv\\Scripts\\python.exe tools\\storage\\sync_static.py --force    # upload every file again
+    .venv\\Scripts\\python.exe tools\\storage\\sync_static.py --force    # check every file's blob again
 
 Every file under app/static/wiki/ (SVG figures in <slug>/, demo scripts in demos/, any images) goes to
-the public `images` container at its path below app/static (`wiki/<slug>/<name>.svg`), with its
-Content-Type and `Cache-Control: public, max-age=31536000, immutable`. Each upload is checked by a
-public HTTPS GET of the blob URL (status 200 and the same bytes). The SHA-256 of each uploaded file is
-written to app/static/wiki/blob-manifest.json, which is committed: the site serves a file from blob only
-while the manifest's hash matches the local file (app/static_media.py). Unchanged files are skipped.
+the public `images` container at a path that names its hash, `wiki/<slug>/<first 16 hex>/<name>`
+(`blob_name` in app/static_media.py; manifest format 2), with its Content-Type and
+`Cache-Control: public, max-age=31536000, immutable`. A blob is written once and never overwritten: a sync before a
+pull request adds blobs beside the live ones and changes nothing the live site shows (fix 2 of the review of
+2026-12-29, docs/design/pipeline.md). A blob that already exists is kept if it holds the same bytes, and a failure if
+not. Every file to record is checked by a public HTTPS GET of its blob URL (status 200 and the same bytes) before the
+manifest names it. The SHA-256 of each is written to app/static/wiki/blob-manifest.json, which is committed: the site
+serves a file from blob only while the manifest's hash matches the local file. Files already in the manifest with
+their current hash are skipped. Format 1's blobs (`wiki/<slug>/<name>`) are never touched; cached and older pages
+still use them.
 
 The storage account is reached through APPSETTING_STORAGE_SAS_URL (tools/db/common.py); it is never
 printed.
@@ -24,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from app.static_media import (  # noqa: E402
-    DEFAULT_BASE_URL, MANIFEST, STATIC_DIR, file_sha256, load_manifest, media_bytes)
+    DEFAULT_BASE_URL, MANIFEST, MANIFEST_FORMAT, STATIC_DIR, blob_name, file_sha256, load_manifest, media_bytes)
 
 CONTAINER = 'images'
 WIKI_DIR = STATIC_DIR / 'wiki'
@@ -56,34 +61,40 @@ def local_files():
 
 def write_manifest(files):
     data = {
-        'about': 'Written by tools/storage/sync_static.py: SHA-256 of each file uploaded to blob storage. '
-                 'A path is served from blob only while its local file has this hash.',
+        'about': 'Written by tools/storage/sync_static.py: SHA-256 of each file uploaded to blob storage, at '
+                 'wiki/<slug>/<first 16 hex of the hash>/<name> (written once, never overwritten). A path is served '
+                 'from blob only while its local file has this hash.',
+        'format': MANIFEST_FORMAT,
         'base_url': DEFAULT_BASE_URL,
-        'files': dict(sorted(files.items())),
+        'objects': dict(sorted(files.items())),
     }
     MANIFEST.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 def upload_and_verify(container, http, path, file, digest):
+    from azure.core.exceptions import ResourceExistsError
     from azure.storage.blob import ContentSettings
     body = media_bytes(file)  # text with LF line ends, as in the repository and on the server
+    name = blob_name(path, digest)
     settings = ContentSettings(content_type=CONTENT_TYPES[file.suffix.lower()], cache_control=CACHE_CONTROL)
     try:
-        container.upload_blob(path, body, overwrite=True, content_settings=settings)
+        container.upload_blob(name, body, overwrite=False, content_settings=settings)
+    except ResourceExistsError:
+        pass   # written before (an earlier sync, another branch): kept if it holds the same bytes, checked below
     except Exception as e:  # the SDK's messages are not printed, in case one carries the SAS
         return f'upload failed ({type(e).__name__}, status {getattr(e, "status_code", "?")})'
-    r = http.get(f'{DEFAULT_BASE_URL}{path}?v={digest[:12]}', timeout=30)
+    r = http.get(DEFAULT_BASE_URL + name, timeout=30)
     if r.status_code != 200:
         return f'public GET returned {r.status_code}'
     if r.content != body:
-        return 'public GET returned different bytes'
+        return f'the blob {name} holds different bytes (never overwritten; resolve by hand)'
     return None
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--dry-run', action='store_true', help='list what would be uploaded; change nothing')
-    ap.add_argument('--force', action='store_true', help='upload every file, changed or not')
+    ap.add_argument('--force', action='store_true', help="check every file's blob again (never overwrites)")
     args = ap.parse_args()
 
     files = local_files()

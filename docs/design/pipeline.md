@@ -1,7 +1,7 @@
 # The pipeline redesign
 
 Draft 2, 2026-12-29: changes 1-4 shipped (#16-#20, merged 2026-12-29); the owner's decisions recorded (below); the
-fixes from Claude Opus 5.6's review of draft 1 (2026-12-29) added, fix 1 shipped with this draft (#21), fix 3 after it. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
+fixes from Claude Opus 5.6's review of draft 1 (2026-12-29) added, fix 1 shipped with this draft (#21), fix 3 (#22) and fix 2 after it. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
 redesign the pipeline). Covers the GitHub Actions workflows (`.github/workflows/`), the deploy decision
 (`tools/deploy_needed.py`), and one new pipeline component, source monitoring, which the owner held for this design
 (2026-12-27).
@@ -201,9 +201,15 @@ confirmed in the code before it was taken up. In order:
 2. **Synced figures change the live page before review.** `sync_static.py` overwrites `wiki/<slug>/<name>` in place,
    before the pull request, with a year of `immutable` caching; the `?v=<hash>` query selects no version. So the live
    page can show a new figure beside the old text, even for a pull request never merged; a rollback gets the new bytes;
-   and caches can hold new bytes under an old hash's URL. Older than this redesign, but change 2 leans on it. **Next:**
-   put the hash in the blob path and never overwrite; copy the existing files to their new paths before the URLs
-   switch, and keep the old paths while cached or older pages may use them.
+   and caches can hold new bytes under an old hash's URL. Older than this redesign, but change 2 leans on it.
+   **Fixed:** a blob's path names its hash (`wiki/<slug>/<first 16 hex>/<name>`, `blob_name` in `app/static_media.py`),
+   and the sync writes each blob once (`overwrite=False`), keeps an existing one only if it holds the same bytes, and
+   checks every blob by a public GET before the manifest names it, which also closes the missing-blob gap of change 2.
+   The manifest moved to format 2, its entries under a new key (`objects`), so code that knows only format 1 (the site
+   until the deploy, a build of an older publication) reads it as empty and serves `/static`, never a wrong blob, and
+   `COMPATIBILITY` needs no raise; format 1 manifests read as empty in the new code, and their figures deploy
+   (`tools/deploy_needed.py`). The 773 existing files were copied to their new paths, and checked again with
+   `--force`, before the pull request; the old paths are left in place for cached and older pages.
 3. **A push can cancel a deploy partway through.** The workflow's concurrency group cancels in-progress runs of main
    too, deploy job included, and a failure partway through Oryx can leave no site. **Fixed:** only pull request runs
    cancel older ones (each run of main has its own group, keyed by run id); the deploy job has its own group

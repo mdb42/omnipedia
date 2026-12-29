@@ -1,7 +1,8 @@
 {
- "about": "Written by tools/storage/sync_static.py: SHA-256 of each file uploaded to blob storage. A path is served from blob only while its local file has this hash.",
+ "about": "Written by tools/storage/sync_static.py: SHA-256 of each file uploaded to blob storage, at wiki/<slug>/<first 16 hex of the hash>/<name> (written once, never overwritten). A path is served from blob only while its local file has this hash.",
+ "format": 2,
  "base_url": "https://omnipediastorage0.blob.core.windows.net/images/",
- "files": {
+ "objects": {
   "wiki/activation-functions/curves.svg": "98eddef884933589b7ffc7a5834f469e6d79451fd9ed8e4b94d016005de23d5b",
   "wiki/activation-functions/deep-training.svg": "536f4fe1d153b97427a18e0e6517a27fa2df2e67b3f30d16e0385721dadd3559",
   "wiki/activation-functions/gradient-norms.svg": "3cc37e5d59fee8b399683cdfcd99a6571dbd29063134c022ae5b4875bbbcca30",

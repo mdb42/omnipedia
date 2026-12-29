@@ -58,7 +58,7 @@ def edited_copy(directory, slug_marker):
     slug = Path(page).stem
     files[page] = files[page] + f'\n\n{slug_marker}\n\n{{{{figure: {FIGURE} | A figure from the store}}}}\n'.encode()
     blob = json.loads(files['app/static/wiki/blob-manifest.json'])
-    blob['files'][f'wiki/{slug}/{FIGURE}'] = FIGURE_HASH
+    blob['objects'][f'wiki/{slug}/{FIGURE}'] = FIGURE_HASH
     files['app/static/wiki/blob-manifest.json'] = json.dumps(blob).encode()
     files['app/content/.asset-hashes.json'] = json.dumps({f'wiki/{slug}/{FIGURE}': FIGURE_HASH}).encode()
     for path, data in files.items():
@@ -595,7 +595,7 @@ r = c.get('/library/{slug}')
 v = c.get('/api/version').get_json()
 html = r.get_data(as_text=True)
 print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in html,
-      'figure': 'blob.core.windows.net/images/wiki/{slug}/{FIGURE}?v={FIGURE_HASH[:12]}' in html,
+      'figure': 'blob.core.windows.net/images/wiki/{slug}/{FIGURE_HASH[:16]}/{FIGURE}' in html,
       'status': r.status_code, 'content_state': v['content_state'], 'store': v['store']['status']}}))
 '''
         r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=str(ROOT), env=env,
