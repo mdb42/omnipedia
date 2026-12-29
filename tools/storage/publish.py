@@ -19,6 +19,7 @@ in STORE_SAS_URL (never printed). --store-dir publishes to a local directory ins
    a newer run already published (exit 0); one that is not an ancestor means history was rewritten (exit 3).
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -231,6 +232,11 @@ def main(argv=None):
             print(f'publish: refused: {line}', file=sys.stderr)
         return 4
     files = BP.tree_files(REPO)
+    # The committed hashes of the figures and demos, so a build of this tree chooses blob or /static without the files
+    # (app/static_media.py, use_tree; pipeline redesign, change 2).
+    from app import static_media
+    files[REPO.asset_hashes.relative_to(ROOT).as_posix()] = json.dumps(
+        static_media.asset_hashes(), sort_keys=True, separators=(',', ':')).encode('utf-8')
     if record != (0, frozenset()):
         files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
     # The pages as uploaded, read once: the manifest's hashes must be theirs, and the suppression checks use them.

@@ -298,6 +298,8 @@ def build(out, cache=None, commit=None, guard=None, root=None):
     timings = {'manifest_s': round(time.perf_counter() - t0, 2)}
     try:
         t = time.perf_counter()
+        from app import static_media
+        static_media.use_tree(tree)   # a published tree's figures (pipeline redesign, change 2)
         wiki = Wiki(cache=reusable(cache, identity), sections=tree.sections)
         reused = wiki.cache_hits
         render_cache.write_pages(wiki, tmp / RENDER)

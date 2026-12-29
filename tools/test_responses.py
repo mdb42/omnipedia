@@ -226,13 +226,36 @@ class DeployNeeded(unittest.TestCase):
                    'app/content/.mechanical-commits']
         self.assertEqual(deploy_needed.needs_deploy(content, store_live=True), [])
         self.assertEqual(deploy_needed.needs_deploy(content), content)
-        for deployed in ('app/content/COMPATIBILITY', 'app/static/wiki/a/fig.svg', 'app/routes.py',
-                         'app/content/wiki/sub/x.md'):
+        for deployed in ('app/content/COMPATIBILITY', 'app/routes.py', 'app/content/wiki/sub/x.md'):
             self.assertEqual(deploy_needed.needs_deploy([deployed], store_live=True), [deployed])
         with unittest.mock.patch.object(deploy_needed, '_git') as git:
             git.return_value = unittest.mock.Mock(returncode=0, stdout='app/content/wiki/a.md\ndocs/x.md\n')
             self.assertFalse(deploy_needed.decide('a' * 40, 'b' * 40, store_live=True)[0])
             self.assertTrue(deploy_needed.decide('a' * 40, 'b' * 40, store_live=False)[0])
+
+    def test_synced_figures_skip_the_deploy_only_while_the_store_is_live(self):
+        import hashlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            wiki = root / 'app' / 'static' / 'wiki'
+            (wiki / 'a').mkdir(parents=True)
+            (wiki / 'a' / 'synced.svg').write_bytes(b'<svg>\r\n1</svg>')     # CRLF hashed as LF
+            (wiki / 'a' / 'unsynced.svg').write_bytes(b'<svg>2</svg>')
+            (wiki / 'a' / 'raster.png').write_bytes(b'\x89PNG\r\n')           # binary: hashed as is
+            (wiki / 'blob-manifest.json').write_text(json.dumps({'files': {
+                'wiki/a/synced.svg': hashlib.sha256(b'<svg>\n1</svg>').hexdigest(),
+                'wiki/a/unsynced.svg': hashlib.sha256(b'<svg>old</svg>').hexdigest(),
+                'wiki/a/raster.png': hashlib.sha256(b'\x89PNG\r\n').hexdigest()}}))
+            from app.static_media import file_sha256
+            self.assertEqual(deploy_needed.asset_sha256(wiki / 'a' / 'synced.svg'), file_sha256(wiki / 'a' / 'synced.svg'))
+            changed = ['app/static/wiki/a/synced.svg', 'app/static/wiki/a/raster.png', 'app/static/wiki/a/removed.svg',
+                       'app/static/wiki/blob-manifest.json', 'app/static/wiki/a/unsynced.svg']
+            self.assertEqual(deploy_needed.needs_deploy(changed, store_live=True, root=root),
+                             ['app/static/wiki/a/unsynced.svg'])
+            self.assertEqual(deploy_needed.needs_deploy(changed, store_live=False, root=root), changed)
+            self.assertEqual(deploy_needed.needs_deploy(['app/static/artifacts/p.html'], store_live=True, root=root),
+                             ['app/static/artifacts/p.html'])   # only wiki/ is synced
 
     def test_decisions(self):
         head = deploy_needed._git('rev-parse', 'HEAD').stdout.strip()

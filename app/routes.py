@@ -117,6 +117,9 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         cache = None if cache is render_cache.DEFAULT else cache
         search_cache = None if search_cache == render_cache.SEARCH_CACHE_PATH else search_cache
         parse_cache = None
+    if not test:   # a published tree's figures, as its builder chose them (app/static_media.py, use_tree)
+        from app import static_media
+        static_media.use_tree(tree)
     wiki = Wiki(content_dir, cache=cache, sections=None if test or tree == REPO else tree.sections)
     search_index = SearchIndex(wiki.all(), cache=search_cache if content_dir is None else None)
     index_json = search_index.export_json()

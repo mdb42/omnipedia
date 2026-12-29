@@ -519,7 +519,13 @@ class FromTheRepository(unittest.TestCase):
                                   capture_output=True, cwd=str(ROOT), check=True).stdout
             self.assertEqual(digest, hashlib.sha256(blob.replace(b'\r\n', b'\n')).hexdigest(), slug)
         self.assertEqual(self.ptr['content_state'], M.content_state(repo_manifest()))
-        self.assertEqual(len(self.pub['files']), len(BP.tree_files(REPO)))
+        # The tree's files, and the committed hashes of the figures and demos the publisher adds (pipeline redesign,
+        # change 2): a build of the published tree chooses blob or /static by them (app/static_media.py, use_tree).
+        self.assertIn('app/static/wiki/blob-manifest.json', self.pub['files'])
+        hashes = self.store.get(f"objects/{self.pub['files']['app/content/.asset-hashes.json']}")[0]
+        from app.static_media import asset_hashes
+        self.assertEqual(json.loads(hashes), asset_hashes())
+        self.assertEqual(len(self.pub['files']), len(BP.tree_files(REPO)) + 1)
 
     def test_a_materialized_tree_uses_its_published_manifest_and_checks_it(self):
         man = M.for_tree(self.tree)

@@ -421,7 +421,8 @@ def tree_files(tree, extra=()):
     root = Path(tree.root)
     paths = [p for d in tree.sections.values() for p in sorted(Path(d).glob('*.md'))]
     paths += [tree.page_lock, tree.overrides, tree.ids_lock, tree.enrichment, tree.suppression, tree.predecessors,
-              tree.compatibility, tree.lastmod, tree.revisions, tree.mechanical, tree.ledger, tree.registry, *extra]
+              tree.compatibility, tree.lastmod, tree.revisions, tree.mechanical, tree.ledger, tree.registry,
+              tree.blob_manifest, tree.asset_hashes, *extra]
     out = {}
     for p in paths:
         p = Path(p)
