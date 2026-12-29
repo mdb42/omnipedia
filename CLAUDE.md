@@ -59,7 +59,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     Figures and demos are served from the public blob container `images` (`app/static_media.py`):
     after adding or changing any, run `.venv/Scripts/python.exe tools/storage/sync_static.py` and
     commit `app/static/wiki/blob-manifest.json`. A file is served from blob only while the manifest
-    holds its current hash; until then it falls back to `/static`. `STATIC_MEDIA_BASE_URL=` (empty)
+    holds its current hash; until then it falls back to `/static`. The manifest is published with the content, with
+    the committed hashes of the files (`app/content/.asset-hashes.json`, written by the publisher), so a figure synced
+    before its pull request reaches the site through the store without a deploy; an unsynced one deploys
+    (`app/static_media.py`, `use_tree`; `tools/deploy_needed.py`). `STATIC_MEDIA_BASE_URL=` (empty)
     serves everything locally.
   - Structure: a collection (`type: topic`, no `parent:`) holds units (`type: topic` pages with `parent:` naming it)
     or pages; each topic page is an overview plus a curated list of `[[links]]` in reading order (planned pages are

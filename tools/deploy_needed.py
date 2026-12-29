@@ -22,16 +22,24 @@ Published content (content store step 4): once the live site reports that it rec
 commit being decided, since publishing takes about 10 minutes and the build job 20), a change to content alone (pages, the page lock, the bibliography's
 files, the suppression record, the list of mechanical commits, the ledger and registry) need not deploy: the publishing job
 (.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
-COMPATIBILITY still deploy. On (SKIP_PUBLISHED_CONTENT) since the publishing test of 2026-12-17 (IR unit 9, #366: the
+COMPATIBILITY still deploy.
+
+Figures and demos (pipeline redesign, change 2): the blob manifest is published with the content, with the committed
+hashes of every file under app/static/wiki/, and a build of a published tree serves a file from blob when the manifest
+holds its committed hash (app/static_media.py, use_tree). So while the store is live, a changed figure or demo needs no
+deploy when the manifest at this commit lists it with its hash (synced before the pull request, as the style guide
+asks), nor when it was removed; one not synced still deploys, so that /static has it. On (SKIP_PUBLISHED_CONTENT) since the publishing test of 2026-12-17 (IR unit 9, #366: the
 store served the new pages 23 minutes after the merge, before the fallback deploy landed), after step 4 part 2 loaded
 the warehouse per publication and the staleness check began alerting when publication stops. A manual run of the
 workflow still deploys.
 """
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import urllib.request
+from pathlib import Path
 
 SKIP_PUBLISHED_CONTENT = True    # on since the publishing test (2026-12-17, #366)
 IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
@@ -43,12 +51,41 @@ STORE_LIVE = ('current', 'building')   # the site reconciles with the store (app
 _PUBLISHED = re.compile(r'^(app/content/(wiki|library)/[^/]+\.md|app/content/pages\.lock\.json'
                         r'|app/content/bibliography/(ids\.lock|overrides|enrichment)\.json'
                         r'|app/content/suppressed\.json|app/content/\.mechanical-commits'
+                        r'|app/static/wiki/blob-manifest\.json'
                         r'|docs/review-ledger\.tsv|docs/review-passes\.tsv)$')
+ROOT = Path(__file__).resolve().parents[1]
+_ASSET = re.compile(r'^app/static/(wiki/.+)$')
+_TEXT = {'.svg', '.js', '.json', '.css', '.html', '.txt'}   # hashed with LF line ends (app/static_media.py, TEXT_SUFFIXES)
 
 
-def needs_deploy(changed, store_live=False):
+def asset_sha256(path):
+    data = Path(path).read_bytes()
+    return hashlib.sha256(data.replace(b'\r\n', b'\n') if Path(path).suffix.lower() in _TEXT else data).hexdigest()
+
+
+def synced_asset(f, root=ROOT, _manifest={}):
+    """Whether a changed file under app/static/wiki/ reaches the site through the store: removed, or listed in the
+    blob manifest at this commit with its hash."""
+    m = _ASSET.match(f)
+    if not m:
+        return False
+    file = Path(root) / f
+    if not file.exists():
+        return True
+    if root not in _manifest:
+        try:
+            _manifest[root] = json.loads((Path(root) / 'app/static/wiki/blob-manifest.json').read_text(encoding='utf-8'))['files']
+        except (OSError, ValueError, KeyError):
+            _manifest[root] = {}
+    try:
+        return _manifest[root].get(m.group(1)) == asset_sha256(file)
+    except OSError:
+        return False
+
+
+def needs_deploy(changed, store_live=False, root=ROOT):
     """The changed files that make a deploy necessary (empty: none do)."""
-    return [f for f in changed if not (store_live and _PUBLISHED.match(f))
+    return [f for f in changed if not (store_live and (_PUBLISHED.match(f) or synced_asset(f, root)))
             and not _LOCAL.match(f) and (f in IMPORTED or not _DOCS.match(f))]
 
 
@@ -91,6 +128,8 @@ def decide(head, live, store_live=False):
     kinds = ['documentation']
     if store_live and any(_PUBLISHED.match(f) for f in changed):
         kinds.append('published content')
+    if store_live and any(_ASSET.match(f) and not _PUBLISHED.match(f) for f in changed):
+        kinds.append('synced figures')
     if any(_LOCAL.match(f) for f in changed):
         kinds.append('local tooling')
     what = kinds[0] if len(kinds) == 1 else ', '.join(kinds[:-1]) + ' and ' + kinds[-1]

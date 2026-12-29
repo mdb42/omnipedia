@@ -8,6 +8,13 @@ sync falls back to /static until the next one. Blob URLs carry `?v=<first 12 hex
 changed file gets a new URL past any cache.
 
 STATIC_MEDIA_BASE_URL overrides the base URL; set it empty to serve everything from /static.
+
+**Published figures** (pipeline redesign, change 2; docs/design/pipeline.md): the publisher puts the blob manifest and
+the hashes of every file under app/static/wiki/ at the published commit (`app/content/.asset-hashes.json`) into the
+content state. A build of a published tree (app/tree.py) chooses with those two files instead of the deployed manifest
+and local files (`use_tree`), by the same rule: blob only when the manifest's hash is the committed file's. So a figure
+synced before its pull request reaches the site through the store, without a deploy; one not synced falls back to
+/static, which then needs a deploy (tools/deploy_needed.py decides by the same rule).
 """
 import hashlib
 import json
@@ -35,6 +42,14 @@ def file_sha256(path):
     return hashlib.sha256(media_bytes(path)).hexdigest()
 
 
+def asset_hashes(static_dir=STATIC_DIR):
+    """{path below app/static: sha256} of every file under wiki/ but the blob manifest (published with the tree)."""
+    static_dir = Path(static_dir)
+    manifest = static_dir / MANIFEST.relative_to(STATIC_DIR)
+    return {f.relative_to(static_dir).as_posix(): file_sha256(f)
+            for f in sorted((static_dir / 'wiki').rglob('*')) if f.is_file() and f != manifest}
+
+
 def load_manifest(path=MANIFEST):
     try:
         return json.loads(Path(path).read_text(encoding='utf-8')).get('files', {})
@@ -52,8 +67,19 @@ class StaticMedia:
         self.static_dir = Path(static_dir)
         self.manifest = load_manifest() if manifest is None else manifest
         self._local = {}  # path -> local hash (None if missing), computed once per path
+        self._published = False   # hashes from a published tree only (use_published), never from local files
+
+    def use_published(self, manifest, hashes):
+        """Choose with a published tree's blob manifest and committed file hashes; local files are not read."""
+        self.manifest, self._local, self._published = dict(manifest), dict(hashes), True
+
+    def use_deployed(self):
+        """Choose with the deployed manifest and local files again (the default)."""
+        self.manifest, self._local, self._published = load_manifest(), {}, False
 
     def _local_hash(self, path):
+        if self._published:
+            return self._local.get(path)
         if path not in self._local:
             file = self.static_dir / path
             self._local[path] = file_sha256(file) if file.is_file() else None
@@ -61,7 +87,10 @@ class StaticMedia:
 
     def add_known_hashes(self, hashes):
         """Local hashes computed earlier ({path: sha256}, from the render cache, app/render_cache.py, which
-        passes only files whose size and modification time still match), so they need not be hashed again."""
+        passes only files whose size and modification time still match), so they need not be hashed again.
+        Ignored while a published tree's hashes are in use: the local files are not that tree's."""
+        if self._published:
+            return
         for path, sha in hashes.items():
             self._local.setdefault(path, sha)
 
@@ -80,3 +109,19 @@ class StaticMedia:
 
 
 media = StaticMedia()
+
+
+def use_tree(tree, m=None):
+    """Before rendering a tree's pages: a published tree (one with committed asset hashes) chooses with its own blob
+    manifest and hashes; any other tree with the deployed manifest and local files. Returns whether it is published."""
+    m = media if m is None else m
+    try:
+        hashes = json.loads(Path(tree.asset_hashes).read_text(encoding='utf-8'))
+        manifest = json.loads(Path(tree.blob_manifest).read_text(encoding='utf-8')).get('files', {})
+        if not (isinstance(hashes, dict) and isinstance(manifest, dict)):
+            raise ValueError('not a mapping')
+    except (OSError, ValueError, AttributeError):
+        m.use_deployed()
+        return False
+    m.use_published(manifest, hashes)
+    return True

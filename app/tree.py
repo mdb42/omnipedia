@@ -87,6 +87,17 @@ class Tree:
         return self.content / '.mechanical-commits'
 
     @property
+    def blob_manifest(self):
+        """Which figures and demos blob storage holds (app/static_media.py); committed, and published with the tree."""
+        return self.root / 'app' / 'static' / 'wiki' / 'blob-manifest.json'
+
+    @property
+    def asset_hashes(self):
+        """The hashes of the files under app/static/wiki/ at the published commit, written by the publisher (none in
+        a working tree, whose files are read instead; app/static_media.py, use_tree)."""
+        return self.content / '.asset-hashes.json'
+
+    @property
     def ledger(self):
         return self.root / 'docs' / 'review-ledger.tsv'
 

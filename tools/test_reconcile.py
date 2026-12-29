@@ -46,17 +46,27 @@ class FakeSite:
         self.suppression = FakeSuppression(suppression)
 
 
+FIGURE = 'store-only-figure.svg'   # in no deployed app/static: only the published manifest and hashes name it
+FIGURE_HASH = 'e' * 64
+
+
 def edited_copy(directory, slug_marker):
-    """This working tree's content in `directory`, one page edited; returns (files, manifest, slug)."""
+    """This working tree's content in `directory`, one page edited, with a figure that only the published blob manifest
+    and asset hashes know (pipeline redesign, change 2), as the publisher writes them; returns (files, manifest, slug)."""
     files = BP.tree_files(REPO)
     page = next(p for p in sorted(files) if p.startswith('app/content/library/') and p.endswith('.md'))
-    files[page] = files[page] + f'\n\n{slug_marker}\n'.encode()   # a paragraph at the end (CRLF or LF alike)
+    slug = Path(page).stem
+    files[page] = files[page] + f'\n\n{slug_marker}\n\n{{{{figure: {FIGURE} | A figure from the store}}}}\n'.encode()
+    blob = json.loads(files['app/static/wiki/blob-manifest.json'])
+    blob['files'][f'wiki/{slug}/{FIGURE}'] = FIGURE_HASH
+    files['app/static/wiki/blob-manifest.json'] = json.dumps(blob).encode()
+    files['app/content/.asset-hashes.json'] = json.dumps({f'wiki/{slug}/{FIGURE}': FIGURE_HASH}).encode()
     for path, data in files.items():
         out = Path(directory) / path
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
     man = M.build_manifest(directory, aliases=routes.SLUG_ALIASES)
-    return files, man, Path(page).stem
+    return files, man, slug
 
 
 class Once(unittest.TestCase):
@@ -564,6 +574,7 @@ class EndToEnd(unittest.TestCase):
         # STORE=off inherited from the caller would leave the site without a store, and the subprocess would wait
         # out its 900 s loop for a content state that never comes: every store variable is set here.
         env = {k: v for k, v in os.environ.items() if k not in STORE_ENV}
+        env.pop('STATIC_MEDIA_BASE_URL', None)   # the default: blob storage
         env = {**env, 'STORE_DIR': str(d / 'store'), 'WAREHOUSE_AUTOLOAD': '0',
                'APPSETTING_SQL_CONNECTION_STRING': '', 'SEARCH_HYBRID': '0', 'TMP': str(d), 'TEMP': str(d),
                'TMPDIR': str(d)}
@@ -582,7 +593,9 @@ while time.time() - t < 900 and (current().identities['content_state'] != '{ptr[
     time.sleep(1)
 r = c.get('/library/{slug}')
 v = c.get('/api/version').get_json()
-print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in r.get_data(as_text=True),
+html = r.get_data(as_text=True)
+print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in html,
+      'figure': 'blob.core.windows.net/images/wiki/{slug}/{FIGURE}?v={FIGURE_HASH[:12]}' in html,
       'status': r.status_code, 'content_state': v['content_state'], 'store': v['store']['status']}}))
 '''
         r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=str(ROOT), env=env,
@@ -590,8 +603,8 @@ print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in r.get_da
         line = [x for x in r.stdout.splitlines() if x.startswith('RESULT ')]
         self.assertTrue(line, r.stderr[-3000:])
         out = json.loads(line[-1][7:])
-        self.assertEqual(out, {'before': False, 'after': True, 'status': 200, 'content_state': ptr['content_state'],
-                               'store': 'current'}, r.stderr[-3000:])
+        self.assertEqual(out, {'before': False, 'after': True, 'figure': True, 'status': 200,
+                               'content_state': ptr['content_state'], 'store': 'current'}, r.stderr[-3000:])
 
 
 if __name__ == '__main__':

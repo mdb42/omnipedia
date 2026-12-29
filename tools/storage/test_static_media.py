@@ -91,7 +91,44 @@ def test_manifest():
             assert media.url(sample).startswith(media.base_url), media.url(sample)
 
 
+def test_published_tree():
+    """A published tree chooses with its own manifest and committed hashes, never the local files
+    (pipeline redesign, change 2); any other tree goes back to the deployed manifest."""
+    import json
+    from app.static_media import asset_hashes, use_tree
+    from app.tree import Tree
+    with tempfile.TemporaryDirectory() as tmp:
+        static = Path(tmp) / 'static'
+        (static / 'wiki' / 's').mkdir(parents=True)
+        (static / 'wiki' / 's' / 'old.svg').write_bytes(b'<svg>deployed</svg>')   # the deployed copy
+        (static / 'wiki' / 'blob-manifest.json').write_text('{}')
+        assert asset_hashes(static) == {'wiki/s/old.svg': hashlib.sha256(b'<svg>deployed</svg>').hexdigest()}
+        new_hash = hashlib.sha256(b'<svg>committed</svg>').hexdigest()
+        tree = Path(tmp) / 'tree'
+        (tree / 'app' / 'content').mkdir(parents=True)
+        (tree / 'app' / 'static' / 'wiki').mkdir(parents=True)
+        (tree / 'app' / 'static' / 'wiki' / 'blob-manifest.json').write_text(json.dumps({'files': {
+            'wiki/s/old.svg': new_hash,                   # changed and synced: blob, though the deployed copy differs
+            'wiki/s/new.svg': new_hash,                   # new and synced: blob, though /static lacks it
+            'wiki/s/stale.svg': new_hash}}))              # changed after the sync: /static (a deploy brings it)
+        (tree / 'app' / 'content' / '.asset-hashes.json').write_text(json.dumps({
+            'wiki/s/old.svg': new_hash, 'wiki/s/new.svg': new_hash,
+            'wiki/s/stale.svg': hashlib.sha256(b'other').hexdigest(), 'wiki/s/unsynced.svg': new_hash}))
+        base = 'https://example.blob.core.windows.net/images/'
+        m = StaticMedia(base, {}, static)
+        assert use_tree(Tree(tree), m) is True
+        m.add_known_hashes({'wiki/s/unsynced.svg': new_hash})   # local hashes are ignored for a published tree
+        assert m.url('wiki/s/old.svg') == f'{base}wiki/s/old.svg?v={new_hash[:12]}'
+        assert m.url('wiki/s/new.svg') == f'{base}wiki/s/new.svg?v={new_hash[:12]}'
+        assert m.url('wiki/s/stale.svg') == '/static/wiki/s/stale.svg'
+        assert m.url('wiki/s/unsynced.svg') == '/static/wiki/s/unsynced.svg'
+        assert use_tree(Tree(Path(tmp) / 'working-tree'), m) is False   # no committed hashes: the deployed manifest
+        assert m.manifest == load_manifest() and not m._published
+    print('published tree: ok')
+
+
 if __name__ == '__main__':
     test_url_choice()
+    test_published_tree()
     test_manifest()
     print('static media tests passed')
