@@ -195,7 +195,7 @@ confirmed in the code before it was taken up. In order:
    the deploy decision compares with the commit the live site runs. A code commit whose run was cancelled (as the runs
    of #16, #17 and #19 were, by the merges after them), followed by a documentation commit: the tests were skipped,
    and the deploy shipped the code. **Fixed with draft 2:** a push to main compares with the live commit for both
-   decisions (`tools/ci_scope.py --live`; the site not answering, or a live commit that is not an ancestor, runs the
+   decisions (`tools/ci_scope.py --live`, since replaced by `--push`, below; the site not answering, or a live commit that is not an ancestor, runs the
    tests), and the deploy job refuses to deploy after skipped tests. `tools/test_ci_scope.py` replays the sequence in
    a throwaway repository.
 2. **Synced figures change the live page before review.** `sync_static.py` overwrites `wiki/<slug>/<name>` in place,
@@ -239,8 +239,11 @@ Claude Opus 5.6 reviewed fix 2 (#23, at 2f3ecd3b) and found nothing blocking; #2
   by the old code first, or its manifest names blobs with older bytes. A revert soon after the merge is safe.
 - **Fix 1's documentation fast path rarely fires on main.** The live commit moves only on a deploy, and content now
   reaches the site without one, so live..HEAD usually holds pages and every documentation push runs the full tests.
-  The proposed rule: test a push to main when the push itself (`before..HEAD`) changes more than documentation, or the
-  deploy decision says a deploy is due; keep the guard. Next.
+  **Changed:** a push to main tests when the push itself (`before..HEAD`) changes more than documentation, or the
+  deploy decision for HEAD against the live commit says a deploy is due, or the site does not answer
+  (`tools/ci_scope.py --push`); the guard stays. It gives up re-testing content whose own run on main was cancelled or
+  failed, which publishing never waited for and the pull request tested. Tests: the four cases of the follow-up, in a
+  throwaway repository (`tools/test_ci_scope.py`).
 
 ## What it means for the style-guide passes
 

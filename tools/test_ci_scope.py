@@ -40,19 +40,11 @@ class CiScope(unittest.TestCase):
         tests, reason = ci_scope.decide('HEAD', 'HEAD')
         self.assertTrue(tests, reason)   # no change: the tests run
 
-    def test_live_base(self):
-        a, b = 'a' * 40, 'b' * 40
-        with unittest.mock.patch.object(ci_scope, 'live_commit', return_value=None):
-            self.assertTrue(ci_scope.decide_live(b, git=fake_git('docs/plan.md\n'))[0])   # the site not answering
-        with unittest.mock.patch.object(ci_scope, 'live_commit', return_value=a):
-            self.assertFalse(ci_scope.decide_live(b, git=fake_git('docs/plan.md\n'))[0])
-            # A live commit off this line (merge-base --is-ancestor fails): the tests run.
-            self.assertTrue(ci_scope.decide_live(b, git=fake_git('docs/plan.md\n', returncode=1))[0])
 
-
-class CancelledCodeThenDocs(unittest.TestCase):
-    """Fix 1 of the review of 2026-12-29: code commit A reaches main but its run is cancelled, so the site still runs L;
-    documentation commit B follows. B's run must test, because its deploy ships A."""
+class PushToMain(unittest.TestCase):
+    """A push to main (tools/ci_scope.py --push): the tests run when the push changes more than documentation or a
+    deploy is due. The four cases of Claude Opus 5.6's follow-up on fix 1, in a throwaway repository: L the live code,
+    A code whose run was cancelled, B documentation, C a page (content), D documentation."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -76,31 +68,44 @@ class CancelledCodeThenDocs(unittest.TestCase):
         self.live = commit('app/routes.py', 'v1\n')
         self.a = commit('app/routes.py', 'v2\n')
         self.b = commit('docs/plan.md', 'plan\n')
+        self.c = commit('app/content/library/x.md', 'page\n')
+        self.d = commit('docs/plan.md', 'plan 2\n')
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def deploy(self, head, live):
+    def push(self, before, head, live, store_live=True):
         with unittest.mock.patch.object(deploy_needed, '_git', self.git):
-            return deploy_needed.decide(head, live)[0]
+            return ci_scope.decide_push(before, head, git=self.git, version=lambda site: (live, store_live))
 
-    def test_the_old_base_skipped_the_tests(self):
-        # The hole: compared with the commit before the push, B is documentation alone, but the deploy ships A.
-        self.assertFalse(ci_scope.decide(self.a, self.b, self.git)[0])
-        self.assertTrue(self.deploy(self.b, self.live))
-
-    def test_the_live_base_tests(self):
-        with unittest.mock.patch.object(ci_scope, 'live_commit', return_value=self.live):
-            tests, reason = ci_scope.decide_live(self.b, git=self.git)
+    def test_code_cancelled_then_documentation_tests(self):
+        # The hole fix 1 closed: the push is documentation alone, but its deploy would ship A.
+        tests, reason = self.push(self.a, self.b, self.live)
         self.assertTrue(tests, reason)
+        self.assertIn('a deploy is due', reason)
         self.assertIn('app/routes.py', reason)
 
-    def test_one_base_agrees(self):
-        # From the same base, no tests implies no deploy: the deploy job's guard (no deploy after skipped tests)
-        # then never fires on an honest run.
-        with unittest.mock.patch.object(ci_scope, 'live_commit', return_value=self.a):
-            self.assertFalse(ci_scope.decide_live(self.b, git=self.git)[0])
-        self.assertFalse(self.deploy(self.b, self.a))
+    def test_content_then_documentation_skips_while_the_store_is_live(self):
+        # The site runs B; the page C reached it through the store. D, documentation, needs no tests.
+        tests, reason = self.push(self.c, self.d, self.b)
+        self.assertFalse(tests, reason)
+        self.assertIn('no deploy is due', reason)
+
+    def test_content_then_documentation_tests_when_the_store_is_not_live(self):
+        self.assertTrue(self.push(self.c, self.d, self.b, store_live=False)[0])
+
+    def test_the_site_not_answering_tests(self):
+        self.assertTrue(self.push(self.c, self.d, None)[0])
+
+    def test_a_push_with_more_than_documentation_tests(self):
+        self.assertTrue(self.push(self.b, self.c, self.b)[0])   # the page itself: tested, though no deploy is due
+        self.assertTrue(self.push('', self.d, self.b)[0])         # no commit before the push: uncertain, tested
+
+    def test_skipped_tests_mean_no_deploy(self):
+        # The deploy job's guard (no deploy after skipped tests) never fires on an honest run.
+        self.assertFalse(self.push(self.c, self.d, self.b)[0])
+        with unittest.mock.patch.object(deploy_needed, '_git', self.git):
+            self.assertFalse(deploy_needed.decide(self.d, self.b, True)[0])
 
 
 class Concurrency(unittest.TestCase):
