@@ -211,7 +211,8 @@ pattern for alerts.
 - `tools/sources/sources.tsv`: 77 rows (multi-file sources split into their files), each with its scripts, licence,
   classification and what was recorded (status, ETag, Last-Modified, length, date). Four are not checkable (two query
   APIs, a paged rows API, 1,636 HELM objects pinned by generation elsewhere); two sources that answer each request
-  with a new tag or date compare their status only.
+  with a new tag or date compare their status only, and the five on GitHub Pages their status and length (its ETag and
+  Last-Modified differ between edge servers, as a trial run from CI showed).
 - `tools/sources/monitor.py` and `.github/workflows/sources.yml` (Mondays): one HEAD per source (a one-byte GET where
   HEAD is refused), retried once on a dropped connection, a 429 or a 5xx (which are never recorded); a Deprecation or
   Sunset header is always reported; one issue per host ("Sources: <host>") unless one is open. 73 sources take about

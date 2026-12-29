@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '23 6 * * 1'
   workflow_dispatch:
+    inputs:
+      issues:
+        description: Open issues for problems found (false prints the report only)
+        type: boolean
+        default: true
 
 concurrency:
   group: sources
@@ -42,6 +47,7 @@ jobs:
           cat sources.out sources.err
           [ "$code" = "0" ] && exit 0
           [ "$code" = "3" ] || exit 1   # the check itself failed
+          [ "${{ inputs.issues }}" = "false" ] && exit 0
           run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           open=$(gh issue list --state open --limit 200 --json title -q '.[].title')
           for h in $(cut -d: -f1 sources.out | sort -u); do
