@@ -16,11 +16,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # A fast first job: the checks that read every file, then whether the change needs the tests at all
+  # (tools/ci_scope.py: not for documentation alone). The tests run in parallel groups of about equal length
+  # (pipeline redesign, change 3; docs/design/pipeline.md); the first failure cancels the other groups.
+  checks:
     runs-on: ubuntu-latest
-
+    outputs:
+      tests: ${{ steps.scope.outputs.tests }}
     steps:
-      # Full history: app/lastmod.py dates each page by its last commit (a shallow clone gives no dates).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -43,6 +46,40 @@ jobs:
           python tools/check_personal_paths.py --self-test
           python tools/check_personal_paths.py
 
+      - name: Whether the change needs the tests (not for documentation alone; tools/ci_scope.py)
+        id: scope
+        run: |
+          python tools/test_ci_scope.py
+          if [ "${{ github.event_name }}" = "pull_request" ]; then base="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then base="${{ github.event.before }}"
+          else base=""; fi
+          verdict=$(python tools/ci_scope.py "$base" "${{ github.sha }}" || echo "the check failed: tests=yes")
+          echo "$verdict"
+          echo "tests=${verdict##*tests=}" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: checks
+    if: needs.checks.outputs.tests != 'no'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        group: [store, builder, app, warehouse]
+
+    steps:
+      # Full history: app/lastmod.py dates each page by its last commit (a shallow clone gives no dates).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
       # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
       - name: Build the page dates for the sitemap, the revision counts and the render and search caches (app/lastmod.py, app/render_cache.py)
         run: |
@@ -51,9 +88,9 @@ jobs:
 
       # The dense half of the search (app/dense.py, tools/search/dense_build.py): the pinned model files, checked by
       # SHA-256, and the passage vectors. The cache keeps the model and the encoded passages between runs, so a
-      # build encodes only passages that are new or changed (the newest run's cache is restored).
+      # build encodes only passages that are new or changed (the newest run's cache is restored). One group saves it.
       - name: Restore the dense search cache (model files, encoded passages)
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/omnipedia-dense
           key: dense-${{ github.run_id }}-${{ github.run_attempt }}
@@ -64,14 +101,50 @@ jobs:
           DENSE_CACHE: ~/.cache/omnipedia-dense
         run: python tools/search/dense_build.py
 
-      # As the deploy job does: the parsed source the site applies to the warehouse at startup (app/warehouse_load.py).
-      - name: Build the warehouse snapshot (parse with git history; no database)
-        run: python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz
+      - name: Save the dense search cache
+        if: matrix.group == 'app'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/omnipedia-dense
+          key: dense-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # Group store: the blob provider and reconciliation.
+      - name: Blob provider tests (publish, materialize, build from a tree, the pointer's compare-and-swap, HTTP store)
+        if: matrix.group == 'store'
+        run: python tools/test_blob_provider.py
+      - name: Reconciliation tests (poll, build and activate a published state; backoff; an edit served without a deploy)
+        if: matrix.group == 'store'
+        run: python tools/test_reconcile.py
+
+      # Group builder: the serving state, the builder, startup, suppression and the render cache.
       - name: Render cache tests (cached pages and index identical to fresh; changed or corrupt caches ignored)
+        if: matrix.group == 'builder'
         run: python tools/test_render_cache.py
+      - name: Serving state tests (one immutable Site per generation; requests keep theirs; the generation digest)
+        if: matrix.group == 'builder'
+        run: python tools/test_site.py
+      - name: Manifest tests (the file provider's manifest, content state and build identity; compatibility)
+        if: matrix.group == 'builder'
+        run: python tools/test_manifest.py
+      - name: Builder tests (a generation built in its own process; watchdog limits; the server loads it without building)
+        if: matrix.group == 'builder'
+        run: python tools/test_builder.py
+      - name: Startup tests (load the shipped generation; 503 and a background build when it is refused; no retry after a resource failure)
+        if: matrix.group == 'builder'
+        run: python tools/test_startup.py
+      - name: Suppression tests (the record, provenance, 410/503 and conservative mode, revalidation)
+        if: matrix.group == 'builder'
+        run: python tools/test_suppression.py
+      - name: Hash predecessors cover the tree migration
+        if: matrix.group == 'builder'
+        # Every page changed between main before the migration and the commit that completed
+        # app/content/hash-predecessors.json (both fixed ids in tools/migrate_tree.py) reaches its old hash
+        # through the map. Later edits, of pages or of the map, are outside that range and never widen it.
+        run: python tools/migrate_tree.py --verify-predecessors
 
+      # Group app: the pages, responses, assistants and search.
       - name: Smoke test (app imports and static pages render)
+        if: matrix.group == 'app'
         run: |
           python -c "
           from app import app
@@ -129,43 +202,28 @@ jobs:
           "
 
       - name: Response tests (compression, security headers, integrity hashes, static cache headers, error pages)
+        if: matrix.group == 'app'
         run: python tools/test_responses.py
       - name: Page outline tests (the linked Contents built from each page's headings)
+        if: matrix.group == 'app'
         run: python tools/test_outline.py
-      - name: Serving state tests (one immutable Site per generation; requests keep theirs; the generation digest)
-        run: python tools/test_site.py
-      - name: Manifest tests (the file provider's manifest, content state and build identity; compatibility)
-        run: python tools/test_manifest.py
-      - name: Builder tests (a generation built in its own process; watchdog limits; the server loads it without building)
-        run: python tools/test_builder.py
-      - name: Startup tests (load the shipped generation; 503 and a background build when it is refused; no retry after a resource failure)
-        run: python tools/test_startup.py
-      - name: Suppression tests (the record, provenance, 410/503 and conservative mode, revalidation)
-        run: python tools/test_suppression.py
-      - name: Blob provider tests (publish, materialize, build from a tree, the pointer's compare-and-swap, HTTP store)
-        run: python tools/test_blob_provider.py
-      - name: Reconciliation tests (poll, build and activate a published state; backoff; an edit served without a deploy)
-        run: python tools/test_reconcile.py
       - name: Tree rule tests (the tree validator's rules on small trees; this tree passes)
+        if: matrix.group == 'app'
         run: python tools/test_tree_rules.py
       - name: Tree depth tests (collections of articles, units, both, and units in units; the /library panels)
+        if: matrix.group == 'app'
         run: python tools/test_tree_depth.py
-      - name: Hash predecessors cover the tree migration
-        # Every page changed between main before the migration and the commit that completed
-        # app/content/hash-predecessors.json (both fixed ids in tools/migrate_tree.py) reaches its old hash
-        # through the map. Later edits, of pages or of the map, are outside that range and never widen it.
-        run: python tools/migrate_tree.py --verify-predecessors
-
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
+        if: matrix.group == 'app'
         run: python tools/test_crawlers.py
-
       - name: Assistant tests (MCP server at /mcp, browse and section reading, request limit)
+        if: matrix.group == 'app'
         run: python tools/test_mcp.py
-
       - name: Review status tests (pass registry covers the ledger, ledger add refuses unknown passes, status per page, revision counts, opening-length lint)
+        if: matrix.group == 'app'
         run: python tools/test_review_status.py
-
       - name: Search tests (query language, spelling, every article first for its title)
+        if: matrix.group == 'app'
         run: |
           python -c "
           from app import app
@@ -187,26 +245,34 @@ jobs:
           python tools/search/test_parity.py
           python tools/search/test_hybrid.py
 
-      - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget, lookup rules)
-        run: |
-          python tools/bibliography/test_bibliography.py
-          python tools/bibliography/test_lookup.py
 
+      # Group warehouse: the snapshot, the page lock and the database tools, the bibliography and static media.
+      # As the deploy job does: the parsed source the site applies to the warehouse at startup (app/warehouse_load.py).
+      - name: Build the warehouse snapshot (parse with git history; no database)
+        if: matrix.group == 'warehouse'
+        run: python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz
       - name: Page lock and warehouse tests (every page has a permanent id; the snapshot and startup load; database tests skip without a local server)
+        if: matrix.group == 'warehouse'
         run: |
           python tools/db/test_page_lock.py
           python tools/db/test_snapshot.py
           python tools/db/test_load.py
           python tools/db/test_backup.py
           python tools/db/test_home_stats.py
-
+      - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget, lookup rules)
+        if: matrix.group == 'warehouse'
+        run: |
+          python tools/bibliography/test_bibliography.py
+          python tools/bibliography/test_lookup.py
       - name: Static media tests (blob or /static URL choice; manifest hashes against local files, stale entries reported)
+        if: matrix.group == 'warehouse'
         run: python tools/storage/test_static_media.py
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # After the checks, and the tests unless the change is documentation alone (then the deploy decision skips too).
+    if: github.event_name != 'pull_request' && !cancelled() && needs.checks.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped')
     runs-on: ubuntu-latest
-    needs: build
+    needs: [checks, test]
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
