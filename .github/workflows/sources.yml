@@ -1,0 +1,56 @@
+# The source monitor (pipeline change 6; docs/design/pipeline.md): weekly, whether the public data the experiment
+# scripts fetch still answers as recorded in tools/sources/sources.tsv (status, ETag, Last-Modified, length; any
+# Deprecation or Sunset header), by HEAD requests only (tools/sources/monitor.py). A problem opens one issue per host
+# ("Sources: <host>") unless one is open. Never part of a build or deploy; the job fails only when the check could
+# not run. After a change is reviewed, refresh the list locally with `monitor.py --update` and commit it.
+name: Source monitor
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: sources
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python tools/sources/monitor.py > sources.out 2> sources.err
+          code=$?
+          set -e
+          cat sources.out sources.err
+          [ "$code" = "0" ] && exit 0
+          [ "$code" = "3" ] || exit 1   # the check itself failed
+          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          open=$(gh issue list --state open --limit 200 --json title -q '.[].title')
+          for h in $(cut -d: -f1 sources.out | sort -u); do
+            title="Sources: $h"
+            if ! printf '%s\n' "$open" | grep -qxF "$title"; then
+              gh issue create --title "$title" --body "$(awk -v h="$h" 'index($0, h ": ") == 1' sources.out)
+
+          Run: $run
+
+          Check each change against the scripts named, then refresh the list with \`python tools/sources/monitor.py --update\`."
+            fi
+          done

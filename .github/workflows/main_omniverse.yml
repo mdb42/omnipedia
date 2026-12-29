@@ -53,6 +53,7 @@ jobs:
         id: scope
         run: |
           python tools/test_ci_scope.py
+          python tools/sources/test_monitor.py
           # A push tests when it changes more than documentation or a deploy is due (HEAD against the live commit):
           # a documentation push after a cancelled code run tests, one after content served by the store does not.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
