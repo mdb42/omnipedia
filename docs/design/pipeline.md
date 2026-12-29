@@ -136,6 +136,12 @@ Shipped in #18 and #20 (a request timing out during the restart is one failed pr
   memory limit. Revisit if a deploy fails twice in a row or leaves the site down; then try the CI build on a
   disposable app before paying for a slot.
 
+**Measured (2026-12-29, the deploy of #30).** The deploy step returned at 15:31; the old commit kept answering for
+about 4 minutes (probes 1-7), then nothing answered for one to two minutes (probe 8: no response) while the app
+restarted, and the new commit answered at 15:37. So most of a deploy's probe time is App Service's own swap and cold
+start, and each code deploy leaves the site unanswering for a minute or two. Only a slot swap (decision 2) would close
+that gap; it is a datum for that decision, not a failure.
+
 ### 5. Publishing
 
 - **The snapshot is on the critical path.** `publish.py` builds the warehouse snapshot (about 9 of its 10 minutes)
@@ -239,7 +245,13 @@ pattern for alerts.
   20 seconds. `--update` records what was seen, after a change is reviewed. Tests: `tools/sources/test_monitor.py`
   (in CI's checks job).
 
-Still open: the copies themselves (after decision 3) and the byte checks in the shared loaders.
+**Part 2, shipped: byte checks in the shared loaders.** Most already pin the file's own bytes (`statdata`, `ratedata`'s
+Census file, `dsdata`, `survdata`); the CDC weekly deaths export was pinned only by a five-column table, while
+`dsdata.weekly_deaths_raw()` hands scripts all 30 columns. `distdata` now pins its bytes too: the raw reader refuses a
+changed file, and the table, whose published numbers are pinned already, warns. The CDC WONDER queries stay pinned by
+their canonical tables (a query response has no stable bytes).
+
+Still open: the copies themselves (after decision 3).
 
 ### 7. Checks found in content work
 

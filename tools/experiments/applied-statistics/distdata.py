@@ -71,6 +71,9 @@ HORSE_KICKS_BY_CORPS = {
 
 WEEKLY_URL = 'https://data.cdc.gov/api/v3/views/3yf8-kanr/export.csv'
 WEEKLY_SHA = '10da050cd5b05c845ee2a10f34389f9f21c369d6574e0d7a8c5c50b7b2dda270'
+# The file's own bytes (pipeline redesign, change 6): the table hash covers five columns, the raw reader all 30, so a
+# change to the file that leaves the table alone is seen too (the raw reader refuses it; the table only warns).
+WEEKLY_BYTES_SHA = '53fd696f8a6120a8b2f45cb8dee59e89da59ea88346f25a9cc2439d2b29a0517'
 
 
 def _table_digest(df):
@@ -86,15 +89,26 @@ def weekly_path():
     return path
 
 
-def weekly_raw():
-    """The published CSV, all 30 columns, counts parsed as numbers (thousands=',')."""
+def _weekly_bytes_changed():
+    """The cached file's SHA-256 when it differs from WEEKLY_BYTES_SHA, else None."""
+    got = hashlib.sha256(weekly_path().read_bytes()).hexdigest()
+    return None if got == WEEKLY_BYTES_SHA else got
+
+
+def weekly_raw(check_bytes=True):
+    """The published CSV, all 30 columns, counts parsed as numbers (thousands=','). Refuses a file whose bytes are
+    not the pinned ones: the table hash in weekly_deaths() does not cover every column."""
     import pandas as pd
+    changed = _weekly_bytes_changed() if check_bytes else None
+    if changed:
+        raise RuntimeError(f'weekly deaths file SHA-256 {changed} does not match {WEEKLY_BYTES_SHA}; '
+                           'the file changed (check every column a script reads before pinning it again)')
     return pd.read_csv(weekly_path(), thousands=',')
 
 
 def weekly_deaths():
     import pandas as pd
-    raw = weekly_raw()
+    raw = weekly_raw(check_bytes=False)
     df = pd.DataFrame({
         'state': raw['Jurisdiction of Occurrence'],
         'year': raw['MMWR Year'].astype(int),
@@ -105,6 +119,10 @@ def weekly_deaths():
     got = _table_digest(df)
     if WEEKLY_SHA is not None and got != WEEKLY_SHA:
         raise RuntimeError(f'weekly deaths table SHA-256 {got} does not match {WEEKLY_SHA}')
+    changed = _weekly_bytes_changed()
+    if changed:   # the table published numbers use is unchanged; wording about the file may not be
+        print(f'distdata: the weekly deaths file changed (SHA-256 {changed[:16]}, pinned {WEEKLY_BYTES_SHA[:16]}) '
+              'while its table did not; check what pages say about the file', file=sys.stderr)
     return df
 
 
