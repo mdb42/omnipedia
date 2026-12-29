@@ -50,10 +50,13 @@ jobs:
         id: scope
         run: |
           python tools/test_ci_scope.py
-          if [ "${{ github.event_name }}" = "pull_request" ]; then base="${{ github.event.pull_request.base.sha }}"
-          elif [ "${{ github.event_name }}" = "push" ]; then base="${{ github.event.before }}"
-          else base=""; fi
-          verdict=$(python tools/ci_scope.py "$base" "${{ github.sha }}" || echo "the check failed: tests=yes")
+          # A push compares with the commit the live site runs, the deploy decision's base, not the commit before the
+          # push: otherwise a documentation push after a cancelled code run skips the tests and deploys the code.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            verdict=$(python tools/ci_scope.py "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" || echo "the check failed: tests=yes")
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            verdict=$(python tools/ci_scope.py --live "${{ github.sha }}" || echo "the check failed: tests=yes")
+          else verdict="a manual run: tests=yes"; fi
           echo "$verdict"
           echo "tests=${verdict##*tests=}" >> "$GITHUB_OUTPUT"
 
@@ -295,6 +298,13 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           verdict=$(python3 tools/deploy_needed.py "${{ github.sha }}" || echo "the check failed: deploy=yes")
           echo "$verdict"
+          # The second guard: never deploy code the tests skipped. From one base (tools/ci_scope.py --live) skipped
+          # tests mean documentation alone, so this fires only if the two decisions disagree (the live commit moved
+          # between them, or the rules drifted apart): push again or run the workflow by hand, which tests.
+          if [ "${verdict##*deploy=}" = "yes" ] && [ "${{ needs.test.result }}" = "skipped" ]; then
+            echo "::error::the deploy decision says deploy but the tests were skipped; not deploying untested code"
+            exit 1
+          fi
           echo "deploy=${verdict##*deploy=}" >> "$GITHUB_OUTPUT"
 
       # Startup loads the shipped generation (app/startup.py), built here by the builder (app/builder.py) as the last
