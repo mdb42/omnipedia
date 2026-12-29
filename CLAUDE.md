@@ -216,7 +216,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     read or served, by hashes, not only versions), so no activation from any path serves under less, and a newer
     record applies to the active generation at once (no rebuild); a generation that cannot re-apply serves only fixed
     pages. An unreadable record stops reconciliation. Staleness: `.github/workflows/staleness.yml` (hourly,
-    `tools/storage/staleness.py`) opens one issue per category ("Content store: publication|site|redaction|SAS|store")
+    `tools/storage/staleness.py`) opens one issue per category ("Content store: publication|site|redaction|SAS|store", and "Deploy: behind main" when
+    a deploy due for main's tip has not happened 90 minutes after the commit that made it due)
     unless one is open: publication over an hour behind main, the site over an hour behind the store or its threads
     stopped, a redaction not applied, or the SAS expiring within 30 days (it was made 2026-12-16 for one year). Tests: `tools/test_blob_provider.py`,
     `tools/test_reconcile.py` (an edit published to a local store served without a deploy).

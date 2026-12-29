@@ -4,8 +4,9 @@
 
 Run hourly by .github/workflows/staleness.yml, from a checkout of main with its history and the container SAS in
 STORE_SAS_URL (never printed). Each problem is one line starting with its category (publication, site, redaction,
-SAS, store); the exit status is 1 when there is any. The job opens one issue per category ("Content store: <category>")
-unless one is open, which GitHub sends to the owner by email, and does not itself fail (no hourly failure emails):
+SAS, store, deploy); the exit status is 1 when there is any. The job opens one issue per category ("Content store:
+<category>", or "Deploy: behind main") unless one is open, which GitHub sends to the owner by email, and does not
+itself fail (no hourly failure emails):
 
 - publication behind main: the pointer's commit is not the tip of main, and the first commit after it is more than
   MAX_AGE_S old (a failed or stopped publishing job, an expired SAS);
@@ -14,7 +15,12 @@ unless one is open, which GitHub sends to the owner by email, and does not itsel
 - the warehouse behind the site: the site serves the published state, but its warehouse load (/api/version
   `warehouse`) has not loaded the published commit MAX_AGE_S after publication (reported as a site problem);
 - a redaction not applied: the blob record's version is above the one the site reports, on two reads 90 s apart;
-- the SAS expires within RENEW_DAYS days (from its `se` field; the URL itself is never printed).
+- the SAS expires within RENEW_DAYS days (from its `se` field; the URL itself is never printed);
+- a deploy due and not done: the deploy decision (tools/deploy_needed.py) for the tip of main against the commit the
+  site runs says deploy, and the first commit on main that made it due is more than DEPLOY_MAX_AGE_S old. A deploy can
+  be lost without any run failing: GitHub keeps one waiting job per concurrency group and cancels the waiting one when
+  another queues, which is not always the older commit, and the older deploy then skips itself as not the newest
+  (finding A of the review of fix 2, 2026-12-29; docs/design/pipeline.md). A failed deploy shows here too.
 A transient site status (behind, error, building) is read again RECHECK_S later before it counts.
 """
 import argparse
@@ -30,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import commitmap  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: deploy_needed (stdlib only)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -40,6 +47,7 @@ if 'app' not in sys.modules:   # a bare package: app/__init__.py would build the
     sys.modules['app'] = _pkg
 
 MAX_AGE_S = 3600
+DEPLOY_MAX_AGE_S = 90 * 60   # a run takes about 25-35 minutes, more when queued behind another deploy
 RENEW_DAYS = 30
 RECHECK_S = 90
 
@@ -91,6 +99,33 @@ def publication_problems(ptr, tip, now, git=git):
     if now - when > MAX_AGE_S:
         return [f'publication: main has moved past the published commit {ptr["git_commit"][:12]} for '
                 f'{(now - when) / 3600:.1f} h (the tip is {tip[:12]})']
+    return []
+
+
+def deploy_problems(tip, version, now, git=git, decide=None):
+    """A deploy due for main and not done within DEPLOY_MAX_AGE_S (above). A site that does not answer is the site
+    category's problem, not this one's."""
+    import deploy_needed as DN
+    decide = decide or DN.decide
+    live = version.get('commit')
+    if not (isinstance(live, str) and len(live) == 40):
+        return []
+    store_live = (version.get('store') or {}).get('status') in DN.STORE_LIVE and DN.SKIP_PUBLISHED_CONTENT
+    due, reason = decide(tip, live, store_live)
+    if not due:
+        return []
+    if git('merge-base', '--is-ancestor', live, tip).returncode != 0:
+        return [f'deploy: the live commit {live[:12]} is not an ancestor of main ({tip[:12]}): {reason}']
+    r = git('rev-list', '--first-parent', '--reverse', f'{live}..{tip}')
+    if r.returncode != 0:
+        return [f'deploy: git cannot list the commits after the live commit {live[:12]}']
+    first = next((c for c in r.stdout.split() if decide(c, live, store_live)[0]), tip)
+    shown = git('show', '-s', '--format=%ct', first).stdout.strip()
+    if not shown.isdigit():
+        return [f'deploy: git cannot date {first[:12]}']
+    if now - int(shown) > DEPLOY_MAX_AGE_S:
+        return [f'deploy: main has needed a deploy for {(now - int(shown)) / 3600:.1f} h, since {first[:12]}; the site '
+                f'runs {live[:12]} ({reason}). Run the deploy workflow by hand, or push, to deploy the tip.']
     return []
 
 
@@ -191,6 +226,7 @@ def main(argv=None, live=live, sleep=time.sleep):
         version = live(args.site)
         found = site_problems(ptr, version, time.time())
     problems += found
+    problems += deploy_problems(tip, version, time.time())
     if record is not None and record[0] > 0:
         applied = version.get('suppression')
         if type(applied) is not int or applied < record[0]:

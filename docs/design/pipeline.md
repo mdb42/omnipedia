@@ -218,6 +218,30 @@ confirmed in the code before it was taken up. In order:
    now finishes its tests, which costs nothing on a public repository, and a newer commit's tests no longer wait
    for an older run.
 
+### From the review of fix 2, and a follow-up on fix 1
+
+Claude Opus 5.6 reviewed fix 2 (#23, at 2f3ecd3b) and found nothing blocking; #23 merged on its own. Its findings:
+
+- **A. A newer deploy can be dropped by an older one.** GitHub keeps one waiting job per concurrency group and cancels
+  the waiting one when another queues, which is not always the older commit: with X deploying, A and B merged close
+  together and B's tests finishing first, A's deploy replaces B's waiting one, then skips itself as not the newest, and
+  B never deploys. From reading, not reproduced. **Detected since:** the hourly staleness check runs the deploy
+  decision for the tip of main against the live commit and opens "Deploy: behind main" when the first commit that made
+  a deploy due is over 90 minutes old (`deploy_problems` in `tools/storage/staleness.py`); it also catches a failed or
+  otherwise lost deploy. Until then, merges a few minutes apart. Prevention (the skipping job confirming the newer
+  deploy is still alive) is not done.
+- **B. An unsynced new figure is briefly missing** (older than these changes; low): pages publish before the deploy
+  that brings the figure to `/static`. `test_static_media.py` reports unsynced figures but passes; failing the pull
+  request would enforce "sync before the pull request". Later, with a figure change.
+- **A kept blob's headers are not checked**, only its bytes: an SVG stored with the wrong `Content-Type` would pass and
+  not render. Compare `Content-Type` in the same GET. Later, with a figure change.
+- **C. Undoing fix 2 later**: new figures exist only at hashed paths, so a revert after figures have changed needs a sync
+  by the old code first, or its manifest names blobs with older bytes. A revert soon after the merge is safe.
+- **Fix 1's documentation fast path rarely fires on main.** The live commit moves only on a deploy, and content now
+  reaches the site without one, so live..HEAD usually holds pages and every documentation push runs the full tests.
+  The proposed rule: test a push to main when the push itself (`before..HEAD`) changes more than documentation, or the
+  deploy decision says a deploy is due; keep the guard. Next.
+
 ## What it means for the style-guide passes
 
 The collections still to do under the style guide (Statistics, Abstract Algebra, Evolutionary Computation,
