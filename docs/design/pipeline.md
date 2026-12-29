@@ -251,7 +251,17 @@ Census file, `dsdata`, `survdata`); the CDC weekly deaths export was pinned only
 changed file, and the table, whose published numbers are pinned already, warns. The CDC WONDER queries stay pinned by
 their canonical tables (a query response has no stable bytes).
 
-Still open: the copies themselves (after decision 3).
+**Part 3, shipped: the copies (decision 3 taken: the copy-OK and private-only sources; owner, 2026-12-29).**
+`tools/sources/copies.py` copies every source the list classes `copy OK` or `copy OK, private only` into the private
+container `sources` in the storage account the backups use: each file once, by its SHA-256 (`objects/<sha256>`, written
+with no overwrite, read back and hashed after the upload), with the committed record `tools/sources/copies.tsv` (url,
+hash, bytes, origin, date), also written to the container. A download whose length differs from the reviewed length is
+refused; a source whose bytes change later gets a second row and the first copy stays. The CDC weekly export (new
+bytes on every request) is copied from its local cache, which must hold the bytes `distdata` pins. Left out: the
+USGS query (its extract is committed) and the three sources with no fixed file (CDC WONDER queries, the Wikipedia API,
+the MT-Bench rows API), whose loaders pin parsed tables or commit the text. The four sources needing a licence check
+and the model weights are not copied. First run (2026-12-29): 64 sources, 2,990,218,457 bytes, all read back by hash and matched against the listing. An anonymous request for a blob or the listing answers 404.
+Tests: `tools/sources/test_copies.py` (a directory in place of the container; in CI's checks job).
 
 ### 7. Checks found in content work
 
