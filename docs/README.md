@@ -16,6 +16,7 @@ disagree.
 | `design/bibliography.md` | The bibliography engine | built; to-dos in `plan.md` |
 | `design/library-writing-brief.md` | How the one Library should be written: decisions, questions, specimens, shared readings for the debate | open for debate |
 | `design/intake.md` | Weekly digest of new work scored against the library | draft 1; phases 1-2 can run now |
+| `design/pipeline.md` | The pipeline redesign: deploy rules, figures through the store, parallel CI, deploy retry and probe, publishing, source monitoring | draft 1; change 1 shipping |
 | **guides/** | | |
 | `guides/style-guide.md` | How library pages are written | draft 1 (2026-12-18), with amendments on PR #383 (tabs, Meaning) awaiting the owner; the guide for new writing |
 | `guides/style-guide-decisions.md` | The draft's sources, decisions and the items waiting for the owner | open |

@@ -4,6 +4,8 @@ integrity hashes on the CDN files in base.html.
     python tools/test_responses.py
 """
 import gzip
+import io
+import json
 import os
 import re
 import sys
@@ -209,6 +211,14 @@ class DeployNeeded(unittest.TestCase):
                      '.github/workflows/main_omniverse.yml', 'docs/review-ledger.tsv', 'docs/review-passes.tsv',
                      'app/README.md', 'notes.txt'):
             self.assertEqual(need(['docs/a.md', path]), [path])
+        for path in ('tools/db/migrations/0012_x.sql', 'tools/db/chunker.py', 'tools/search/dense_build.py',
+                     'tools/search/eval/known_items.tsv', 'tools/search/queries.tsv'):
+            self.assertEqual(need([path]), [path])   # what the deploy job runs
+        local = ['tools/experiments/data-science/a.py', 'tools/experiments/data-science/data/runs.tsv',
+                 'tools/figures/a.py', 'tools/analysis/lint.py', 'tools/storage/publish.py', 'tools/vault/x.py',
+                 'tools/deploy_needed.py', 'requirements-dev.txt']
+        self.assertEqual(need(local), [])
+        self.assertEqual(need(['tools', 'tools.py', 'app/tools/x.py']), ['tools', 'tools.py', 'app/tools/x.py'])
 
     def test_published_content_skips_the_deploy_only_while_the_store_is_live(self):
         content = ['app/content/wiki/a.md', 'app/content/library/b.md', 'app/content/pages.lock.json',
@@ -233,12 +243,24 @@ class DeployNeeded(unittest.TestCase):
             ok = unittest.mock.Mock(returncode=0, stdout='docs/a.md\nCLAUDE.md\n')
             git.return_value = ok
             self.assertEqual(deploy_needed.decide('a' * 40, 'b' * 40), (False, 'only documentation changed since bbbbbbb (2 files)'))
+            ok.stdout = 'docs/a.md\ntools/experiments/x.py\n'
+            self.assertEqual(deploy_needed.decide('a' * 40, 'b' * 40),
+                             (False, 'only documentation and local tooling changed since bbbbbbb (2 files)'))
             ok.stdout = 'docs/a.md\napp/routes.py\n'
             deploy, reason = deploy_needed.decide('a' * 40, 'b' * 40)
             self.assertTrue(deploy)
             self.assertIn('app/routes.py', reason)
             git.return_value = unittest.mock.Mock(returncode=1, stdout='')
             self.assertTrue(deploy_needed.decide('a' * 40, 'b' * 40)[0])   # not an ancestor, or git failed
+
+    def test_store_live_while_current_or_building(self):
+        for status, live in (('current', True), ('building', True), ('polling', False), ('behind', False),
+                             ('failed', False), ('error', False), ('off', False)):
+            body = json.dumps({'commit': 'a' * 40, 'store': {'status': status}}).encode()
+            resp = unittest.mock.MagicMock()
+            resp.__enter__.return_value = io.BytesIO(body)
+            with unittest.mock.patch('urllib.request.urlopen', return_value=resp):
+                self.assertEqual(deploy_needed.live_version('https://example.invalid'), ('a' * 40, live), status)
 
     def test_site_not_answering_means_deploy(self):
         self.assertIsNone(deploy_needed.live_commit('http://127.0.0.1:9', timeout=2))

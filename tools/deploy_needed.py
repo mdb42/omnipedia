@@ -11,11 +11,15 @@ to docs/ never needs.
 
 What counts as documentation: files under docs/ and Markdown files at the top of the repository. The
 review ledger and the pass registry are the exceptions: the warehouse imports the ledger and the site reads
-both at startup for each page's review status (app/review_status.py), so a change to either deploys. tools/ changes deploy
-too (the deploy job builds the warehouse snapshot with tools/db/load.py). Tests: tools/test_responses.py.
+both at startup for each page's review status (app/review_status.py), so a change to either deploys. tools/ is never deployed; only what the deploy
+job runs from it deploys: tools/db/ (the warehouse snapshot, tools/db/load.py, with its migrations and chunker) and
+tools/search/ (the dense index, tools/search/dense_build.py, and the query files the snapshot reads). Experiment
+scripts, figure scripts, analysis, vault and storage tools, and requirements-dev.txt change nothing the site runs
+(pipeline redesign, docs/design/pipeline.md). Tests: tools/test_responses.py.
 
 Published content (content store step 4): once the live site reports that it reconciles with the blob provider
-(`store.status` in /api/version is `current`), a change to content alone (pages, the page lock, the bibliography's
+(`store.status` in /api/version is `current`, or `building`: it is building a published state, usually the very
+commit being decided, since publishing takes about 10 minutes and the build job 20), a change to content alone (pages, the page lock, the bibliography's
 files, the suppression record, the list of mechanical commits, the ledger and registry) need not deploy: the publishing job
 (.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
 COMPATIBILITY still deploy. On (SKIP_PUBLISHED_CONTENT) since the publishing test of 2026-12-17 (IR unit 9, #366: the
@@ -32,6 +36,9 @@ import urllib.request
 SKIP_PUBLISHED_CONTENT = True    # on since the publishing test (2026-12-17, #366)
 IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
 _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
+# Local tooling: never deployed, and nothing the deploy job runs (it runs tools/db/ and tools/search/ only).
+_LOCAL = re.compile(r'^(tools/(?!db/|search/).+|requirements-dev\.txt)$')
+STORE_LIVE = ('current', 'building')   # the site reconciles with the store (app/reconcile.py statuses)
 # What the publishing job publishes (app/blob_provider.py, tree_files): served without a deploy once the store is live.
 _PUBLISHED = re.compile(r'^(app/content/(wiki|library)/[^/]+\.md|app/content/pages\.lock\.json'
                         r'|app/content/bibliography/(ids\.lock|overrides|enrichment)\.json'
@@ -42,7 +49,7 @@ _PUBLISHED = re.compile(r'^(app/content/(wiki|library)/[^/]+\.md|app/content/pag
 def needs_deploy(changed, store_live=False):
     """The changed files that make a deploy necessary (empty: none do)."""
     return [f for f in changed if not (store_live and _PUBLISHED.match(f))
-            and (f in IMPORTED or not _DOCS.match(f))]
+            and not _LOCAL.match(f) and (f in IMPORTED or not _DOCS.match(f))]
 
 
 def live_version(site, timeout=20):
@@ -53,7 +60,7 @@ def live_version(site, timeout=20):
         commit = v.get('commit')
         store = v.get('store') or {}
         ok = isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit)
-        return (commit if ok else None), isinstance(store, dict) and store.get('status') == 'current'
+        return (commit if ok else None), isinstance(store, dict) and store.get('status') in STORE_LIVE
     except Exception:  # noqa: BLE001 - not answering, not JSON, an older site without the route: deploy
         return None, False
 
@@ -81,9 +88,13 @@ def decide(head, live, store_live=False):
     need = needs_deploy(changed, store_live)
     if need:
         return True, f'{len(need)} of {len(changed)} changed files since {live[:7]} are deployed, e.g. {need[0]}'
+    kinds = ['documentation']
     if store_live and any(_PUBLISHED.match(f) for f in changed):
-        return False, f'only documentation and published content changed since {live[:7]} ({len(changed)} files)'
-    return False, f'only documentation changed since {live[:7]} ({len(changed)} files)'
+        kinds.append('published content')
+    if any(_LOCAL.match(f) for f in changed):
+        kinds.append('local tooling')
+    what = kinds[0] if len(kinds) == 1 else ', '.join(kinds[:-1]) + ' and ' + kinds[-1]
+    return False, f'only {what} changed since {live[:7]} ({len(changed)} files)'
 
 
 if __name__ == '__main__':

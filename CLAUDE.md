@@ -25,8 +25,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
   Every article must be the top search result for its own title, so a new article fails the
   build if its title is not distinctive.
 - A push that changes only documentation (files under `docs/` except `review-ledger.tsv` and `review-passes.tsv`, and Markdown at
-  the repository root) builds and tests but does not deploy: `tools/deploy_needed.py` compares with the
-  commit the live site reports at `/api/version`. A manual run of the workflow always deploys.
+  the repository root), local tooling (`tools/` outside `tools/db/` and `tools/search/`, which the deploy job runs, and
+  `requirements-dev.txt`), or published content while the site reconciles with the store builds and tests but does
+  not deploy: `tools/deploy_needed.py` compares with the commit the live site reports at `/api/version`. A manual run
+  of the workflow always deploys. The redesign of the workflows is `docs/design/pipeline.md`.
 - Hosting: App Service plan B1 (1 CPU, 1.75 GB). The Startup Command is empty, so App Service runs its
   default gunicorn with one worker. Each process uses about 1 GB (pages, search index, bibliography), so
   do not add workers or change the command until the index is smaller (code review, step 2).
