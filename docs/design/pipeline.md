@@ -1,6 +1,7 @@
 # The pipeline redesign
 
-Draft 1, 2026-12-29. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
+Draft 2, 2026-12-29: changes 1-4 shipped (#16-#20, merged 2026-12-29); the owner's decisions recorded (below); the
+fixes from Claude Opus 5.6's review of draft 1 (2026-12-29) added, fix 1 shipped with this draft. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
 redesign the pipeline). Covers the GitHub Actions workflows (`.github/workflows/`), the deploy decision
 (`tools/deploy_needed.py`), and one new pipeline component, source monitoring, which the owner held for this design
 (2026-12-27).
@@ -36,6 +37,12 @@ The merge of #15 (the Data Science collection page: nine files, all content and 
 | Deploy job | 14.7 min | the deploy to Azure 9.6 min, the snapshot, dense index and generation 4.9 |
 | Publish job | 10.2 min | `publish.py` 9.9 min, almost all of it the warehouse snapshot's parse of git history |
 
+Not in this table, and to be measured before change 5 gets its target: the site's own build of a published state on
+App Service (about 12 minutes in the publishing test, `content-store.md`: publication 10 plus build 12, live 23 after
+the merge), so the 25-minute target for content is what the store already achieved, and publishing time, which varies
+(about 4.6 min for #20 and 6.9 for #16 on 2026-12-29, not 10). After a deploy, the wait until the probe passes is also
+real time: for #20, 7.1 minutes after the Azure step, about 1.5 of them with the site answering nothing.
+
 The build job runs every step in one sequence on one runner. The main build repeats the PR build's tests on a tree
 that is usually identical. The deploy ran although nothing in #15 needed it. Its own check found the site building
 the very content it was deciding about, and counted that as "the store is not live" (below, change 1).
@@ -56,9 +63,12 @@ Why the 14 merges since the move deployed or did not (`tools/deploy_needed.py` o
 
 ## Changes, in order
 
-Cheapest and safest first. Each ships as its own pull request with its before-and-after numbers.
+Cheapest and safest first. Each ships as its own pull request. Changes 1-4 merged within about a minute of each other,
+so their effects are measured together, not one by one.
 
 ### 1. Deploy rules (`tools/deploy_needed.py`)
+
+Shipped in #16.
 
 - **Local tooling never deploys.** `tools/` is removed before the deploy, and the deploy job runs only
   `tools/db/` (the warehouse snapshot) and `tools/search/` (the dense index and the query files the snapshot reads). A
@@ -75,6 +85,10 @@ contract, and the test names both folders.
 
 ### 2. Figures through the store
 
+Shipped in #19: the publisher adds the committed hashes of the wiki static files (`app/content/.asset-hashes.json`), and
+a build of a published tree serves a file from blob while the published manifest holds that hash
+(`static_media.use_tree`).
+
 A figure is served from blob storage while `app/static/wiki/blob-manifest.json` holds its current hash, and it is
 already uploaded before its pull request (`tools/storage/sync_static.py`). The deploy carries one small JSON file
 and the SVGs, which are only the fallback copies. If the manifest is published with the content state and
@@ -82,11 +96,16 @@ and the SVGs, which are only the fallback copies. If the manifest is published w
 content state already includes a digest of the wiki static files, so a figure change already makes a new state; the
 change is to carry the manifest itself, and to fall back to blob for a new figure the deployed `/static` lacks.
 
-Open question for the build: what a page serves for a figure that is in the published manifest but not yet in the
-blob container (refuse the state, as the CI smoke test refuses a missing file, is the likely answer).
-Compatibility: a new published file means raising `COMPATIBILITY` once.
+Answered in the build: nothing in the publish path checks that a manifest entry's blob exists. The manifest is
+written only by `sync_static.py`, after it uploads each file and checks it, so an entry implies the upload; a
+hand-edited manifest is the gap. `COMPATIBILITY` was not raised: older code ignores the extra published file and
+serves figures by its deployed hashes, which only delays a figure, never breaks a page. The review's fix 2 (below)
+changes where the blobs live; the gap is closed there, by checking each new path before the manifest names it.
 
 ### 3. Continuous integration
+
+Shipped in #17 (the fast first job and four parallel test groups; the PR build took 9.8-11.5 min on the first runs).
+The documentation fast path compared a push with the commit before it, which the review found unsafe (fix 1, below).
 
 - **One fast job first** (about 1 minute): the text and tree check, the personal-paths check, and a changed-files
   check. A documentation-only change (the same rule as the deploy: `docs/` except the ledger and registry, and
@@ -99,20 +118,23 @@ Compatibility: a new published file means raising `COMPATIBILITY` once.
 - **Main reuses the PR's result when the trees match.** A PR build tests the merge of the PR into main. If main has
   not moved before the merge, the merge commit's tree is the same tree. The PR build's last step records the tree
   hash (a tiny artifact named `tested-<tree>`, kept 7 days), and the main build looks it up by name. If it
-  exists, main skips the tests and goes to the deploy decision; otherwise main runs everything, as now. This
-  changes what is tested where, so it waits for the owner's view (decision 1).
+  exists, main skips the tests and goes to the deploy decision; otherwise main runs everything, as now. Not yet
+  (decision 1).
 
 ### 4. Deploy safety
 
+Shipped in #18 and #20 (a request timing out during the restart is one failed probe, not the end of the step).
+
 - **Retry once, then probe.** Both kinds of Azure-side failure seen so far (Oryx creating the virtual environment,
   OneDeploy failing to read the runtime) succeeded on a plain rerun, which needed the owner's approval each time. The
-  deploy step retries once after a minute. Then a probe waits up to 10 minutes for `/api/version` to report the
+  deploy step retries once after a minute. Then a probe waits up to 15 minutes (30 tries, 30 s apart) for `/api/version` to report the
   deployed commit and for `/` and one page to answer 200, and fails loudly if they do not.
-- **Later, the owner's call (decision 2):** build the package in CI (with `SCM_DO_BUILD_DURING_DEPLOYMENT=false`)
+- **Neither for now (decision 2):** build the package in CI (with `SCM_DO_BUILD_DURING_DEPLOYMENT=false`)
   so Oryx never builds into the live `wwwroot`, or deploy to a staging slot and swap (needs plan S1, which costs
   money). A failure partway through today's Oryx build leaves no site at all, not the old one (2026-12-27). Building
   in CI changes how App Service starts the app, so it needs a trial on a disposable app first, given the one-worker
-  memory limit.
+  memory limit. Revisit if a deploy fails twice in a row or leaves the site down; then try the CI build on a
+  disposable app before paying for a slot.
 
 ### 5. Publishing
 
@@ -124,6 +146,10 @@ Compatibility: a new published file means raising `COMPATIBILITY` once.
 - **Two merges a few seconds apart** ran two full publishes (2026-12-26). Cancelling the older run is safe only if a
   run cut short leaves nothing a later run trips over (orphan objects are harmless; a manifest the pointer never
   names is never read). Check that, then set `cancel-in-progress: true`.
+- **A documentation-only merge still runs a full publish**: `publish.py` reuses the snapshot only when the pointer
+  names the same commit, so every new commit parses again. The "under 5 min in all" measure above leaves this out.
+- Before choosing between the two options, measure the publish (it varies) and the site's build, and give this change
+  its own target.
 
 ### 6. Source monitoring (a new component)
 
@@ -144,6 +170,11 @@ found only because a fresh worktree had no cache. The owner's inputs (2026-12-27
 - **Byte and shape checks in the shared loaders** (`distdata`, `dsdata`, `statdata`, `ratedata`, `survdata`): the
   byte hash beside today's table hash, so case 2 is seen, not only case 3.
 
+From the review: check each source's licence before storing a copy, and store only files that published numbers
+depend on. A HEAD request gives no byte hash, so the list records ETag, Last-Modified and Content-Length, and hashes
+only files actually fetched. Private copies make results reproducible for the owner, not for readers; pages claim no
+more than that.
+
 As a pipeline component it reuses what exists: the store's blob access for the copies, the staleness job's issue
 pattern for alerts.
 
@@ -155,6 +186,28 @@ pattern for alerts.
   that count turns this into a check at the point where the figure is made. CI cannot see it, because figures are
   built locally.
 
+### Fixes from the review of draft 1
+
+Claude Opus 5.6 reviewed draft 1 against main at 5b5b0942 (2026-12-29; relayed by the owner). Each finding was
+confirmed in the code before it was taken up. In order:
+
+1. **A documentation push could deploy untested code.** The test decision compared a push with the commit before it;
+   the deploy decision compares with the commit the live site runs. A code commit whose run was cancelled (as the runs
+   of #16, #17 and #19 were, by the merges after them), followed by a documentation commit: the tests were skipped,
+   and the deploy shipped the code. **Fixed with draft 2:** a push to main compares with the live commit for both
+   decisions (`tools/ci_scope.py --live`; the site not answering, or a live commit that is not an ancestor, runs the
+   tests), and the deploy job refuses to deploy after skipped tests. `tools/test_ci_scope.py` replays the sequence in
+   a throwaway repository.
+2. **Synced figures change the live page before review.** `sync_static.py` overwrites `wiki/<slug>/<name>` in place,
+   before the pull request, with a year of `immutable` caching; the `?v=<hash>` query selects no version. So the live
+   page can show a new figure beside the old text, even for a pull request never merged; a rollback gets the new bytes;
+   and caches can hold new bytes under an old hash's URL. Older than this redesign, but change 2 leans on it. **Next:**
+   put the hash in the blob path and never overwrite; copy the existing files to their new paths before the URLs
+   switch, and keep the old paths while cached or older pages may use them.
+3. **A push can cancel a deploy partway through.** The workflow's concurrency group cancels in-progress runs of main
+   too, deploy job included, and a failure partway through Oryx can leave no site. **Then:** cancel only pull request
+   runs; give the deploy job its own group that queues; keep the newest-commit check, so an older queued deploy skips.
+
 ## What it means for the style-guide passes
 
 The collections still to do under the style guide (Statistics, Abstract Algebra, Evolutionary Computation,
@@ -164,10 +217,13 @@ deploy that can fail and need the owner's approval to rerun. After changes 1-4, 
 PR build, then reaches the site through the store in about 25, with no deploy and nothing for the owner to approve
 after the merge. The writing and review method does not change.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-29)
 
-1. Change 3's last item: may main skip its tests when the PR build tested the same tree?
-2. Change 4's later item: try building the package in CI on a disposable app, or a staging slot (paid), or neither
-   for now?
-3. Change 6: a private blob container for the source copies. Its size is counted from the files the scripts read
-   before this is asked in earnest.
+1. Main skips its tests when the PR build tested the same tree (change 3): **not yet.** Publishing does not wait for
+   main's tests, so it would speed up only the merges that deploy, now few. If taken up later, accept a result only
+   from a successful run of this workflow whose head repository is this one: on a public repository a fork's pull
+   request can upload an artifact of the same name.
+2. Build the package in CI on a disposable app, or a staging slot (change 4): **neither for now**, with the trigger
+   above.
+3. A private blob container for source copies (change 6): **yes, once the total size and each source's licence are
+   confirmed.**
