@@ -308,6 +308,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `review_sha256`); `python -m tools.analysis.rehash_ledger` backfills `review_sha256` from git history. Lint's `opening-length` warns when a page's first
     body paragraph passes 150 words (math spans count as one); a warning, not a CI failure (owner, 2026-12-23: a guide,
     not a hard limit; a condition is never cut to fit).
+  - `tools/sources/` — the external data the experiment scripts fetch: `sources.tsv` (URL, scripts, licence, what
+    was last seen) and `monitor.py`, run weekly by `.github/workflows/sources.yml` (HEAD requests only; one issue per
+    host, "Sources: <host>"). After a reviewed change, `monitor.py --update` and commit the list; add a new source's
+    URL to it. Tests: `tools/sources/test_monitor.py`. Copies of sources wait on the owner (pipeline decision 3).
   - `tools/vllm/` — a vLLM server in WSL (Ubuntu, `~/venvs/vllm`) for generation-only experiments, with pinned
     models (`models.json`); `run.py` starts it from Windows under the shared GPU lock. Clients use `127.0.0.1`,
     not `localhost`. Experiments needing probabilities or exact timing keep transformers. See its README.

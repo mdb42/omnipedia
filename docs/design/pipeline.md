@@ -171,7 +171,11 @@ dropped connection to the store (a HEAD of one object), with no retry.
   conditional PUT whose answer was lost would return as a conflict.
 
 Still open: the pointer-first option (a protocol change, for review before it is built), cancelling an older publish
-run, and a measurement of the site's own build on App Service.
+run, and a measurement of the site's own build on App Service. Noted while measuring: the first publish in CI (a cold
+cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
+cache) count 7136. No content changed between the commits compared, so it is a difference in how the two git versions
+follow renames, older than the cache; the history cache keys on the parser version, not the git version, so a cache
+carries whichever count built it. To look into before revision counts are relied on.
 
 ### 6. Source monitoring (a new component)
 
@@ -199,6 +203,22 @@ more than that.
 
 As a pipeline component it reuses what exists: the store's blob access for the copies, the staleness job's issue
 pattern for alerts.
+
+**Part 1, shipped: the inventory, the source list and the monitor.**
+- The inventory (`docs/reviews/2026-12-29-source-inventory.md`): 68 sources, 3.05 GB of known size, six files 2.47 GB
+  of it; by licence 60 copy OK (2.97 GB), 4 private copy only (25 MB), 4 to check before copying (59 MB), none
+  refused; model weights (27.9 GB) apart. It is the input to decision 3, which waits on the owner.
+- `tools/sources/sources.tsv`: 77 rows (multi-file sources split into their files), each with its scripts, licence,
+  classification and what was recorded (status, ETag, Last-Modified, length, date). Four are not checkable (two query
+  APIs, a paged rows API, 1,636 HELM objects pinned by generation elsewhere); two sources that answer each request
+  with a new tag or date compare their status only.
+- `tools/sources/monitor.py` and `.github/workflows/sources.yml` (Mondays): one HEAD per source (a one-byte GET where
+  HEAD is refused), retried once on a dropped connection, a 429 or a 5xx (which are never recorded); a Deprecation or
+  Sunset header is always reported; one issue per host ("Sources: <host>") unless one is open. 73 sources take about
+  20 seconds. `--update` records what was seen, after a change is reviewed. Tests: `tools/sources/test_monitor.py`
+  (in CI's checks job).
+
+Still open: the copies themselves (after decision 3) and the byte checks in the shared loaders.
 
 ### 7. Checks found in content work
 
