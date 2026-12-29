@@ -103,5 +103,26 @@ class CancelledCodeThenDocs(unittest.TestCase):
         self.assertFalse(self.deploy(self.b, self.a))
 
 
+class Concurrency(unittest.TestCase):
+    """Fix 3 of the review of 2026-12-29: no run of main is cancelled (cancelling one partway through its deploy can
+    leave no site); pull requests still cancel older runs; deploys queue one at a time. Read as text, since the
+    runners' requirements have no YAML parser."""
+
+    def setUp(self):
+        text = (Path(__file__).parents[1] / '.github/workflows/main_omniverse.yml').read_text()
+        top, _, rest = text.partition('\njobs:')
+        self.top = top
+        self.deploy = rest.partition('\n  deploy:')[2].partition('\n    steps:')[0]
+
+    def test_main_runs_are_never_cancelled(self):
+        # Every run that is not a pull request gets its own group, so cancel-in-progress never meets another run.
+        self.assertIn("group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref "
+                      "|| github.run_id }}", self.top)
+
+    def test_deploys_queue(self):
+        self.assertIn('group: production-deploy', self.deploy)
+        self.assertIn('cancel-in-progress: false', self.deploy)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

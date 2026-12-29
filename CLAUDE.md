@@ -35,7 +35,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
 - The repository is public: CI fails on a committed path naming a home folder (`C:\Users\<name>`, `/home/<name>/`;
   `tools/check_personal_paths.py`). Write local paths as an environment variable, `Path.home()`, `~/...` or
   `<scratchpad>/...`.
-- `tools/` is left out of the deploy (the deploy job checks out the commit and removes it). A newer push to main cancels an older run, and a deploy runs only for the current head of main.
+- `tools/` is left out of the deploy (the deploy job checks out the commit and removes it). A newer push cancels an older run of the same pull request; runs of main are never cancelled (a deploy cut short can
+  leave no site): deploys queue one at a time, and a deploy runs only for the current head of main.
 
 ## Layout
 
