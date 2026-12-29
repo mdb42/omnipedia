@@ -378,8 +378,10 @@ jobs:
           site=https://omnipedia.tech
           for i in $(seq 1 30); do
             commit=$(curl -s --max-time 20 "$site/api/version" | python3 -c "import json,sys; print(json.load(sys.stdin).get('commit',''))" 2>/dev/null || true)
-            home=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/")
-            page=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/library/pagerank")
+            # A request that times out while App Service restarts is one failed probe, not the end of the step
+            # (bash -e; curl exits 28 on a timeout, 2026-12-29).
+            home=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/" || true)
+            page=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site/library/pagerank" || true)
             echo "probe $i: commit ${commit:0:12}, / $home, /library/pagerank $page"
             if [ "$commit" = "${{ github.sha }}" ] && [ "$home" = "200" ] && [ "$page" = "200" ]; then exit 0; fi
             sleep 30
