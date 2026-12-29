@@ -170,13 +170,29 @@ dropped connection to the store (a HEAD of one object), with no retry.
 - `HttpStore` retries a read (GET, HEAD) whose connection fails, twice, after 2 and 5 seconds; never a write, since a
   conditional PUT whose answer was lost would return as a conflict.
 
-The site's own build, where it runs: `/api/version` reports the last build reconciliation activated as
-`store.last_build` (its detail, "rebuilt in N s", and the builder's stage timings, peak memory and pages lent by the
-previous generation, from `generation.json`), so the next content change measures it.
+In CI (2026-12-29): the first run after the merge had no cache (parse 337 s, Publish step 363 s); the next, from its
+cache, read every page history from the cache (parse 38.5 s, Publish step 136 s).
 
-Still open: the pointer-first option (a protocol change, for review before it is built), cancelling an older publish
-run, and the measurement itself. Noted while measuring: the first publish in CI (a cold
-cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
+**Part 2, shipped: a newer publish run cancels an older one** (`cancel-in-progress: true` in `publish.yml`). Checked
+first: every run publishes the tip of main; everything `BP.publish` writes before the pointer is named by its hash
+(objects, the warehouse snapshot, the manifest), so a run cut short leaves only blobs nothing reads; the pointer is one
+conditional write, last, so it happened or it did not. A cancelled run saves no cache, and the next restores the one
+before (time only); the hourly run makes up a lost run.
+
+**Part 3, shipped: the site's own build, measured where it runs.** `/api/version` reports the last build
+reconciliation activated as `store.last_build`: its detail ("rebuilt in N s", or loaded from another worker's build)
+and the builder's stage timings, peak memory and pages lent by the previous generation (`generation.json`). The next
+content change measures it.
+
+**The pointer-first option: parked.** It would move the pointer before the snapshot and add the snapshot in a second
+conditional write (only while the pointer still names the same commit, after the redaction recheck again), with the
+warehouse hand-off waiting on a pointer without one. It saved most when the snapshot took 4-6 minutes; with part 1 the
+snapshot of a typical merge takes about 40 seconds, so it would now save under a minute of the store's latency, for a
+protocol change. Reconsider if the measurements show the snapshot again a large share of a content change's wait.
+
+Still open: the measurement of the site's build (after the next content change).
+
+Noted while measuring: the first publish in CI (a cold cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
 cache) count 7136. No content changed between the commits compared, so it is a difference in how the two git versions
 follow renames, older than the cache; the history cache keys on the parser version, not the git version, so a cache
 carries whichever count built it. To look into before revision counts are relied on.
