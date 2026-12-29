@@ -1,7 +1,7 @@
 # The pipeline redesign
 
 Draft 2, 2026-12-29: changes 1-4 shipped (#16-#20, merged 2026-12-29); the owner's decisions recorded (below); the
-fixes from Claude Opus 5.6's review of draft 1 (2026-12-29) added, fix 1 shipped with this draft. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
+fixes from Claude Opus 5.6's review of draft 1 (2026-12-29) added, fix 1 shipped with this draft (#21), fix 3 after it. The third item in the owner's order of work (2026-12-25: go public, apply the style guide, then
 redesign the pipeline). Covers the GitHub Actions workflows (`.github/workflows/`), the deploy decision
 (`tools/deploy_needed.py`), and one new pipeline component, source monitoring, which the owner held for this design
 (2026-12-27).
@@ -205,8 +205,12 @@ confirmed in the code before it was taken up. In order:
    put the hash in the blob path and never overwrite; copy the existing files to their new paths before the URLs
    switch, and keep the old paths while cached or older pages may use them.
 3. **A push can cancel a deploy partway through.** The workflow's concurrency group cancels in-progress runs of main
-   too, deploy job included, and a failure partway through Oryx can leave no site. **Then:** cancel only pull request
-   runs; give the deploy job its own group that queues; keep the newest-commit check, so an older queued deploy skips.
+   too, deploy job included, and a failure partway through Oryx can leave no site. **Fixed:** only pull request runs
+   cancel older ones (each run of main has its own group, keyed by run id); the deploy job has its own group
+   (`production-deploy`) that queues and never cancels a started deploy, and GitHub replaces a waiting deploy with a
+   newer waiting one; the newest-commit check stays, so an older deploy that starts skips itself. Every run of main
+   now finishes its tests, which costs nothing on a public repository, and a newer commit's tests no longer wait
+   for an older run.
 
 ## What it means for the style-guide passes
 

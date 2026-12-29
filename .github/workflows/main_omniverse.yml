@@ -9,10 +9,13 @@ on:
       - main
   workflow_dispatch:
 
-# One run per branch or PR at a time; a newer push cancels an older run still in progress, so an older
-# build can never finish deploying after a newer one (2026-11-15: #231's build overwrote #236's).
+# A pull request: one run at a time, a newer push cancelling the older run. Main (and a manual run): every run gets its
+# own group, so no run of main is cancelled, since cancelling one partway through its deploy can leave no site (fix 3
+# of the review of 2026-12-29, docs/design/pipeline.md). Deploys are serialized by the deploy job's own group instead,
+# and an older deploy skips itself (the newest-commit check), so an older build still never finishes deploying after a
+# newer one (2026-11-15: #231's build overwrote #236's). Tested in tools/test_ci_scope.py.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -276,6 +279,11 @@ jobs:
     if: github.event_name != 'pull_request' && !cancelled() && needs.checks.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped')
     runs-on: ubuntu-latest
     needs: [checks, test]
+    # One deploy at a time, never cancelled once started. A deploy waiting behind another is replaced by a newer one
+    # waiting (GitHub keeps one pending job per group), which is what the newest-commit check would decide anyway.
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
