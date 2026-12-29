@@ -179,9 +179,20 @@ first: every run publishes the tip of main; everything `BP.publish` writes befor
 conditional write, last, so it happened or it did not. A cancelled run saves no cache, and the next restores the one
 before (time only); the hourly run makes up a lost run.
 
-Still open: the pointer-first option (a protocol change, for review before it is built) and a measurement of the
-site's own build on App Service. Noted while measuring: the first publish in CI (a cold
-cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
+**Part 3, shipped: the site's own build, measured where it runs.** `/api/version` reports the last build
+reconciliation activated as `store.last_build`: its detail ("rebuilt in N s", or loaded from another worker's build)
+and the builder's stage timings, peak memory and pages lent by the previous generation (`generation.json`). The next
+content change measures it.
+
+**The pointer-first option: parked.** It would move the pointer before the snapshot and add the snapshot in a second
+conditional write (only while the pointer still names the same commit, after the redaction recheck again), with the
+warehouse hand-off waiting on a pointer without one. It saved most when the snapshot took 4-6 minutes; with part 1 the
+snapshot of a typical merge takes about 40 seconds, so it would now save under a minute of the store's latency, for a
+protocol change. Reconsider if the measurements show the snapshot again a large share of a content change's wait.
+
+Still open: the measurement of the site's build (after the next content change).
+
+Noted while measuring: the first publish in CI (a cold cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
 cache) count 7136. No content changed between the commits compared, so it is a difference in how the two git versions
 follow renames, older than the cache; the history cache keys on the parser version, not the git version, so a cache
 carries whichever count built it. To look into before revision counts are relied on.
