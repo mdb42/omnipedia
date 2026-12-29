@@ -79,6 +79,7 @@ class Once(unittest.TestCase):
         RC._skipped.clear()
         RC._compatible_state['last'] = None
         RC._active.update(dir=None, tree=None, gen_name=None, previous=set(), depth=None)
+        RC.state.pop('last_build', None)
         saved_wh = dict(RC._wh)
         self.addCleanup(RC._wh.update, saved_wh)
         RC._wh.update(depth=-1, handed={})
@@ -114,6 +115,31 @@ class Once(unittest.TestCase):
         self.assertEqual(RC._active['depth'], 12)
         self.publish({'format': 1, 'pages': [], 'compatibility_version': 1, 'y': 1}, commit='d' * 40, depth=11)
         self.assertEqual(self.once(FakeSite('x'), rebuild=never, deployed_depth=11)[0], 'behind')   # behind 12
+
+    def test_the_last_build_is_reported_with_the_builders_own_figures(self):
+        """status()['last_build']: the activation's detail and the builder's generation.json (pipeline, change 5)."""
+        import json
+        from app import builder
+        self.assertIsNone(RC.status().get('last_build'))
+        ptr = self.publish({'format': 1, 'pages': [], 'compatibility_version': 1}, depth=3)
+
+        def built(*a, rebuilt=None, status=None, **k):
+            rebuilt.mkdir(parents=True, exist_ok=True)
+            (rebuilt / builder.META).write_text(json.dumps({
+                'format': builder.FORMAT, 'content_state': ptr['content_state'], 'build_identity': 'b' * 64,
+                'pages': 970, 'pages_reused': 967, 'timings': {'pages_s': 12.5, 'search_s': 30.0},
+                'peak_rss_mb': 610.2}), encoding='utf-8')
+            status('loaded', 'rebuilt in 81.3 s')
+            return True
+        self.assertEqual(self.once(FakeSite('x'), rebuild=built)[0], 'activated')
+        last = RC.status()['last_build']
+        self.assertEqual({k: last[k] for k in ('state_version', 'content_state', 'detail', 'pages', 'pages_reused',
+                                               'timings', 'peak_rss_mb')},
+                         {'state_version': ptr['state_version'], 'content_state': ptr['content_state'][:12],
+                          'detail': 'rebuilt in 81.3 s', 'pages': 970, 'pages_reused': 967,
+                          'timings': {'pages_s': 12.5, 'search_s': 30.0}, 'peak_rss_mb': 610.2})
+        self.assertEqual(self.once(FakeSite(ptr['content_state']))[0], 'current')
+        self.assertEqual(RC.status()['last_build']['detail'], 'rebuilt in 81.3 s')   # kept across passes
 
     def test_the_newer_warehouse_snapshot_is_handed_to_the_load_once(self):
         """The pointer's snapshot or the deploy's, whichever is newer by commit depth (a tie: the pointer's), once per

@@ -170,8 +170,12 @@ dropped connection to the store (a HEAD of one object), with no retry.
 - `HttpStore` retries a read (GET, HEAD) whose connection fails, twice, after 2 and 5 seconds; never a write, since a
   conditional PUT whose answer was lost would return as a conflict.
 
+The site's own build, where it runs: `/api/version` reports the last build reconciliation activated as
+`store.last_build` (its detail, "rebuilt in N s", and the builder's stage timings, peak memory and pages lent by the
+previous generation, from `generation.json`), so the next content change measures it.
+
 Still open: the pointer-first option (a protocol change, for review before it is built), cancelling an older publish
-run, and a measurement of the site's own build on App Service. Noted while measuring: the first publish in CI (a cold
+run, and the measurement itself. Noted while measuring: the first publish in CI (a cold
 cache, git 2.56) counted 7131 revisions where local snapshots of the same content (git 2.49, with and without the
 cache) count 7136. No content changed between the commits compared, so it is a difference in how the two git versions
 follow renames, older than the cache; the history cache keys on the parser version, not the git version, so a cache

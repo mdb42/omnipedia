@@ -140,6 +140,7 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
             import os
             os.close(fd)
     if ok:
+        _note_build(ptr, gen, statuses)
         _active.update(previous={_active['tree'], _active['gen_name']} - {None}, tree=tree.name, gen_name=gen.name,
                        dir=gen, depth=depth if isinstance(depth, int) else _active['depth'])
         _backoff.pop(ptr['content_state'], None)
@@ -158,6 +159,18 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
     _set('failed', statuses[-1][1] if statuses else 'unknown')
     log(f'state {ptr["state_version"]} failed ({state["detail"]}); next attempt in {delay // 60:.0f} min')
     return 'failed'
+
+
+def _note_build(ptr, gen, statuses):
+    """Keep the last activated build's figures for /api/version (pipeline redesign, change 5: the site's own build,
+    measured where it runs): the activation's detail ("rebuilt in N s", or loaded from another worker's build) and the
+    builder's own record (generation.json: stage timings, peak memory, pages lent by the previous generation)."""
+    from app import builder
+    meta = builder.read_meta(gen) or {}
+    state['last_build'] = {
+        'state_version': ptr.get('state_version'), 'content_state': ptr['content_state'][:12], 'at': time.time(),
+        'detail': statuses[-1][1] if statuses else None, 'pages': meta.get('pages'),
+        'pages_reused': meta.get('pages_reused'), 'timings': meta.get('timings'), 'peak_rss_mb': meta.get('peak_rss_mb')}
 
 
 def read_record(store):
@@ -405,4 +418,5 @@ RECORD_RETRY_S = 30
 def status():
     rec = _record['latest']
     return {**{k: state[k] for k in ('status', 'published')}, 'record': None if rec is None else rec[0],
-            'record_read_at': _record['ok_at'], 'last_pass': state.get('last_pass'), 'since': state['since']}
+            'record_read_at': _record['ok_at'], 'last_pass': state.get('last_pass'), 'since': state['since'],
+            'last_build': state.get('last_build')}
