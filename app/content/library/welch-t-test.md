@@ -17,7 +17,7 @@ Here is the route. First we derive Welch's statistic and the Satterthwaite degre
 
 The pooled test needs the two populations to share one variance, and often they do not. Blood pressure varies much more among older adults than among younger ones. The NHANES adults aged 60 and over have a standard deviation of 21.02 mm Hg, and those aged 18 to 39 one of 12.85. The ratio is 1.64, and the variance ratio is 2.68.
 
-{{figure: age-groups.svg | Systolic blood pressure of NHANES adults aged 18 to 39 (filled) and aged 60 and over (outline). Notice that the older group is not only centered 22 mm Hg higher but also much more spread out, with a standard deviation 1.64 times as large: a comparison of these two groups should not assume a common variance.}}
+{{figure: age-groups.svg | Systolic blood pressure of NHANES adults aged 18 to 39 (filled) and aged 60 and over (outline). Notice that the older group is not only centered 22 mm Hg higher but also much more spread out, with a standard deviation 1.64 times as large: a comparison of these two groups should not assume a common variance. One reading of 238 mm Hg in the older group lies beyond the plotted range.}}
 
 Without a common variance there is nothing to pool. The natural statistic estimates each variance separately:
 

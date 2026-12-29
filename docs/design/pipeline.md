@@ -186,6 +186,15 @@ pattern for alerts.
   that count turns this into a check at the point where the figure is made. CI cannot see it, because figures are
   built locally.
 
+  **Shipped:** `wikifig` wraps `Axes.hist` (so `plt.hist` too) in every script that imports it, which is every figure
+  script. A histogram whose bins leave out any finite value raises unless the call declares the exact count
+  (`dropped=N`), and `save` raises unless the figure's caption on its page states that count, as digits or a word (the
+  audit's lesson: a comment in the script is not a declaration the reader sees). The four known drops are declared: 49
+  in asymptotics-of-the-mle (its caption already said so), and 7, 3 and 1 in one-way-anova, probability-distributions and
+  welch-t-test, whose captions gained the sentences drafted on 2026-12-28. All 15 figure scripts with histograms and the
+  one experiment script run clean, and their SVGs are byte-identical. Tests: `tools/figures/test_wikifig.py` (system
+  Python, which has matplotlib).
+
 ### Fixes from the review of draft 1
 
 Claude Opus 5.6 reviewed draft 1 against main at 5b5b0942 (2026-12-29; relayed by the owner). Each finding was

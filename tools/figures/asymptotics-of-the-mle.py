@@ -41,8 +41,10 @@ for i, n, kw in ((0, 5, {'histtype': 'step', 'color': C.series[1], 'linewidth': 
                  (3, 320, {'histtype': 'stepfilled', 'color': C.series[0], 'alpha': 0.55})):
     th, _ = ac.local_root(ac.samples(i, 0, n))
     z = math.sqrt(n) * th
-    # weights so that the area is the share of samples inside the plotted range
-    bx.hist(z, bins=bins, weights=np.full(len(z), 1 / (len(z) * (bins[1] - bins[0]))), **kw)
+    # weights so that the area is the share of samples inside the plotted range; at n = 5, 49 of the 2,000 lie
+    # outside it (the heavy tails the figure shows; the caption states it), at n = 320 none
+    bx.hist(z, bins=bins, weights=np.full(len(z), 1 / (len(z) * (bins[1] - bins[0]))), dropped=49 if n == 5 else 0,
+            **kw)
 t = np.linspace(-6, 6, 601)
 bx.plot(t, np.exp(-t * t / 4) / math.sqrt(4 * math.pi), color=C.text, linewidth=1.4)
 bx.annotate('n = 5', (3.3, 0.045), color=C.series[1], fontsize=11)

@@ -80,7 +80,8 @@ def null_f():
     F = np.array(D['null_F'])
     fig, ax = new(7, 3.4)
     bins = np.arange(0, 7.01, 0.2)
-    ax.hist(F, bins=bins, density=True, color=C.series[0], alpha=0.55, label='simulated')
+    # 7 of the 10,000 lie above 7, the plotted range (the caption states it)
+    ax.hist(F, bins=bins, density=True, color=C.series[0], alpha=0.55, label='simulated', dropped=7)
     x = np.linspace(0.01, 7, 400)
     ax.plot(x, f_pdf(x, 3, 36), color=C.text, linewidth=2)
     crit, obs = 2.8663, D['worked_F']

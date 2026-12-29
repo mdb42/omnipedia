@@ -168,7 +168,7 @@ The noncentrality is $\sigma^{-2}$ times the quantity that appeared in $E[SSB]$,
 
 Fisher's *Statistical Methods for Research Workers* (1925) presented the analysis of variance as a general method. In it (§41) he reduced all of its tests to "the single problem of testing whether one estimate of variance derived from $n_1$ degrees of freedom is significantly greater than a second such estimate derived from $n_2$ degrees of freedom". He tabulated $z$, half the natural logarithm of the ratio of the two estimates, whereas modern tables and software give the ratio itself.
 
-{{figure: f-null-distribution.svg | The distribution of F for four groups of 10 when all population means are equal: 10,000 simulated values (bars) against the F density with 3 and 36 degrees of freedom (curve). Notice how closely the bars follow the curve, and that only 5% of the distribution lies beyond 2.87. The worked example's F of 5.72 is far out in the tail.}}
+{{figure: f-null-distribution.svg | The distribution of F for four groups of 10 when all population means are equal: 10,000 simulated values (bars) against the F density with 3 and 36 degrees of freedom (curve). Notice how closely the bars follow the curve, and that only 5% of the distribution lies beyond 2.87. The worked example's F of 5.72 is far out in the tail. Seven of the 10,000 simulated values, between 7.1 and 9.3, lie beyond the plotted range.}}
 
 The simulation behind the figure checks the derivation. For four normal samples of 10 with equal means, the upper 5% point of the simulated $F$ was 2.8516 (median over 30 seeds; interquartile range 2.8397 to 2.8786), against $F_{3,\,36,\,0.95} = 2.8663$. The test rejected in 4.93% of samples.
 
