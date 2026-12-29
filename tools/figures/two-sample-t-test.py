@@ -31,8 +31,9 @@ def age_groups():
     bins = np.arange(70, 232, 4)
     fig, ax = new(7, 3.4)
     ax.hist(y, bins=bins, density=True, color=C.series[0], alpha=0.75, label='aged 18–39')
+    # one reading of the older group, 238 mm Hg, lies above 230, the plotted range (the caption states it)
     ax.hist(o, bins=bins, density=True, histtype='step', color=C.series[1], linewidth=2,
-            label='aged 60 and over')
+            label='aged 60 and over', dropped=1)
     ax.text(125, 0.026, f'aged 18–39 (filled): {len(y):,} adults\nmean {y.mean():.1f}, SD {y.std():.1f}',
             color=C.text, fontsize=11)
     ax.text(165, 0.011, f'aged 60+ (outline): {len(o):,} adults\nmean {o.mean():.1f}, SD {o.std():.1f}',

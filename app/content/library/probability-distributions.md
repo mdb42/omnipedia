@@ -103,7 +103,7 @@ The 2,630 men with a measured height have mean 173.481 cm. `stats.norm.fit(h)` e
 
 The agreement is within a few thousandths. The sample skewness is 0.0065 and the excess kurtosis $-0.0634$, both close to the normal's zero, and the correlation of the normal probability plot from `stats.probplot` is 0.99983. [[normal-distribution|The Normal Distribution]] discusses these checks and formal tests of normality on the same population, and [[visualizing-one-feature|Visualizing Data with One Feature]] why heights of men and women together are not bimodal even though each sex's are normal.
 
-{{figure: models.svg | Left: heights of 2,630 men with the normal distribution fitted by maximum likelihood; the curve follows the histogram closely. Right: the number of prescription medicines taken in the past month by 5,524 adults, against a Poisson distribution and a negative binomial distribution with the same mean. The Poisson puts 10% of adults at zero where the data have 41%; the negative binomial, with the data's variance as well, comes much closer.}}
+{{figure: models.svg | Left: heights of 2,630 men with the normal distribution fitted by maximum likelihood; the curve follows the histogram closely. Right: the number of prescription medicines taken in the past month by 5,524 adults, against a Poisson distribution and a negative binomial distribution with the same mean. The Poisson puts 10% of adults at zero where the data have 41%; the negative binomial, with the data's variance as well, comes much closer. Three men shorter than 150 cm fall to the left of the plotted range; the fit uses all 2,630.}}
 
 ### Prescription counts and the Poisson distribution
 

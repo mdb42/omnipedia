@@ -14,7 +14,16 @@ The site has one dark theme, so figures have a transparent background, light tex
 the categorical palette below, which was validated for colour-vision deficiency against
 the page background (#0f0f13): adjacent slots stay distinguishable. Use the slots in order,
 label lines directly where there are few, and never use colour as the only identifier.
+
+Histograms that drop values (pipeline redesign, change 7; docs/design/pipeline.md): every `ax.hist` call (and
+`plt.hist`) is counted. A histogram whose bins leave out any finite value refuses to draw unless the call declares the
+count, `ax.hist(x, bins=..., dropped=7)`, and `save` refuses unless the figure's caption on its page states that count
+(as digits or a word: "Seven of the 10,000 simulated values ... lie beyond the plotted range"). A declared count that
+is not the real one refuses too. A density histogram renormalizes over what it drew, so its bars never show a loss;
+part 4 of the Data Science pass found a figure whose computed edge hid 357 values its own caption described, and an
+audit of all 47 histograms (2026-12-27) found three more unstated drops.
 """
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +31,8 @@ import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.collections import QuadMesh  # noqa: E402
 from matplotlib.contour import ContourSet  # noqa: E402
 
@@ -79,6 +90,77 @@ plt.rcParams.update({
 })
 
 
+_hist = Axes.hist
+
+
+def _datasets(x):
+    """The datasets of a hist call as 1-D float arrays (one array, a list of arrays, or a 2-D array by columns)."""
+    if isinstance(x, (list, tuple)) and x and np.ndim(x[0]) > 0:
+        return [np.asarray(d, dtype=float).ravel() for d in x]
+    a = np.asarray(x, dtype=float)
+    return [a[:, i] for i in range(a.shape[1])] if a.ndim == 2 else [a.ravel()]
+
+
+def dropped_values(x, edges):
+    """How many finite values of a hist call's data fall outside the bin edges it drew with."""
+    lost = 0
+    for d in _datasets(x):
+        d = d[np.isfinite(d)]
+        lost += len(d) - int(np.histogram(d, bins=edges)[0].sum())
+    return lost
+
+
+def _counted_hist(self, x, *args, dropped=0, **kwargs):
+    out = _hist(self, x, *args, **kwargs)
+    lost = dropped_values(x, out[1])
+    if lost != dropped:
+        where = f'drops {lost} values outside its bins ({out[1][0]:g} to {out[1][-1]:g})'
+        if dropped:
+            raise ValueError(f'this histogram declares dropped={dropped} but {where}')
+        raise ValueError(f'this histogram {where}: widen the bins (range= covering the data), or declare '
+                         f'dropped={lost} and state the count in the figure\'s caption')
+    if dropped:
+        self.figure._wikifig_dropped = getattr(self.figure, '_wikifig_dropped', []) + [dropped]
+    return out
+
+
+Axes.hist = _counted_hist
+
+_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+          'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+
+
+def caption_states(caption, n):
+    """Whether a caption states the number n on its own (digits, with or without thousands commas, or a word)."""
+    forms = [re.escape(str(n)), re.escape(f'{n:,}')]
+    if re.search(r'(?<![\d.,])(?:' + '|'.join(forms) + r')(?![\d]|[.,]\d)', caption):
+        return True
+    return n < len(_WORDS) and re.search(rf'\b{_WORDS[n]}\b', caption, re.IGNORECASE) is not None
+
+
+def figure_caption(slug, name, root=None):
+    """The caption of {{figure: name | ...}} on the page app/content/library/<slug>.md, or None."""
+    page = Path(root or ROOT) / 'app' / 'content' / 'library' / f'{slug}.md'
+    try:
+        text = page.read_text(encoding='utf-8')
+    except OSError:
+        return None
+    m = re.search(r'^\{\{figure:[ \t]*' + re.escape(name) + r'[ \t]*\|([^\n]*?)\}\}[ \t\r]*$', text, re.MULTILINE)
+    return m.group(1) if m else None
+
+
+def check_declared_drops(fig, slug, name, root=None):
+    """Refuse a figure whose declared histogram drops its caption does not state."""
+    for n in getattr(fig, '_wikifig_dropped', []):
+        caption = figure_caption(slug, name, root)
+        if caption is None:
+            raise ValueError(f'{name} declares a histogram drop of {n} values, but no caption for it was found on '
+                             f'app/content/library/{slug}.md')
+        if not caption_states(caption, n):
+            raise ValueError(f'{name} drops {n} values from a histogram, but its caption on {slug} does not state '
+                             f'that count: add a sentence such as "{n} of the N values lie beyond the plotted range"')
+
+
 def new(width=7.0, height=3.8, **kw):
     """A figure sized for the article column (about 860 px wide at width 7)."""
     return plt.subplots(figsize=(width, height), **kw)
@@ -88,6 +170,7 @@ def save(fig, slug, name):
     """Write app/static/wiki/<slug>/<name> (SVG) deterministically and close the figure."""
     if not name.endswith('.svg'):
         raise ValueError('wiki figures are SVG')
+    check_declared_drops(fig, slug, name)
     path = OUT / slug / name
     path.parent.mkdir(parents=True, exist_ok=True)
     # Dense artists become an embedded image (axes and text stay vector):

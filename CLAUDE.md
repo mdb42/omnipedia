@@ -55,7 +55,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     Visuals: `{{figure: name.svg | Caption}}`, `{{video: <YouTube id> | Caption}}` and
     `{{demo: name | Caption}}`, each on its own line. Figures are SVGs made by
     `tools/figures/<slug>.py` (shared style in `tools/figures/wikifig.py`, run with the system
-    Python, which has matplotlib) into `app/static/wiki/<slug>/`; demos are plain JS in
+    Python, which has matplotlib; a histogram that drops values must declare `dropped=N` and its caption state the count)
+    into `app/static/wiki/<slug>/`; demos are plain JS in
     `app/static/wiki/demos/`. CI fails on a missing file. See the style guide's visuals section.
     Figures and demos are served from the public blob container `images` (`app/static_media.py`):
     after adding or changing any, run `.venv/Scripts/python.exe tools/storage/sync_static.py` and

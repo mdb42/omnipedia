@@ -31,7 +31,8 @@ def models():
     mu, sd = h['mu'], h['sd']
     c = D['counts']
     fig, (a1, a2) = new(7.2, 3.4, ncols=2)
-    a1.hist(x, bins=np.arange(150, 202, 2), density=True, color=C.series[0], alpha=0.75)
+    # 3 of the 2,630 heights lie below 150 cm, the plotted range (the caption states it)
+    a1.hist(x, bins=np.arange(150, 202, 2), density=True, color=C.series[0], alpha=0.75, dropped=3)
     g = np.linspace(148, 202, 300)
     a1.plot(g, np.exp(-0.5 * ((g - mu) / sd) ** 2) / (sd * np.sqrt(2 * np.pi)), color=C.series[1], linewidth=2)
     a1.text(185, 0.045, 'normal\n' + rf'$\mu$ = {mu:.1f}' + '\n' + rf'$\sigma$ = {sd:.2f}', color=C.series[1], fontsize=10)
